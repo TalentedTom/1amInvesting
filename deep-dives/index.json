@@ -679,6 +679,11 @@
     "version": "31fa8a0a484159db",
     "updated": "2026-10-02T01:12:50.727000+00:00"
   },
+  "KLAC": {
+    "format": "pdf",
+    "version": "be87373609f4094d",
+    "updated": "2026-11-27T06:56:47.231000+00:00"
+  },
   "LITE": {
     "format": "pdf",
     "version": "649276e9f25cca53",
@@ -876,8 +881,8 @@
   },
   "SIVE.ST": {
     "format": "pdf",
-    "version": "917ab489aeb0e113",
-    "updated": "2026-11-24T06:05:41.096000+00:00"
+    "version": "9c0ec412972d3029",
+    "updated": "2026-11-30T22:33:01.202000+00:00"
   },
   "SKHY": {
     "format": "pdf",
