@@ -21,12 +21,20 @@ const server=http.createServer((req,res)=>{
                 let prefs={stars:[],enabled:false,locale:'en'},unsubscribed=false;
                 await page.route('**/account-config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.PORTFOLIO_ACCOUNTS='+JSON.stringify({url,key:'sb_publishable_test',providers:['google','apple','facebook'],email:true})}));
                 const photo='https://lh3.googleusercontent.com/a/test-visitor';
+                const user={id:'00000000-0000-4000-8000-000000000001',email:'visitor@example.invalid',
+                    email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'google'},user_metadata:{picture:photo}};
+                const expires=Math.floor(Date.now()/1000)+3600;
+                const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
+                const session={user,access_token:enc({alg:'HS256'})+'.'+enc({sub:user.id,exp:expires})+'.test',
+                    token_type:'bearer',refresh_token:'test',expires_at:expires,expires_in:3600};
                 await page.route(/^https:\/\//,async r=>{
                     if(r.request().url()===photo)return r.fulfill({contentType:'image/svg+xml',
                         body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="12" fill="blue"/></svg>'});
                     const u=new URL(r.request().url());
                     if(u.origin!==url)return r.abort();
                     if(u.pathname.endsWith('/authorize'))return r.fulfill({contentType:'text/plain',body:'Provider handoff'});
+                    if(u.pathname.endsWith('/token'))return r.fulfill({json:session});
+                    if(u.pathname.endsWith('/user'))return r.fulfill({json:user});
                     if(u.pathname.endsWith('/logout'))return r.fulfill({status:204});
                     const args=r.request().postDataJSON() || {};
                     if(u.pathname.endsWith('watch_mail')){prefs={...prefs,enabled:args.subscribe,locale:args.language_code};}
@@ -45,10 +53,15 @@ const server=http.createServer((req,res)=>{
                 assert.equal((await link.textContent()).trim(),lang==='en'?'My account':'我的账户');
                 assert.equal(await link.locator('img').count(),0);
                 assert.equal(await link.getAttribute('href'),'/account/?lang='+lang);
-                await link.click();await page.waitForURL(account);
+                const dialog=page.getByRole('dialog',{name:lang==='en'?'My account':'我的账户'});
+                await link.click();await dialog.waitFor();
+                assert.equal(page.url(),home);
+                assert.equal(await page.evaluate(()=>document.activeElement.id),'account-close');
+                await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+                assert.equal(await page.evaluate(()=>document.activeElement.id),'account-link');
                 for(const provider of ['google','apple','facebook']){
-                    await page.goto(account);
-                    await page.locator('[data-provider='+provider+']').click();
+                    await page.goto(home);await link.click();
+                    await dialog.locator('[data-provider='+provider+']').click();
                     await page.waitForURL(u=>u.pathname.endsWith('/authorize'));
                     const query=new URL(page.url()).searchParams;
                     assert.equal(query.get('provider'),provider);
@@ -56,20 +69,23 @@ const server=http.createServer((req,res)=>{
                     assert.equal(query.get('code_challenge_method'),'s256');
                     assert(query.get('code_challenge'));
                 }
-                await page.goto(account);
-                const user={id:'00000000-0000-4000-8000-000000000001',email:'visitor@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'google'},user_metadata:{picture:photo}};
-                await page.evaluate(user=>{
-                    const expires=Math.floor(Date.now()/1000)+3600;
-                    const enc=o=>btoa(JSON.stringify(o)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
-                    localStorage.setItem('1am-account-v1',JSON.stringify({user,access_token:enc({alg:'HS256'})+'.'+enc({sub:user.id,exp:expires})+'.test',token_type:'bearer',refresh_token:'test',expires_at:expires,expires_in:3600}));
-                    localStorage.setItem('watchlist_v1','["MU"]');
-                },user);
-                await page.reload();await page.locator('#import').click();
+                await page.goto(account+'&error=access_denied');await page.waitForURL(home);
+                await dialog.waitFor();await page.waitForFunction(()=>document.querySelector('#status').textContent.includes(document.documentElement.lang==='zh-CN'?'中断':'interrupted'));
+                await page.mouse.click(2,2);await dialog.waitFor({state:'hidden'});
+                await page.evaluate(()=>localStorage.setItem('watchlist_v1','["MU"]'));
+                await link.click();await dialog.locator('[data-provider=google]').click();
+                await page.waitForURL(u=>u.pathname.endsWith('/authorize'));
+                await page.goto(account+'&code=test-code');await page.waitForURL(home);
+                await dialog.waitFor();await page.locator('#import').click();
                 assert.deepEqual(prefs.stars,['MU']);assert.equal(prefs.enabled,false);
                 await page.locator('#enabled').check();await page.locator('#mail-language').selectOption(lang);
                 await page.locator('#save').click();await page.waitForFunction(()=>!document.querySelector('#save').disabled);
                 assert.equal(prefs.enabled,true);assert.equal(prefs.locale,lang);
-                await page.goto(origin+'/?lang='+lang);
+                await dialog.locator('#account-close').click();await dialog.waitFor({state:'hidden'});
+                assert.equal(page.url(),home);
+                await link.click();await dialog.locator('#save').waitFor();
+                await page.waitForFunction(()=>document.querySelector('#enabled').checked);
+                await dialog.locator('#account-close').click();
                 await link.locator('img:visible').waitFor();
                 assert.equal(await link.locator('img').getAttribute('src'),photo);
                 const viewport=page.viewportSize(), box=await link.boundingBox(), title=await page.locator('.logo-area h1').boundingBox();
@@ -83,14 +99,15 @@ const server=http.createServer((req,res)=>{
                 await page.waitForFunction(()=>document.querySelector('#account-link')?.title===document.querySelector('.account-label')?.textContent);
                 await page.waitForFunction(()=>!document.querySelector('.account-avatar img'));
                 assert(await link.locator('svg').isVisible());
-                await link.click();await page.locator('#logout').click();await page.locator('[data-provider=google]').waitFor();
+                await link.click();await dialog.locator('#logout').click();await dialog.locator('[data-provider=google]').waitFor();
+                assert.equal(page.url(),home);
                 await page.goto(account+'#unsubscribe=00000000-0000-4000-8000-000000000000');
                 await page.locator('#stop-confirm').click();await page.waitForFunction(()=>!location.hash);
                 assert(unsubscribed);
                 await page.goto(home);await link.waitFor();
                 assert.equal(await link.locator('img').count(),0);
                 assert.deepEqual(errors,[]);
-                console.log(engine.name(),lang,width,'provider redirects, preferences, stars, sign-out and unsubscribe passed');
+                console.log(engine.name(),lang,width,'account popup, provider return, saved preferences, stars, sign-out and unsubscribe passed');
             }finally{await browser.close();}
         }
     }finally{server.close();}

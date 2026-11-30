@@ -75,6 +75,9 @@
             } catch {phase='error';feedback('error');}
         }
         notice.onclick=()=>{if(!saving)start();};
+        document.addEventListener('portfolio:starsimported',({detail})=>{
+            if(detail.id===uid) replace(detail.stars);
+        });
         document.addEventListener('portfolio:languagechange',labels);
         window.addEventListener('pageshow',e=>{if(e.persisted)start();});
         labels();start();

@@ -10,7 +10,7 @@
     }
     function logo(row) {
         return `<span class="company-logo"><span class="company-monogram" aria-hidden="true">${escape(initials(row.name))}</span>` +
-            `<img src="${escape(row.logo)}" alt="" width="64" height="64" loading="lazy" decoding="async" onload="this.parentElement.classList.add('logo-loaded')" onerror="this.style.display='none'"></span>`;
+            `<img src="${escape(row.logo)}" alt="" width="64" height="64" loading="lazy" decoding="async" onload="this.parentElement?.classList.add('logo-loaded')" onerror="this.style.display='none'"></span>`;
     }
     function dailyChange(value) {
         const text = String(value ?? '').trim().replace(/−/g, '-').replace(/%$/, '').trim();

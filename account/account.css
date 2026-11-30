@@ -1,10 +1,25 @@
-:root {color-scheme:light;--bg:#f5f7fb;--panel:white;--text:#152337;--muted:#4c5c70;--line:#cbd5df;--link:#1a5497}
-:root.dark {color-scheme:dark;--bg:#10151d;--panel:#182231;--text:#eff5fc;--muted:#b4c1d0;--line:#405169;--link:#9bcaff}
-*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,sans-serif}
-main{max-width:36rem;margin:4vh auto;padding:clamp(18px,5vw,38px);background:var(--panel);border:1px solid var(--line);border-radius:16px}
-nav,.session{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap} a,summary{color:var(--link)}
-h1{font-size:1.8rem;margin:26px 0 12px} h2{font-size:1.1rem;margin:20px 0 6px} p{margin:8px 0 15px}
-button,select{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;cursor:pointer}
-button:disabled{opacity:.6} button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-#providers{display:grid;gap:10px} .check,.field{display:flex;gap:10px;align-items:center;margin:12px 0}.check input{width:20px;height:20px;flex:none}
-.session,details,form{margin-top:20px;border-top:1px solid var(--line);padding-top:14px} .primary{background:#205a9a;color:#fff} summary{cursor:pointer;min-height:44px} #address,#symbols{overflow-wrap:anywhere} #status:empty{display:none} [hidden]{display:none!important}
+.account-page {color-scheme:light;--bg-dark:#f5f7fb;--bg-panel:white;--text-primary:#152337;--text-secondary:#4c5c70;--border:#cbd5df;--accent:#1a5497}
+.account-page.dark {color-scheme:dark;--bg-dark:#10151d;--bg-panel:#182231;--text-primary:#eff5fc;--text-secondary:#b4c1d0;--border:#405169;--accent:#9bcaff}
+.account-page * {box-sizing:border-box}
+.account-page body {margin:0;background:var(--bg-dark);color:var(--text-primary);font:16px/1.55 system-ui,sans-serif}
+.account-page main {max-width:36rem;margin:4vh auto;padding:clamp(18px,5vw,38px);background:var(--bg-panel);border:1px solid var(--border);border-radius:16px}
+.account-page nav,.account-panel .session {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.account-page a,.account-panel summary {color:var(--accent)}
+.account-page h1 {font-size:1.8rem;margin:26px 0 12px}
+.account-panel h2 {font-size:1.1rem;margin:20px 0 6px}
+.account-panel p {margin:8px 0 15px}
+.account-panel button,.account-panel select,.account-page nav button {font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text-primary);border-radius:8px;cursor:pointer}
+.account-panel button:disabled {opacity:.6}
+.account-panel :focus-visible,.account-page nav :focus-visible {outline:3px solid var(--accent);outline-offset:2px}
+.account-panel #providers {display:grid;gap:10px}
+.account-panel .check,.account-panel .field {display:flex;gap:10px;align-items:center;margin:12px 0}
+.account-panel .check input {width:20px;height:20px;flex:none}
+.account-panel .session,.account-panel details,.account-panel form {margin-top:20px;border-top:1px solid var(--border);padding-top:14px}
+.account-panel .primary {background:#205a9a;color:white}
+.account-panel summary {cursor:pointer;min-height:44px}
+.account-panel #address,.account-panel #symbols {overflow-wrap:anywhere}
+.account-panel #status:empty,.account-panel [hidden] {display:none!important}
+#account-dialog {width:min(30rem,calc(100% - 24px));padding:0 clamp(16px,4vw,26px) 18px}
+#account-dialog .account-panel {padding-top:8px;line-height:1.5}
+#account-dialog .research-tool-header button {font-size:1.4rem}
+html:has(#account-dialog[open]) {overflow:hidden}
