@@ -254,5 +254,29 @@ body.table-view .discovery-options .company-sort-label { display: none; }
 
 #account-link, #account-feedback { color:var(--accent); font:600 .82rem var(--font-body); min-height:44px; align-items:center; }
 #account-link:not([hidden]), #account-feedback:not([hidden]) { display:inline-flex; }
+#account-link {
+    grid-column:4;
+    grid-row:1;
+    justify-self:end;
+    gap:7px;
+    padding:0 12px 0 8px;
+    border:1px solid var(--border);
+    border-radius:999px;
+    background:var(--bg-panel);
+    color:var(--text-primary);
+    text-decoration:none;
+    white-space:nowrap;
+}
+body.cards-view #account-link { grid-column:3; }
+#account-link:hover { color:var(--accent); border-color:var(--accent); }
+#account-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.account-avatar { position:relative; display:grid; place-items:center; width:26px; height:26px; color:var(--text-secondary); }
+.account-avatar img { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+@media (max-width:900px) {
+    .header-content:has(#account-link:not([hidden])) { grid-template-columns:minmax(0,1fr) auto; }
+    .header-content:has(#account-link:not([hidden])) .logo-area { grid-area:1 / 1; justify-self:start; }
+    .header-content:has(#account-link:not([hidden])) .controls-area { grid-area:2 / 1 / auto / -1; justify-self:end; flex-wrap:wrap; justify-content:flex-end; }
+    .header-content #account-link, body.cards-view #account-link { grid-area:1 / 2; }
+}
 #account-feedback { border:0; background:transparent; cursor:pointer; }
 .company-heading { display:flex; align-items:center; gap:0 12px; flex-wrap:wrap; }

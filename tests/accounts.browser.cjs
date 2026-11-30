@@ -20,7 +20,10 @@ const server=http.createServer((req,res)=>{
                 page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));
                 let prefs={stars:[],enabled:false,locale:'en'},unsubscribed=false;
                 await page.route('**/account-config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.PORTFOLIO_ACCOUNTS='+JSON.stringify({url,key:'sb_publishable_test',providers:['google','apple','facebook'],email:true})}));
+                const photo='https://lh3.googleusercontent.com/a/test-visitor';
                 await page.route(/^https:\/\//,async r=>{
+                    if(r.request().url()===photo)return r.fulfill({contentType:'image/svg+xml',
+                        body:'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="12" fill="blue"/></svg>'});
                     const u=new URL(r.request().url());
                     if(u.origin!==url)return r.abort();
                     if(u.pathname.endsWith('/authorize'))return r.fulfill({contentType:'text/plain',body:'Provider handoff'});
@@ -35,6 +38,14 @@ const server=http.createServer((req,res)=>{
                     return r.fulfill({json:prefs});
                 });
                 const account=origin+'/account/?lang='+lang;
+                const home=origin+'/?lang='+lang, link=page.locator('header #account-link');
+                await page.goto(home);
+                await page.locator('.flag-btn[data-lang="'+lang+'"]').click();
+                await link.waitFor();
+                assert.equal((await link.textContent()).trim(),lang==='en'?'My account':'我的账户');
+                assert.equal(await link.locator('img').count(),0);
+                assert.equal(await link.getAttribute('href'),'/account/?lang='+lang);
+                await link.click();await page.waitForURL(account);
                 for(const provider of ['google','apple','facebook']){
                     await page.goto(account);
                     await page.locator('[data-provider='+provider+']').click();
@@ -46,7 +57,7 @@ const server=http.createServer((req,res)=>{
                     assert(query.get('code_challenge'));
                 }
                 await page.goto(account);
-                const user={id:'00000000-0000-4000-8000-000000000001',email:'visitor@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{},user_metadata:{}};
+                const user={id:'00000000-0000-4000-8000-000000000001',email:'visitor@example.invalid',email_confirmed_at:'2026-01-01T00:00:00Z',app_metadata:{provider:'google'},user_metadata:{picture:photo}};
                 await page.evaluate(user=>{
                     const expires=Math.floor(Date.now()/1000)+3600;
                     const enc=o=>btoa(JSON.stringify(o)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
@@ -59,14 +70,26 @@ const server=http.createServer((req,res)=>{
                 await page.locator('#save').click();await page.waitForFunction(()=>!document.querySelector('#save').disabled);
                 assert.equal(prefs.enabled,true);assert.equal(prefs.locale,lang);
                 await page.goto(origin+'/?lang='+lang);
+                await link.locator('img:visible').waitFor();
+                assert.equal(await link.locator('img').getAttribute('src'),photo);
+                const viewport=page.viewportSize(), box=await link.boundingBox(), title=await page.locator('.logo-area h1').boundingBox();
+                assert(box.x>title.x && box.x+box.width<=viewport.width && box.y<title.y+title.height+35 && box.height>=44);
                 const mu=page.locator('[data-card-star="MU"]');
                 await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]')?.getAttribute('aria-pressed')==='true');
                 await mu.click();await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]').getAttribute('aria-pressed')==='false');
                 assert.deepEqual(prefs.stars,[]);assert.equal(await page.evaluate(()=>localStorage.getItem('watchlist_v1')),'["MU"]');
-                await page.goto(account);await page.locator('#logout').click();await page.locator('[data-provider=google]').waitFor();
+                await page.route(photo,r=>r.abort());
+                await page.reload();
+                await page.waitForFunction(()=>document.querySelector('#account-link')?.title===document.querySelector('.account-label')?.textContent);
+                await page.waitForFunction(()=>!document.querySelector('.account-avatar img'));
+                assert(await link.locator('svg').isVisible());
+                await link.click();await page.locator('#logout').click();await page.locator('[data-provider=google]').waitFor();
                 await page.goto(account+'#unsubscribe=00000000-0000-4000-8000-000000000000');
                 await page.locator('#stop-confirm').click();await page.waitForFunction(()=>!location.hash);
-                assert(unsubscribed);assert.deepEqual(errors,[]);
+                assert(unsubscribed);
+                await page.goto(home);await link.waitFor();
+                assert.equal(await link.locator('img').count(),0);
+                assert.deepEqual(errors,[]);
                 console.log(engine.name(),lang,width,'provider redirects, preferences, stars, sign-out and unsubscribe passed');
             }finally{await browser.close();}
         }
