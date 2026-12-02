@@ -906,6 +906,12 @@ window.COMPANY_LOGOS = {
     "symbol": "NASDAQ:CORZ",
     "company": "Core Scientific Inc"
   },
+  "COST": {
+    "src": "assets/company-logos/COST.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/costco-wholesale--big.svg",
+    "symbol": "NASDAQ:COST",
+    "company": "Costco Wholesale Corporation"
+  },
   "CRDO": {
     "src": "assets/company-logos/CRDO.svg",
     "source": "https://s3-symbol-logo.tradingview.com/credo-technology-ltd--big.svg",
@@ -1113,6 +1119,12 @@ window.COMPANY_LOGOS = {
     "source": "https://s3-symbol-logo.tradingview.com/kla-tencor--big.svg",
     "symbol": "NASDAQ:KLAC",
     "company": "KLA Corporation"
+  },
+  "KO": {
+    "src": "assets/company-logos/KO.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/coca-cola--big.svg",
+    "symbol": "NYSE:KO",
+    "company": "Coca-Cola Company"
   },
   "LITE": {
     "src": "assets/company-logos/LITE.svg",
@@ -1503,6 +1515,12 @@ window.COMPANY_LOGOS = {
     "source": "https://s3-symbol-logo.tradingview.com/webster-financial--big.svg",
     "symbol": "NASDAQ:WDC",
     "company": "Western Digital Corporation"
+  },
+  "WMT": {
+    "src": "assets/company-logos/WMT.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/walmart--big.svg",
+    "symbol": "NASDAQ:WMT",
+    "company": "Walmart Inc."
   },
   "WOLF": {
     "src": "assets/company-logos/WOLF.svg",

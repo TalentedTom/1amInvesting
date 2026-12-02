@@ -197,5 +197,8 @@ window.COMPANY_DESCRIPTIONS = {
     "RKLB": ["Builds rockets and spacecraft and provides launch services.","制造火箭和航天器，并提供发射服务。"],
     "LWLG": ["Develops materials that use electrical signals to control light in high-speed data links.","开发用电信号调制光信号的材料，用于高速数据互连。"],
     "KLAC": ["Makes inspection and measurement equipment for chipmakers and services the installed tools.","为芯片制造商生产检测和量测设备，并为已安装的设备提供服务。"],
+    "KO": ["Sells beverage concentrates and syrups to bottlers and markets drinks worldwide.","向装瓶商销售饮料浓缩液和糖浆，并在全球推广旗下饮料。"],
+    "COST": ["Runs membership warehouses that sell groceries and other goods in bulk.","经营会员制仓储门店，批量销售食品及日用商品。"],
+    "WMT": ["Sells groceries and general merchandise through stores and online marketplaces.","通过实体门店和线上平台销售食品及日用百货。"],
     "DRAM": ["This ETF holds a basket of memory and storage companies.","这只ETF投资于多家内存和数据存储企业。"]
 };

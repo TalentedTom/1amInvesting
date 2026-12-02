@@ -7,6 +7,7 @@
     const escape = value => String(value ?? '').replace(/[&<>"']/g, c =>
         ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const RESEARCH = {
+"later-ayar-shipments-lower-our-sivers-estimate-to-sek-138-per-share-20261201": {"en":[{"ticker":"SIVE.ST","company":"Sivers Semiconductors (SIVE.ST)","change":"≈−10%","metric":"Q4’27 model target revision","brief":"The model now assumes Ayar shipments will start one quarter later.","levels":"SEK 154 → 138"}]},
 "sivers-puts-a-dollar-figure-on-laser-capacity-as-customers-test-its-chips-20261130": {"en":[{"ticker":"SIVE.ST","company":"Sivers Semiconductors (SIVE.ST)","change":"−23.6%","metric":"Q4’27 model target revision","brief":"Later projected laser shipments to Ayar and O-Net/POET reduced expected operating profit.","levels":"SEK 201.10 → 153.60"}]},
 "oracle-says-financing-is-in-place-for-its-openai-contract-20261127": {"en":[{"ticker":"ORCL","company":"Oracle (ORCL)","change":"−0.5%","metric":"Q4’27 model target revision","brief":"Revised operating and financing assumptions outweighed the benefit of a more favorable funding mix.","levels":"USD 312.32 → 310.67"}]},
 "amd-discloses-the-shares-tied-to-its-taalas-acquisition-20261127": {"en":[{"ticker":"AMD","company":"AMD","change":"+0.34%","metric":"Q4’27 model target revision","brief":"Higher server core counts and strong orders raised the modeled chance of EPYC sales reaching $40 billion in 2027.","levels":"USD 641.48 → 643.66"}]},
