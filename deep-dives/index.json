@@ -416,8 +416,8 @@
   },
   "AMD": {
     "format": "pdf",
-    "version": "7c3fa8647f088e65",
-    "updated": "2026-11-27T05:42:05.505000+00:00"
+    "version": "50cc6a9b23b3075c",
+    "updated": "2026-12-04T01:10:46.482000+00:00"
   },
   "AMKR": {
     "format": "pdf",
@@ -441,8 +441,8 @@
   },
   "ANT": {
     "format": "pdf",
-    "version": "3868a0679d7b0b20",
-    "updated": "2026-11-19T20:45:01.201000+00:00"
+    "version": "67d2e5df3c88233f",
+    "updated": "2026-12-03T23:24:03.327000+00:00"
   },
   "APH": {
     "format": "pdf",
@@ -561,8 +561,8 @@
   },
   "CSCO": {
     "format": "pdf",
-    "version": "9a115e26cd4d7fde",
-    "updated": "2026-11-19T05:37:56.176000+00:00"
+    "version": "3bb609d45c589d3e",
+    "updated": "2026-12-03T22:49:51.176000+00:00"
   },
   "DDOG": {
     "format": "pdf",
@@ -731,8 +731,8 @@
   },
   "MRVL": {
     "format": "pdf",
-    "version": "b4603c7e951eb888",
-    "updated": "2026-12-02T17:54:33.058000+00:00"
+    "version": "e9b5b69c4ded5343",
+    "updated": "2026-12-03T23:33:43.541000+00:00"
   },
   "MSFT": {
     "format": "pdf",
@@ -771,8 +771,8 @@
   },
   "NVDA": {
     "format": "pdf",
-    "version": "89dde475d11f13a2",
-    "updated": "2026-11-18T01:39:55.169000+00:00"
+    "version": "1ac7bbec0f1fd1f8",
+    "updated": "2026-12-04T00:59:36.277000+00:00"
   },
   "NVTS": {
     "format": "pdf",
@@ -786,8 +786,8 @@
   },
   "ORCL": {
     "format": "pdf",
-    "version": "1496e833429a319d",
-    "updated": "2026-11-27T06:13:50.475000+00:00"
+    "version": "1ea981c23c486517",
+    "updated": "2026-12-04T00:31:23.191000+00:00"
   },
   "OSS": {
     "format": "pdf",
@@ -881,8 +881,8 @@
   },
   "SIVE.ST": {
     "format": "pdf",
-    "version": "8394fb14c054fe27",
-    "updated": "2026-12-01T21:13:46.426000+00:00"
+    "version": "2784d67b28c3185a",
+    "updated": "2026-12-04T04:29:25.379000+00:00"
   },
   "SKHY": {
     "format": "pdf",
@@ -916,8 +916,8 @@
   },
   "STM": {
     "format": "pdf",
-    "version": "a8256f29455c74ca",
-    "updated": "2026-11-19T04:11:19.424000+00:00"
+    "version": "8e5e1e270934f0aa",
+    "updated": "2026-12-03T23:58:07.621000+00:00"
   },
   "STX": {
     "format": "pdf",
