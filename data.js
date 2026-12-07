@@ -157,7 +157,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 20
         },
         {
-            "Rank": 23.0,
+            "Rank": 22.0,
             "Ticker": "005930.KS",
             "Name": "Samsung Electronics",
             "EV = Base% x (Upside - 1)": 0.8370151811406273,
@@ -183,7 +183,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 440226.8236933473,
             "Q4 2029": 440518.8045503016,
             "Q1 2030": 445556.1221247743,
-            "Original rank": 23.0,
+            "Original rank": 22.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8370151811406273,
             "Q2 2030": "",
@@ -196,7 +196,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 64
         },
         {
-            "Rank": 20.0,
+            "Rank": 19.0,
             "Ticker": "000660.KS",
             "Name": "SK Hynix",
             "EV = Base% x (Upside - 1)": 0.9316549464163025,
@@ -222,7 +222,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 2581622.834870739,
             "Q4 2029": 2542994.4244573982,
             "Q1 2030": 2516499.579285619,
-            "Original rank": 20.0,
+            "Original rank": 19.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9316549464163025,
             "Q2 2030": "",
@@ -544,42 +544,42 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -82
         },
         {
-            "Rank": 13.0,
+            "Rank": 36.0,
             "Ticker": "DELL",
             "Name": "Dell Technologies",
-            "EV = Base% x (Upside - 1)": 1.1273431354255312,
+            "EV = Base% x (Upside - 1)": 0.6580073515691485,
             "Base": 75.0,
             "Port": "",
             "Current Price": 461.56,
-            "Upside (Q4 2027)": 2.503124180567375,
-            "Earnings Multiple": 20,
-            "Artifact Updated": "2026-11-24 Dell Q3 FY2027 earnings review\nDELL_DellTechnologies_DeepDive_Q1_FY2027.pdf",
+            "Upside (Q4 2027)": 1.8773431354255312,
+            "Earnings Multiple": 15,
+            "Artifact Updated": "2026-12-06 Dell valuation update to 15x\nDELL_DellTechnologies_DeepDive_Q1_FY2027.pdf",
             "SuperCycle": "AI Servers, Storage, Enterprise AI",
             "Q3 2026": 721.543317557551,
-            "Q4 2026": 940.7103577985091,
-            "Q1 2027": 981.7788769410013,
-            "Q2 2027": 1059.6605401111995,
-            "Q3 2027": 1111.7612761208266,
-            "Q4 2027": 1155.3419967826776,
-            "Q1 2028": 1191.1760722583192,
-            "Q2 2028": 1218.9315690230715,
-            "Q3 2028": 1246.9193399741716,
-            "Q4 2028": 1274.6055437651567,
-            "Q1 2029": 1301.9909280707084,
-            "Q2 2029": 1328.7355534637165,
-            "Q3 2029": 1355.5851733510447,
-            "Q4 2029": 1382.52137732271,
-            "Q1 2030": 1409.5251140493215,
-            "Original rank": 13.0,
+            "Q4 2026": 705.5327683488817,
+            "Q1 2027": 736.3341577057511,
+            "Q2 2027": 794.7454050833996,
+            "Q3 2027": 833.82095709062,
+            "Q4 2027": 866.5064975870082,
+            "Q1 2028": 893.3820541937396,
+            "Q2 2028": 914.1986767673035,
+            "Q3 2028": 935.1895049806286,
+            "Q4 2028": 955.9541578238676,
+            "Q1 2029": 976.4931960530314,
+            "Q2 2029": 996.5516650977875,
+            "Q3 2029": 1016.6888800132834,
+            "Q4 2029": 1036.8910329920323,
+            "Q1 2030": 1057.1438355369912,
+            "Original rank": 36.0,
             "Rank eligible": 1.0,
-            "Comparable EV": 1.1273431354255312,
+            "Comparable EV": 0.6580073515691485,
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 60,
-            "Total": 69,
-            "Upside": "2.4x",
-            "EV Upside": 81
+            "Entry": 38,
+            "Total": 60,
+            "Upside": "1.8x",
+            "EV Upside": 35
         },
         {
             "Rank": 41.0,
@@ -659,7 +659,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -93
         },
         {
-            "Rank": 21.0,
+            "Rank": 20.0,
             "Ticker": "NVDA",
             "Name": "NVIDIA Corporation",
             "EV = Base% x (Upside - 1)": 0.9180243728864277,
@@ -685,7 +685,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 723.3940522435911,
             "Q4 2029": 744.2490143442285,
             "Q1 2030": 761.2529144155627,
-            "Original rank": 21.0,
+            "Original rank": 20.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9180243728864277,
             "Q2 2030": "",
@@ -697,7 +697,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 58
         },
         {
-            "Rank": 36.0,
+            "Rank": 35.0,
             "Ticker": "AMKR",
             "Name": "Amkor Technology, Inc.",
             "EV = Base% x (Upside - 1)": 0.6775701548190118,
@@ -723,7 +723,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 144.20536826686208,
             "Q4 2029": 151.28895891988427,
             "Q1 2030": 159.77911735890893,
-            "Original rank": 36.0,
+            "Original rank": 35.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.6775701548190118,
             "Q2 2030": "",
@@ -812,7 +812,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 110
         },
         {
-            "Rank": 18.0,
+            "Rank": 17.0,
             "Ticker": "SKHY",
             "Name": "SK Hynix U.S. ADS",
             "EV = Base% x (Upside - 1)": 0.9925601242619884,
@@ -838,7 +838,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 258.69913593396404,
             "Q4 2029": 254.82826205515673,
             "Q1 2030": 252.1732678940957,
-            "Original rank": 18.0,
+            "Original rank": 17.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9925601242619884,
             "Q2 2030": "",
@@ -888,7 +888,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 16
         },
         {
-            "Rank": 27.0,
+            "Rank": 26.0,
             "Ticker": "SOI.PA",
             "Name": "Soitec SA",
             "EV = Base% x (Upside - 1)": 0.8093522639009963,
@@ -914,7 +914,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 412.6782332623289,
             "Q4 2029": 444.06506954122125,
             "Q1 2030": 473.4701927307833,
-            "Original rank": 27.0,
+            "Original rank": 26.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8093522639009963,
             "Q2 2030": "",
@@ -1272,7 +1272,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 19
         },
         {
-            "Rank": 26.0,
+            "Rank": 25.0,
             "Ticker": "AEHR",
             "Name": "Aehr Test Systems",
             "EV = Base% x (Upside - 1)": 0.8179541708394951,
@@ -1298,7 +1298,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 176.43713872790894,
             "Q4 2029": 182.72537480332488,
             "Q1 2030": 187.67781579503367,
-            "Original rank": 26.0,
+            "Original rank": 25.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8179541708394951,
             "Q2 2030": "",
@@ -1427,7 +1427,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 88
         },
         {
-            "Rank": 19.0,
+            "Rank": 18.0,
             "Ticker": "IREN",
             "Name": "IREN Limited",
             "EV = Base% x (Upside - 1)": 0.9683547689923263,
@@ -1453,7 +1453,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 56.30270599576552,
             "Q4 2029": 53.16633206078711,
             "Q1 2030": 48.948752242792196,
-            "Original rank": 19.0,
+            "Original rank": 18.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9683547689923263,
             "Q2 2030": "",
@@ -1809,7 +1809,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -52
         },
         {
-            "Rank": 16.0,
+            "Rank": 15.0,
             "Ticker": "SHAZ",
             "Name": "SharonAI Holdings, Inc.",
             "EV = Base% x (Upside - 1)": 1.04585754752481,
@@ -1835,7 +1835,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 163.9070502620689,
             "Q4 2029": 162.78439923287667,
             "Q1 2030": 161.6770223673469,
-            "Original rank": 16.0,
+            "Original rank": 15.0,
             "Rank eligible": 1.0,
             "Comparable EV": 1.04585754752481,
             "Q2 2030": "",
@@ -2808,7 +2808,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -40
         },
         {
-            "Rank": 28.0,
+            "Rank": 27.0,
             "Ticker": "1888.HK",
             "Name": "建滔積層板 Kingboard Laminates",
             "EV = Base% x (Upside - 1)": 0.7907117675382778,
@@ -2834,7 +2834,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 75.90954551217924,
             "Q4 2029": 76.4010467868854,
             "Q1 2030": 76.93333081264639,
-            "Original rank": 28.0,
+            "Original rank": 27.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7907117675382778,
             "Q2 2030": "",
@@ -4103,7 +4103,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -139
         },
         {
-            "Rank": 17.0,
+            "Rank": 16.0,
             "Ticker": "FSLR",
             "Name": "First Solar",
             "EV = Base% x (Upside - 1)": 0.9961871875373284,
@@ -4129,7 +4129,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 460.3210163516212,
             "Q4 2029": 430.87331469701707,
             "Q1 2030": 393.4171741123965,
-            "Original rank": 17.0,
+            "Original rank": 16.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9961871875373284,
             "Q2 2030": "",
@@ -4179,7 +4179,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -89
         },
         {
-            "Rank": 14.0,
+            "Rank": 13.0,
             "Ticker": "FIVN",
             "Name": "Five9",
             "EV = Base% x (Upside - 1)": 1.095042847538609,
@@ -4205,7 +4205,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 114.91274320123789,
             "Q4 2029": 118.57883586598378,
             "Q1 2030": 122.43553225455484,
-            "Original rank": 14.0,
+            "Original rank": 13.0,
             "Rank eligible": 1.0,
             "Comparable EV": 1.095042847538609,
             "Q2 2030": "",
@@ -4217,7 +4217,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 66
         },
         {
-            "Rank": 30.0,
+            "Rank": 29.0,
             "Ticker": "ENS",
             "Name": "EnerSys",
             "EV = Base% x (Upside - 1)": 0.7600780719029226,
@@ -4243,7 +4243,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 407.64675695015126,
             "Q4 2029": 402.67723160774483,
             "Q1 2030": 397.3402299509098,
-            "Original rank": 30.0,
+            "Original rank": 29.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7600780719029226,
             "Q2 2030": "",
@@ -4293,7 +4293,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 184
         },
         {
-            "Rank": 31.0,
+            "Rank": 30.0,
             "Ticker": "MITK",
             "Name": "Mitek Systems",
             "EV = Base% x (Upside - 1)": 0.7583793918317345,
@@ -4319,7 +4319,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 42.75067209775967,
             "Q4 2029": 44.047022900763345,
             "Q1 2030": 45.42217700915564,
-            "Original rank": 31.0,
+            "Original rank": 30.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7583793918317345,
             "Q2 2030": "",
@@ -4521,7 +4521,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 12
         },
         {
-            "Rank": 34.0,
+            "Rank": 33.0,
             "Ticker": "WDC",
             "Name": "Western Digital",
             "EV = Base% x (Upside - 1)": 0.7249642935897186,
@@ -4547,7 +4547,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 1207.4341727598633,
             "Q4 2029": 1262.0870922623471,
             "Q1 2030": 1321.4354965868276,
-            "Original rank": 34.0,
+            "Original rank": 33.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7249642935897186,
             "Q2 2030": "",
@@ -4635,7 +4635,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 0
         },
         {
-            "Rank": 29.0,
+            "Rank": 28.0,
             "Ticker": "2344.TW",
             "Name": "Winbond Electronics",
             "EV = Base% x (Upside - 1)": 0.7680786952518472,
@@ -4661,7 +4661,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 455.52916114021554,
             "Q4 2029": 480.3104857434445,
             "Q1 2030": 506.80833314657883,
-            "Original rank": 29.0,
+            "Original rank": 28.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7680786952518472,
             "Q2 2030": "",
@@ -4825,7 +4825,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -78
         },
         {
-            "Rank": 33.0,
+            "Rank": 32.0,
             "Ticker": "HPE",
             "Name": "Hewlett Packard Enterprise",
             "EV = Base% x (Upside - 1)": 0.7250164246325999,
@@ -4851,7 +4851,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 154.98356078265053,
             "Q4 2029": 158.19960240441398,
             "Q1 2030": 160.84155537313472,
-            "Original rank": 33.0,
+            "Original rank": 32.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7250164246325999,
             "Q2 2030": "",
@@ -4939,7 +4939,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 4
         },
         {
-            "Rank": 35.0,
+            "Rank": 34.0,
             "Ticker": "SPCX",
             "Name": "Space Exploration Technologies Corp.",
             "EV = Base% x (Upside - 1)": 0.7027945999792111,
@@ -4965,7 +4965,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 462.7737687392864,
             "Q4 2029": 474.3163706934556,
             "Q1 2030": 483.59298091413507,
-            "Original rank": 35.0,
+            "Original rank": 34.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7027945999792111,
             "Q2 2030": "",
@@ -5205,7 +5205,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 15
         },
         {
-            "Rank": 22.0,
+            "Rank": 21.0,
             "Ticker": "EXPE",
             "Name": "Expedia",
             "EV = Base% x (Upside - 1)": 0.84082128498026,
@@ -5231,7 +5231,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 670.812688833681,
             "Q4 2029": 689.4590943725892,
             "Q1 2030": 700.5121782710388,
-            "Original rank": 22.0,
+            "Original rank": 21.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.84082128498026,
             "Q2 2030": "",
@@ -5281,7 +5281,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -53
         },
         {
-            "Rank": 32.0,
+            "Rank": 31.0,
             "Ticker": "ATS.VI",
             "Name": "AT&S",
             "EV = Base% x (Upside - 1)": 0.7357641648796635,
@@ -5307,7 +5307,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 520.4385687194849,
             "Q4 2029": 521.803401586965,
             "Q1 2030": 523.5795784488355,
-            "Original rank": 32.0,
+            "Original rank": 31.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7357641648796635,
             "Q2 2030": "",
@@ -6649,7 +6649,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -14
         },
         {
-            "Rank": 15.0,
+            "Rank": 14.0,
             "Ticker": "NRG",
             "Name": "NRG Energy",
             "EV = Base% x (Upside - 1)": 1.0619882595316927,
@@ -6675,7 +6675,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 415.88224617572695,
             "Q4 2029": 446.5145617135785,
             "Q1 2030": 471.17505322172275,
-            "Original rank": 15.0,
+            "Original rank": 14.0,
             "Rank eligible": 1.0,
             "Comparable EV": 1.0619882595316927,
             "Q2 2030": "",
@@ -6915,7 +6915,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -79
         },
         {
-            "Rank": 24.0,
+            "Rank": 23.0,
             "Ticker": "ORCL",
             "Name": "Oracle Corporation",
             "EV = Base% x (Upside - 1)": 0.8248412047994308,
@@ -6941,7 +6941,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 454.330210176762,
             "Q4 2029": 456.5203953981845,
             "Q1 2030": 459.14605120182927,
-            "Original rank": 24.0,
+            "Original rank": 23.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8248412047994308,
             "Q2 2030": "",
@@ -6953,7 +6953,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 39
         },
         {
-            "Rank": 25.0,
+            "Rank": 24.0,
             "Ticker": "3986.HK",
             "Name": "兆易创新科技集团股份有限公司",
             "EV = Base% x (Upside - 1)": 0.8185216367162609,
@@ -6979,7 +6979,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 668.1395863853079,
             "Q4 2029": 671.4943554149746,
             "Q1 2030": 670.9227363348946,
-            "Original rank": 25.0,
+            "Original rank": 24.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8185216367162609,
             "Q2 2030": "",
@@ -7875,7 +7875,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 20
         },
         {
-            "Rank": 23.0,
+            "Rank": 22.0,
             "Ticker": "005930.KS",
             "Name": "三星电子",
             "EV = Base% x (Upside - 1)": 0.8370151811406273,
@@ -7901,7 +7901,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 440226.8236933473,
             "Q4 2029": 440518.8045503016,
             "Q1 2030": 445556.1221247743,
-            "Original rank": 23.0,
+            "Original rank": 22.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8370151811406273,
             "Q2 2030": "",
@@ -7914,7 +7914,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 64
         },
         {
-            "Rank": 20.0,
+            "Rank": 19.0,
             "Ticker": "000660.KS",
             "Name": "SK海力士",
             "EV = Base% x (Upside - 1)": 0.9316549464163025,
@@ -7940,7 +7940,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 2581622.834870739,
             "Q4 2029": 2542994.4244573982,
             "Q1 2030": 2516499.579285619,
-            "Original rank": 20.0,
+            "Original rank": 19.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9316549464163025,
             "Q2 2030": "",
@@ -8262,42 +8262,42 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -82
         },
         {
-            "Rank": 13.0,
+            "Rank": 36.0,
             "Ticker": "DELL",
             "Name": "戴尔科技公司",
-            "EV = Base% x (Upside - 1)": 1.1273431354255312,
+            "EV = Base% x (Upside - 1)": 0.6580073515691485,
             "Base": 75.0,
             "Port": "",
             "Current Price": 461.56,
-            "Upside (Q4 2027)": 2.503124180567375,
-            "Earnings Multiple": 20,
-            "Artifact Updated": "2026-11-24 Dell Q3 FY2027 earnings review\nDELL_DellTechnologies_DeepDive_Q1_FY2027.pdf",
+            "Upside (Q4 2027)": 1.8773431354255312,
+            "Earnings Multiple": 15,
+            "Artifact Updated": "2026-12-06 Dell valuation update to 15x\nDELL_DellTechnologies_DeepDive_Q1_FY2027.pdf",
             "SuperCycle": "AI Servers, Storage, Enterprise AI",
             "Q3 2026": 721.543317557551,
-            "Q4 2026": 940.7103577985091,
-            "Q1 2027": 981.7788769410013,
-            "Q2 2027": 1059.6605401111995,
-            "Q3 2027": 1111.7612761208266,
-            "Q4 2027": 1155.3419967826776,
-            "Q1 2028": 1191.1760722583192,
-            "Q2 2028": 1218.9315690230715,
-            "Q3 2028": 1246.9193399741716,
-            "Q4 2028": 1274.6055437651567,
-            "Q1 2029": 1301.9909280707084,
-            "Q2 2029": 1328.7355534637165,
-            "Q3 2029": 1355.5851733510447,
-            "Q4 2029": 1382.52137732271,
-            "Q1 2030": 1409.5251140493215,
-            "Original rank": 13.0,
+            "Q4 2026": 705.5327683488817,
+            "Q1 2027": 736.3341577057511,
+            "Q2 2027": 794.7454050833996,
+            "Q3 2027": 833.82095709062,
+            "Q4 2027": 866.5064975870082,
+            "Q1 2028": 893.3820541937396,
+            "Q2 2028": 914.1986767673035,
+            "Q3 2028": 935.1895049806286,
+            "Q4 2028": 955.9541578238676,
+            "Q1 2029": 976.4931960530314,
+            "Q2 2029": 996.5516650977875,
+            "Q3 2029": 1016.6888800132834,
+            "Q4 2029": 1036.8910329920323,
+            "Q1 2030": 1057.1438355369912,
+            "Original rank": 36.0,
             "Rank eligible": 1.0,
-            "Comparable EV": 1.1273431354255312,
+            "Comparable EV": 0.6580073515691485,
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 60,
-            "Total": 69,
-            "Upside": "2.4x",
-            "EV Upside": 81
+            "Entry": 38,
+            "Total": 60,
+            "Upside": "1.8x",
+            "EV Upside": 35
         },
         {
             "Rank": 41.0,
@@ -8377,7 +8377,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -93
         },
         {
-            "Rank": 21.0,
+            "Rank": 20.0,
             "Ticker": "NVDA",
             "Name": "英伟达公司",
             "EV = Base% x (Upside - 1)": 0.9180243728864277,
@@ -8403,7 +8403,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 723.3940522435911,
             "Q4 2029": 744.2490143442285,
             "Q1 2030": 761.2529144155627,
-            "Original rank": 21.0,
+            "Original rank": 20.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9180243728864277,
             "Q2 2030": "",
@@ -8415,7 +8415,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 58
         },
         {
-            "Rank": 36.0,
+            "Rank": 35.0,
             "Ticker": "AMKR",
             "Name": "安靠科技有限公司",
             "EV = Base% x (Upside - 1)": 0.6775701548190118,
@@ -8441,7 +8441,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 144.20536826686208,
             "Q4 2029": 151.28895891988427,
             "Q1 2030": 159.77911735890893,
-            "Original rank": 36.0,
+            "Original rank": 35.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.6775701548190118,
             "Q2 2030": "",
@@ -8530,7 +8530,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 110
         },
         {
-            "Rank": 18.0,
+            "Rank": 17.0,
             "Ticker": "SKHY",
             "Name": "SK海力士美国ADS",
             "EV = Base% x (Upside - 1)": 0.9925601242619884,
@@ -8556,7 +8556,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 258.69913593396404,
             "Q4 2029": 254.82826205515673,
             "Q1 2030": 252.1732678940957,
-            "Original rank": 18.0,
+            "Original rank": 17.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9925601242619884,
             "Q2 2030": "",
@@ -8606,7 +8606,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 16
         },
         {
-            "Rank": 27.0,
+            "Rank": 26.0,
             "Ticker": "SOI.PA",
             "Name": "索伊泰克公司",
             "EV = Base% x (Upside - 1)": 0.8093522639009963,
@@ -8632,7 +8632,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 412.6782332623289,
             "Q4 2029": 444.06506954122125,
             "Q1 2030": 473.4701927307833,
-            "Original rank": 27.0,
+            "Original rank": 26.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8093522639009963,
             "Q2 2030": "",
@@ -8990,7 +8990,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 19
         },
         {
-            "Rank": 26.0,
+            "Rank": 25.0,
             "Ticker": "AEHR",
             "Name": "空气测试系统",
             "EV = Base% x (Upside - 1)": 0.8179541708394951,
@@ -9016,7 +9016,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 176.43713872790894,
             "Q4 2029": 182.72537480332488,
             "Q1 2030": 187.67781579503367,
-            "Original rank": 26.0,
+            "Original rank": 25.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8179541708394951,
             "Q2 2030": "",
@@ -9145,7 +9145,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 88
         },
         {
-            "Rank": 19.0,
+            "Rank": 18.0,
             "Ticker": "IREN",
             "Name": "艾仁有限公司",
             "EV = Base% x (Upside - 1)": 0.9683547689923263,
@@ -9171,7 +9171,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 56.30270599576552,
             "Q4 2029": 53.16633206078711,
             "Q1 2030": 48.948752242792196,
-            "Original rank": 19.0,
+            "Original rank": 18.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9683547689923263,
             "Q2 2030": "",
@@ -9527,7 +9527,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -52
         },
         {
-            "Rank": 16.0,
+            "Rank": 15.0,
             "Ticker": "SHAZ",
             "Name": "莎朗人工智能控股有限公司",
             "EV = Base% x (Upside - 1)": 1.04585754752481,
@@ -9553,7 +9553,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 163.9070502620689,
             "Q4 2029": 162.78439923287667,
             "Q1 2030": 161.6770223673469,
-            "Original rank": 16.0,
+            "Original rank": 15.0,
             "Rank eligible": 1.0,
             "Comparable EV": 1.04585754752481,
             "Q2 2030": "",
@@ -10526,7 +10526,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -40
         },
         {
-            "Rank": 28.0,
+            "Rank": 27.0,
             "Ticker": "1888.HK",
             "Name": "建滔积层板",
             "EV = Base% x (Upside - 1)": 0.7907117675382778,
@@ -10552,7 +10552,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 75.90954551217924,
             "Q4 2029": 76.4010467868854,
             "Q1 2030": 76.93333081264639,
-            "Original rank": 28.0,
+            "Original rank": 27.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7907117675382778,
             "Q2 2030": "",
@@ -11821,7 +11821,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -139
         },
         {
-            "Rank": 17.0,
+            "Rank": 16.0,
             "Ticker": "FSLR",
             "Name": "First Solar",
             "EV = Base% x (Upside - 1)": 0.9961871875373284,
@@ -11847,7 +11847,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 460.3210163516212,
             "Q4 2029": 430.87331469701707,
             "Q1 2030": 393.4171741123965,
-            "Original rank": 17.0,
+            "Original rank": 16.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.9961871875373284,
             "Q2 2030": "",
@@ -11897,7 +11897,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -89
         },
         {
-            "Rank": 14.0,
+            "Rank": 13.0,
             "Ticker": "FIVN",
             "Name": "Five9",
             "EV = Base% x (Upside - 1)": 1.095042847538609,
@@ -11923,7 +11923,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 114.91274320123789,
             "Q4 2029": 118.57883586598378,
             "Q1 2030": 122.43553225455484,
-            "Original rank": 14.0,
+            "Original rank": 13.0,
             "Rank eligible": 1.0,
             "Comparable EV": 1.095042847538609,
             "Q2 2030": "",
@@ -11935,7 +11935,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 66
         },
         {
-            "Rank": 30.0,
+            "Rank": 29.0,
             "Ticker": "ENS",
             "Name": "EnerSys",
             "EV = Base% x (Upside - 1)": 0.7600780719029226,
@@ -11961,7 +11961,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 407.64675695015126,
             "Q4 2029": 402.67723160774483,
             "Q1 2030": 397.3402299509098,
-            "Original rank": 30.0,
+            "Original rank": 29.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7600780719029226,
             "Q2 2030": "",
@@ -12011,7 +12011,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 184
         },
         {
-            "Rank": 31.0,
+            "Rank": 30.0,
             "Ticker": "MITK",
             "Name": "Mitek Systems",
             "EV = Base% x (Upside - 1)": 0.7583793918317345,
@@ -12037,7 +12037,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 42.75067209775967,
             "Q4 2029": 44.047022900763345,
             "Q1 2030": 45.42217700915564,
-            "Original rank": 31.0,
+            "Original rank": 30.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7583793918317345,
             "Q2 2030": "",
@@ -12239,7 +12239,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 12
         },
         {
-            "Rank": 34.0,
+            "Rank": 33.0,
             "Ticker": "WDC",
             "Name": "Western Digital",
             "EV = Base% x (Upside - 1)": 0.7249642935897186,
@@ -12265,7 +12265,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 1207.4341727598633,
             "Q4 2029": 1262.0870922623471,
             "Q1 2030": 1321.4354965868276,
-            "Original rank": 34.0,
+            "Original rank": 33.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7249642935897186,
             "Q2 2030": "",
@@ -12353,7 +12353,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 0
         },
         {
-            "Rank": 29.0,
+            "Rank": 28.0,
             "Ticker": "2344.TW",
             "Name": "Winbond Electronics",
             "EV = Base% x (Upside - 1)": 0.7680786952518472,
@@ -12379,7 +12379,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 455.52916114021554,
             "Q4 2029": 480.3104857434445,
             "Q1 2030": 506.80833314657883,
-            "Original rank": 29.0,
+            "Original rank": 28.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7680786952518472,
             "Q2 2030": "",
@@ -12543,7 +12543,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -78
         },
         {
-            "Rank": 33.0,
+            "Rank": 32.0,
             "Ticker": "HPE",
             "Name": "Hewlett Packard Enterprise",
             "EV = Base% x (Upside - 1)": 0.7250164246325999,
@@ -12569,7 +12569,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 154.98356078265053,
             "Q4 2029": 158.19960240441398,
             "Q1 2030": 160.84155537313472,
-            "Original rank": 33.0,
+            "Original rank": 32.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7250164246325999,
             "Q2 2030": "",
@@ -12657,7 +12657,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 4
         },
         {
-            "Rank": 35.0,
+            "Rank": 34.0,
             "Ticker": "SPCX",
             "Name": "Space Exploration Technologies Corp.",
             "EV = Base% x (Upside - 1)": 0.7027945999792111,
@@ -12683,7 +12683,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 462.7737687392864,
             "Q4 2029": 474.3163706934556,
             "Q1 2030": 483.59298091413507,
-            "Original rank": 35.0,
+            "Original rank": 34.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7027945999792111,
             "Q2 2030": "",
@@ -12923,7 +12923,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 15
         },
         {
-            "Rank": 22.0,
+            "Rank": 21.0,
             "Ticker": "EXPE",
             "Name": "Expedia",
             "EV = Base% x (Upside - 1)": 0.84082128498026,
@@ -12949,7 +12949,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 670.812688833681,
             "Q4 2029": 689.4590943725892,
             "Q1 2030": 700.5121782710388,
-            "Original rank": 22.0,
+            "Original rank": 21.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.84082128498026,
             "Q2 2030": "",
@@ -12999,7 +12999,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -53
         },
         {
-            "Rank": 32.0,
+            "Rank": 31.0,
             "Ticker": "ATS.VI",
             "Name": "AT&S",
             "EV = Base% x (Upside - 1)": 0.7357641648796635,
@@ -13025,7 +13025,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 520.4385687194849,
             "Q4 2029": 521.803401586965,
             "Q1 2030": 523.5795784488355,
-            "Original rank": 32.0,
+            "Original rank": 31.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.7357641648796635,
             "Q2 2030": "",
@@ -14367,7 +14367,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -14
         },
         {
-            "Rank": 15.0,
+            "Rank": 14.0,
             "Ticker": "NRG",
             "Name": "NRG Energy",
             "EV = Base% x (Upside - 1)": 1.0619882595316927,
@@ -14393,7 +14393,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 415.88224617572695,
             "Q4 2029": 446.5145617135785,
             "Q1 2030": 471.17505322172275,
-            "Original rank": 15.0,
+            "Original rank": 14.0,
             "Rank eligible": 1.0,
             "Comparable EV": 1.0619882595316927,
             "Q2 2030": "",
@@ -14633,7 +14633,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": -79
         },
         {
-            "Rank": 24.0,
+            "Rank": 23.0,
             "Ticker": "ORCL",
             "Name": "Oracle Corporation",
             "EV = Base% x (Upside - 1)": 0.8248412047994308,
@@ -14659,7 +14659,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 454.330210176762,
             "Q4 2029": 456.5203953981845,
             "Q1 2030": 459.14605120182927,
-            "Original rank": 24.0,
+            "Original rank": 23.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8248412047994308,
             "Q2 2030": "",
@@ -14671,7 +14671,7 @@ window.PORTFOLIO_DATA = {
             "EV Upside": 39
         },
         {
-            "Rank": 25.0,
+            "Rank": 24.0,
             "Ticker": "3986.HK",
             "Name": "兆易创新科技集团股份有限公司",
             "EV = Base% x (Upside - 1)": 0.8185216367162609,
@@ -14697,7 +14697,7 @@ window.PORTFOLIO_DATA = {
             "Q3 2029": 668.1395863853079,
             "Q4 2029": 671.4943554149746,
             "Q1 2030": 670.9227363348946,
-            "Original rank": 25.0,
+            "Original rank": 24.0,
             "Rank eligible": 1.0,
             "Comparable EV": 0.8185216367162609,
             "Q2 2030": "",
