@@ -15,8 +15,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // The ~1-year-forward quarter that drives Upside + EV Upside (tinted in the UI).
     // Owner selected Q3 2027 on 2026-11-01 to keep the horizon within a year.
     const TARGET_QUARTER = "Q3 2027";
+    const MARKET_CAP = 'Market Cap';
     const simpleCols = [
-        "_chart", "Ticker", "EV Upside", "_upsideMix", "Base",
+        "_chart", "Ticker", MARKET_CAP, "EV Upside", "_upsideMix", "Base",
         "Change %", "Current Price", "Upside",
         ...QUARTER_COLS
     ];
@@ -66,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Class-based sizing keeps the new split column independent of position.
     function colExtraClasses(col) {
+        if (col === MARKET_CAP) return ' col-market-cap';
         if (col === '_upsideMix') return ' col-upside-mix';
         const qi = QUARTER_COLS.indexOf(col);
         if (qi === -1) return '';
@@ -651,7 +653,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filters_title: 'Filters', filters_region: 'Region', filters_all_regions: 'All regions', filters_usa: 'USA', filters_china: 'China',
         filters_europe: 'Europe', filters_eastasia: 'East Asia', filters_other: 'Other',
         filters_region_note: 'Choose one or more listing markets. East Asia includes Taiwan, Japan and South Korea. U.S.-listed ADRs are included in USA.',
-        cap_title: 'Market cap (USD)', cap_minimum: 'Minimum (USD)', cap_maximum: 'Maximum (USD)', cap_any: 'No limit',
+        col_cap: 'Mkt cap', cap_title: 'Market cap (USD)', cap_minimum: 'Minimum (USD)', cap_maximum: 'Maximum (USD)', cap_any: 'No limit',
         cap_all: 'All sizes', cap_small: 'Up to $2B', cap_mid: '$2B–$10B', cap_large: '$10B–$100B', cap_mega: '$100B+',
         cap_include: 'Include unavailable companies', cap_reset: 'Reset', cap_loading: 'Loading USD market caps…',
         cap_status: '{n} reported company caps; {missing} without a reported company cap. Snapshot retrieved {time}.',
@@ -662,7 +664,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filters_title: '筛选', filters_region: '地区', filters_all_regions: '全部地区', filters_usa: '美国', filters_china: '中国',
         filters_europe: '欧洲', filters_eastasia: '东亚', filters_other: '其他',
         filters_region_note: '可选择一个或多个上市市场。东亚包括台湾、日本和韩国。在美国上市的 ADR 归入美国。',
-        cap_title: '市值（美元）', cap_minimum: '最低市值（美元）', cap_maximum: '最高市值（美元）', cap_any: '不限',
+        col_cap: '市值', cap_title: '市值（美元）', cap_minimum: '最低市值（美元）', cap_maximum: '最高市值（美元）', cap_any: '不限',
         cap_all: '全部市值', cap_small: '低于20亿美元', cap_mid: '20亿–100亿美元', cap_large: '100亿–1000亿美元', cap_mega: '1000亿美元以上',
         cap_include: '包括暂无市值数据的公司', cap_reset: '重置', cap_loading: '正在加载美元市值…',
         cap_status: '{n}家公司有市值数据；{missing}项无公司市值数据。快照获取于 {time}。',
@@ -704,14 +706,18 @@ document.addEventListener('DOMContentLoaded', () => {
     // Native `title=` is set too so desktop hover gives the same hint
     // without needing the click. Caption text is i18n-keyed so it
     // translates with the rest of the chrome.
-    const labelFor = (col) => {
+    const labelFor = (col, withInfo = true) => {
         if (col === '_chart') return '';
+        if (col === MARKET_CAP) {
+            if (!withInfo) return tr('cap_title');
+            return `<button type="button" aria-label="${tr('cap_title')}" title="${tr('cap_title')}">${tr('col_cap')} <small>USD</small></button>`;
+        }
         // Quarter headers are language-neutral ("Q4'26") — return directly.
         if (QUARTER_COLS.indexOf(col) !== -1) return currentLang === 'zh-CN' ? window.Mandarin.quarter(col) : displayNames[col];
         const eng = displayNames[col] || col;
         const label = tr(`col_${eng}`);
         const capKey = COL_CAPTION_KEYS[col];
-        if (capKey) {
+        if (withInfo && capKey) {
             const text = tr(capKey).replace(/"/g, '&quot;');
             return `${label}<button class="col-info-btn" type="button" ` +
                    `data-caption-key="${capKey}" title="${text}" ` +
@@ -773,7 +779,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const choice = CARD_SORTS[event.target.value];
         if (choice) { sortState = {...choice}; renderData(); }
     });
-    let hiddenCols = new Set();
+    const CAP_COLUMN_KEY = 'showMarketCapColumn_v1';
+    const hiddenCols = new Set([MARKET_CAP]);
+    try {
+        if (localStorage.getItem(CAP_COLUMN_KEY) === '1') hiddenCols.delete(MARKET_CAP);
+    } catch (_) {}
     // Retire saved position-type selections so they cannot hide rows.
     try {
         localStorage.removeItem('positionFilter');
@@ -845,19 +855,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const columnsBtn = document.getElementById('columns-btn');
     const columnsDropdown = document.getElementById('columns-dropdown');
     
-    // Toggle dropdown
-    columnsBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        columnsDropdown.classList.toggle('hidden');
-    });
-
-    document.addEventListener('click', (e) => {
-        if (columnsDropdown && !columnsDropdown.contains(e.target) && e.target !== columnsBtn) {
-            columnsDropdown.classList.add('hidden');
+    function setColumnsOpen(open) {
+        columnsDropdown.classList.toggle('hidden', !open);
+        columnsBtn.setAttribute('aria-expanded', String(open));
+    }
+    columnsBtn.setAttribute('aria-controls', columnsDropdown.id);
+    setColumnsOpen(false);
+    columnsBtn.addEventListener('click', () => setColumnsOpen(columnsDropdown.classList.contains('hidden')));
+    columnsBtn.parentElement.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && !columnsDropdown.classList.contains('hidden')) {
+            setColumnsOpen(false);
+            columnsBtn.focus();
         }
     });
 
-    function initColumnsDropdown() {
+    document.addEventListener('click', (e) => {
+        if (!columnsDropdown.classList.contains('hidden') && !columnsBtn.parentElement.contains(e.target)) {
+            setColumnsOpen(false);
+        }
+    });
+
+    function renderColumnsDropdown() {
         let html = '';
         simpleCols.forEach(col => {
             // Skip pseudo-columns that aren't real data fields (e.g. _chart
@@ -865,26 +883,25 @@ document.addEventListener('DOMContentLoaded', () => {
             if (col.startsWith('_')) return;
             html += `
                 <label class="dropdown-item">
-                    <input type="checkbox" value="${col}" checked>
-                    ${labelFor(col)}
+                    <input type="checkbox" value="${col}" ${hiddenCols.has(col) ? '' : 'checked'}>
+                    ${labelFor(col, false)}
                 </label>
             `;
         });
         columnsDropdown.innerHTML = html;
-
-        columnsDropdown.addEventListener('change', (e) => {
-            if (e.target.tagName === 'INPUT') {
-                const colName = e.target.value;
-                if (e.target.checked) {
-                    hiddenCols.delete(colName);
-                } else {
-                    hiddenCols.add(colName);
-                }
-                renderData();
-            }
-        });
     }
-    initColumnsDropdown();
+    renderColumnsDropdown();
+    columnsDropdown.addEventListener('change', (e) => {
+        if (e.target.tagName !== 'INPUT') return;
+        const {value: col, checked} = e.target;
+        if (checked) hiddenCols.delete(col);
+        else hiddenCols.add(col);
+        if (col === MARKET_CAP) {
+            try { localStorage.setItem(CAP_COLUMN_KEY, checked ? '1' : '0'); } catch (_) {}
+            if (!checked && sortState.col === MARKET_CAP) sortState = {...CARD_SORTS['ev-desc']};
+        }
+        renderData();
+    });
 
     // Language Toggle Listener — scope to buttons with data-lang so theme/columns buttons don't trigger it.
     // Use the button reference (not e.target) because clicks may land on the inner SVG flag.
@@ -901,6 +918,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
             applyChromeTranslations();
+            renderColumnsDropdown();
             // The multiple banner is built from tr() but carries no data-i18n
             // (applyChromeTranslations assigns innerHTML, which would fight the
             // dynamic text), so re-render it here. Called from the click handler
@@ -2284,8 +2302,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const fullData = window.PORTFOLIO_DATA;
             if (!fullData || !fullData[currentLang]) return;
             const data = personalBases.project(fullData[currentLang]);
-            if (currentLang === 'zh-CN') {
-                for (const row of data) row.Name = window.Mandarin.name(row.Ticker, row.Name);
+            for (const row of data) {
+                // Keep the full USD amount on the display copy for numeric sorting.
+                row[MARKET_CAP] = row._synthetic ? null : marketCapFilter?.amount(row.Ticker);
+                if (currentLang === 'zh-CN') row.Name = window.Mandarin.name(row.Ticker, row.Name);
             }
             displayRows = data;
             const enData = fullData['en'] || data;
@@ -2481,7 +2501,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const cards = shown.map(row => {
             const priceTarget = cardPriceTarget(row);
-            const cap = window.MarketCaps.usd(marketCapFilter?.amount(row.Ticker), currentLang);
+            const cap = window.MarketCaps.usd(row[MARKET_CAP], currentLang);
             const quoteCurrency = listingUnit(row);
             return {
                 ticker: row.Ticker, name: window.CompanyCards.companyName(row, currentLang, TAIWAN_ENGLISH_NAMES), logo: companyLogoSrc(row.Ticker),
@@ -2510,7 +2530,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const sortClass = isSorted ? (sortState.asc ? 'asc' : 'desc') : '';
                 const icon = isSorted ? (sortState.asc ? '↑' : '↓') : '↕';
                 const labelHtml = labelFor(col);
-                headHtml +=`<th class="col-simple ${sortClass}${colExtraClasses(col)}" data-col="${col}">${labelHtml} <span class="sort-icon">${icon}</span></th>`;
+                const order = isSorted ? ` aria-sort="${sortState.asc ? 'ascending' : 'descending'}"` : '';
+                headHtml += `<th class="col-simple ${sortClass}${colExtraClasses(col)}" data-col="${col}"${order}>${labelHtml} <span class="sort-icon" aria-hidden="true">${icon}</span></th>`;
             }
         });
         thead.innerHTML = headHtml;
@@ -2559,11 +2580,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     sortState.asc = !sortState.asc;
                 } else {
                     sortState.col = col;
-                    // Quarter columns open highest-%-first (descending); every
-                    // other new column defaults to ascending.
-                    sortState.asc = col !== '_upsideMix' && QUARTER_COLS.indexOf(col) === -1;
+                    // Open market cap, growth share and quarterly upside largest first.
+                    sortState.asc = col !== MARKET_CAP && col !== '_upsideMix' && !QUARTER_COLS.includes(col);
                 }
                 renderData();
+                if (col === MARKET_CAP && e.detail === 0) thead.querySelector('.col-market-cap button')?.focus({preventScroll: true});
             });
         });
 
@@ -2609,7 +2630,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     dividerInserted = true;
                     const open = document.body.classList.contains('archive-open');
                     const label = open ? tr('archive_hide') : tr('archive_show', { n: String(archivedCount) });
-                    bodyHtml += `<tr class="archive-divider"><td colspan="${simpleCols.length}">` +
+                    bodyHtml += `<tr class="archive-divider"><td colspan="${simpleCols.length - hiddenCols.size}">` +
                                 `<button type="button" id="archive-toggle" class="archive-toggle">${label}</button>` +
                                 `</td></tr>`;
                 }
@@ -2844,6 +2865,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatCell(colName, value, row) {
+        if (colName === MARKET_CAP) return window.MarketCaps.shortUsd(value) ?? '—';
         if (colName === 'Base' && row && (value == null || value === '')) {
             return window.PersonalBase.badge(row, '<span>—</span>', currentLang);
         }

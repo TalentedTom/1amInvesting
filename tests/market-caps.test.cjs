@@ -32,6 +32,15 @@ test('unavailable values are not shown as zero or confused with FX',()=>{
  assert.equal(caps.usd(null),null);assert.equal(caps.usd(NaN),null);assert.equal(caps.valid(-1),false);
  assert.equal(caps.usd(2e9),'$2B');assert.equal(caps.usd(0),'$0');
 });
+test('compact USD column rounds millions and billions and keeps one digit for trillions',()=>{
+ for(const [amount,label] of [
+  [123000,'<1m'],[1e6,'1m'],[339.7e6,'340m'],[999.5e6,'1b'],
+  [1e9,'1b'],[980.4e9,'980b'],[999.5e9,'1.0T'],
+  [1e12,'1.0T'],[3.1e12,'3.1T'],[3.15e12,'3.2T']
+ ])assert.equal(caps.shortUsd(amount),label);
+ for(const invalid of [null,undefined,0,-1,NaN,Infinity,'1000000'])assert.equal(caps.shortUsd(invalid),null);
+});
+
 test('saved bounds validate before use, including the unbounded maximum',()=>{
  const storage=value=>({getItem:()=>JSON.stringify(value)});
  assert.deepEqual(caps.loadRange(storage({min:1e9,max:null,includeUnknown:true})),{min:1e9,max:Infinity,includeUnknown:true});

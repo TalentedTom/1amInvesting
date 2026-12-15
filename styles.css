@@ -591,6 +591,16 @@ body.light-mode tr.row-expanded td.q-target {
     padding-right: 0.3rem;
     white-space: nowrap;
 }
+.col-market-cap { text-align: center; font-variant-numeric: tabular-nums; }
+.col-market-cap button {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+.col-market-cap small { font-size: .8em; }
 .col-upside-mix { min-width: 114px; width: 124px; text-align: center; }
 .upside-mix { display: inline-flex; flex-direction: column; gap: 5px; width: 100px; font-size: 0.75rem; }
 .mix-values { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -1484,8 +1494,14 @@ body.table-settled tbody tr {
     border-radius: 8px;
     border: 1px solid var(--border);
     padding: 0.8rem 0;
-    max-height: 400px;
+    max-height: min(400px, 60vh);
     overflow-y: auto;
+}
+
+.dropdown-btn:hover, .dropdown-btn[aria-expanded="true"] {
+    color: var(--text-primary);
+    background: var(--bg-panel);
+    border-color: var(--accent);
 }
 
 .dropdown-content.hidden {
@@ -1528,6 +1544,8 @@ body.table-settled tbody tr {
         gap: 0.6rem;
         flex-wrap: wrap;
     }
+    /* Keep the right-aligned menu on screen when Columns wraps. */
+    .dropdown-container { margin-inline-start: auto; }
     .logo-area h1 {
         font-size: 1.3rem;
     }
@@ -1612,8 +1630,8 @@ body.table-settled tbody tr {
     }
 
     /* === Mobile columns (quarterly rebuild — no Basic/ADV modes) ===
-       Column order: 1 Chart  2 Ticker  3 EVUp  4 Upside Driver  5 Base
-       6 Chg%  7 Price  8 Upside  9-14 quarters (Q4'26..Q1'28).
+       Chart and ticker stay pinned. Optional USD market cap comes next,
+       followed by EV, driver, Base, change, price, upside and quarters.
        All devices show six quarters. Sticky-column widths + offsets
        live in the 'Sticky columns on phone' block below. Compact the
        quarter cells here so more fit before the horizontal scroll. */
