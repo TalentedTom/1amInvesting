@@ -183,6 +183,17 @@ fed it 500s), re-enable it + "Execute now". The hourly GitHub schedule is the
 backup. The dispatch endpoint:
 `https://api.github.com/repos/TalentedTom/1amInvesting/actions/workflows/refresh-live-prices.yml/dispatches`
 
+### Market caps (owner update, December 15, 2026)
+
+Use Yahoo Finance for listing prices, share counts and FX in both the
+market-caps.json seed and the optional live metadata. Keep TradingView for
+charts, logos and the owner's profile only. Run `python scripts/market_caps.py`
+to rebuild the seed. Keep it separate from valuation and score updates.
+Use equivalent company shares at each listing’s own price. Check linked share
+classes and receipt ratios, and convert GBp from pence when applying GBP FX.
+Verify MU, SKHY and 000660.KS in the table and cards. Preserve the bounded
+optional fetch so a metadata outage leaves live prices available.
+
 ### fetch_live.py runtime guards (added 2026-08-06 after a 70-min stall)
 Yahoo throttles datacenter IPs much harder than home connections. The same
 fetch that took ~50 s locally intermittently **hung for 15 min** on GitHub's

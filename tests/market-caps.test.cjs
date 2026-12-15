@@ -44,11 +44,13 @@ test('compact caps keep one decimal below 100 and for trillions, with unit rollo
 });
 
 test('both SK hynix listings use their local price and the same underlying shares',()=>{
- const {schema_version,tickers}=require('../market-caps.json');
- assert.equal(schema_version,2);
+ const {schema_version,source,tickers}=require('../market-caps.json');
+ assert.equal(schema_version,3);
+ assert.equal(source,'Yahoo Finance');
+ assert.equal(tickers.MU.source_symbol,'MU');
  const ads=tickers.SKHY, korea=tickers['000660.KS'];
- assert.equal(ads.source_symbol,'NASDAQ:SKHY');
- assert.equal(korea.source_symbol,'KRX:000660');
+ assert.equal(ads.source_symbol,'SKHY');
+ assert.equal(korea.source_symbol,'000660.KS');
  assert.equal(ads.equivalent_shares,10*korea.equivalent_shares);
  assert.equal(ads.listing_currency,'USD');
  assert.equal(caps.quoteCurrency('SKHY','KRW'),'USD');

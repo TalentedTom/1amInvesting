@@ -112,7 +112,7 @@
             `<input id="market-cap-max" type="range" min="0" max="1000" step="1" value="1000" disabled></label></div>` +
             `<div class="cap-bottom"><label class="cap-unknown"><input id="market-cap-unknown" type="checkbox"><span data-cap-label="includeUnknown"></span></label>` +
             `<button type="button" id="market-cap-reset" data-cap-label="reset"></button></div>` +
-            `<p id="market-cap-status" class="cap-note"></p><p class="cap-note"><span data-cap-label="note"></span> <a href="https://www.tradingview.com/support/solutions/43000597015-market-capitalization/" target="_blank" rel="noopener noreferrer">TradingView</a>.</p></div>`;
+            `<p id="market-cap-status" class="cap-note"></p><p class="cap-note"><span data-cap-label="note"></span> <a href="https://finance.yahoo.com/" target="_blank" rel="noopener noreferrer">Yahoo Finance</a>.</p></div>`;
         if (options) container.querySelector('.cap-panel').prepend(options);
         document.addEventListener('click', event => {
             if (container.open && !container.contains(event.target)) container.open = false;
@@ -184,7 +184,7 @@
             matches(ticker, isEtf = false) {return matchesRegions(ticker, regions) && ((!snapshot && !isEtf) || matches(this.amount(ticker), range, isEtf));},
             setLabels(next) {labels = next; sync();},
             setSnapshot(next) {
-                if (next?.schema_version !== 2 || next.currency !== 'USD' || !next.tickers || !Number.isFinite(Date.parse(next.retrieved_at))) return false;
+                if (next?.schema_version !== 3 || next.source !== 'Yahoo Finance' || next.currency !== 'USD' || !next.tickers || !Number.isFinite(Date.parse(next.retrieved_at))) return false;
                 if (snapshot && Date.parse(next.retrieved_at) <= Date.parse(snapshot.retrieved_at)) return false;
                 const entries = Object.entries(next.tickers);
                 if (!entries.length || entries.some(([,entry]) => entry?.market_cap_usd != null && !valid(impliedUsd(entry)))) return false;
