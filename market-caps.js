@@ -7,15 +7,21 @@
         if (!valid(n) && n !== 0) return null;
         return locale === 'zh-CN' ? compactChinese.format(n) + '美元' : compactUsd.format(n);
     }
-    // Compact USD table labels. Carry a rounded 1000 into the next unit.
+    // Use the same precision on cards and in the table. Promote rounded 1000s.
     function shortUsd(n) {
         if (!valid(n)) return null;
         if (n < 1e6) return '<1m';
-        const millions = Math.round(n / 1e6);
-        if (millions < 1000) return millions + 'm';
-        const billions = Math.round(n / 1e9);
-        if (billions < 1000) return billions + 'b';
-        return (Math.round(n / 1e11) / 10).toFixed(1) + 'T';
+        for (const [unit, suffix] of [[1e6, 'm'], [1e9, 'b'], [1e12, 'T']]) {
+            if (Math.round(n / unit) >= 1000 && suffix !== 'T') continue;
+            const tenths = Math.round(n / (unit / 10));
+            return (tenths < 1000 || suffix === 'T'
+                ? (tenths / 10).toFixed(1)
+                : Math.round(n / unit)) + suffix;
+        }
+    }
+    // SKHY's issuer cap comes from KRX. Its U.S. ADS quotes and targets use USD.
+    function quoteCurrency(ticker, sourceCurrency) {
+        return ticker === 'SKHY' ? 'USD' : sourceCurrency;
     }
     const fromSlider = (n, upper = false) => upper && n >= 1000 ? Infinity : n <= 0 ? (upper ? 1e6 : 0) : 10 ** (6 + (n - 1) / 999 * 8);
     const toSlider = n => n === Infinity ? 1000 : n <= 0 ? 0 : Math.max(1, Math.min(1000, Math.round(1 + (Math.log10(n) - 6) / 8 * 999)));
@@ -145,7 +151,7 @@
         sync();
         return {
             amount(ticker) {return snapshot?.tickers[ticker]?.market_cap_usd ?? null;},
-            currency(ticker) {return snapshot?.tickers[ticker]?.listing_currency || '';},
+            currency(ticker) {return quoteCurrency(ticker, snapshot?.tickers[ticker]?.listing_currency || '');},
             matches(ticker, isEtf = false) {return matchesRegions(ticker, regions) && ((!snapshot && !isEtf) || matches(this.amount(ticker), range, isEtf));},
             setLabels(next) {labels = next; sync();},
             setSnapshot(next) {
@@ -157,7 +163,7 @@
             }
         };
     }
-    const api = {valid, usd, shortUsd, fromSlider, toSlider, matches, loadRange, regionForTicker, loadRegions, matchesRegions, create};
+    const api = {valid, usd, shortUsd, quoteCurrency, fromSlider, toSlider, matches, loadRange, regionForTicker, loadRegions, matchesRegions, create};
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.MarketCaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

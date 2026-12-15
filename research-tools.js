@@ -124,7 +124,8 @@
         function snapshotItem(item, prior) {
             const data = item.inputs, before = prior?.inputs;
             const quarter = language() === 'zh-CN' && data.quarter ? root.Mandarin.quarter(data.quarter) : data.quarter;
-            const comparable = before && before.quarter === data.quarter && before.currency === data.currency;
+            const currency = root.MarketCaps.quoteCurrency(ticker, data.currency);
+            const comparable = before && before.quarter === data.quarter && root.MarketCaps.quoteCurrency(ticker, before.currency) === currency;
             const num = v => v == null ? '—' : Number(v).toLocaleString(language(), {maximumSignificantDigits:6});
             const pair = (v, old, hasOld) => (hasOld && old !== v ? num(old) + ' → ' : '') + num(v);
             let detail;
@@ -132,7 +133,7 @@
                 detail = esc(c().weights) + ' · ' + Object.entries(data.weights).map(([t,w]) => esc(t) + ' ' + num(w * 100) + '%').join(' · ');
             } else {
                 detail = esc(quarter + ' · ' + c().forecast) + ' <b>' + pair(data.target,before?.target,comparable) + ' ' +
-                    esc(data.currency || c().unknown) + '</b><br>' + esc(c().base) + ' <b>' + pair(data.base,before?.base,!!before) + '</b>';
+                    esc(currency || c().unknown) + '</b><br>' + esc(c().base) + ' <b>' + pair(data.base,before?.base,!!before) + '</b>';
             }
             return '<li><small>' + esc(before ? c().snapshot : c().baseline) + ' · ' + esc(date(item.at, language())) +
                 '</small><div class="research-levels">' + detail + '</div></li>';

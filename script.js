@@ -710,7 +710,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (col === '_chart') return '';
         if (col === MARKET_CAP) {
             if (!withInfo) return tr('cap_title');
-            return `<button type="button" aria-label="${tr('cap_title')}" title="${tr('cap_title')}">${tr('col_cap')} <small>USD</small></button>`;
+            return `<button type="button" aria-label="${tr('cap_title')}" title="${tr('cap_title')}">${tr('col_cap')}</button>`;
         }
         // Quarter headers are language-neutral ("Q4'26") — return directly.
         if (QUARTER_COLS.indexOf(col) !== -1) return currentLang === 'zh-CN' ? window.Mandarin.quarter(col) : displayNames[col];
@@ -2501,14 +2501,14 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         const cards = shown.map(row => {
             const priceTarget = cardPriceTarget(row);
-            const cap = window.MarketCaps.usd(row[MARKET_CAP], currentLang);
+            const cap = window.MarketCaps.shortUsd(row[MARKET_CAP]);
             const quoteCurrency = listingUnit(row);
             return {
                 ticker: row.Ticker, name: window.CompanyCards.companyName(row, currentLang, TAIWAN_ENGLISH_NAMES), logo: companyLogoSrc(row.Ticker),
                 description: window.COMPANY_DESCRIPTIONS[row.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0] || '',
                 historyLabel: researchTools.stamp(row.Ticker), historyAction:window.ResearchTools.copy[currentLang].history,
                 compareLabel:window.ResearchTools.copy[currentLang].compare,
-                marketCap: row._synthetic ? tr('cap_etf') : cap ? cap + (currentLang === 'zh-CN' ? '' : ' USD') : tr('cap_unavailable'),
+                marketCap: row._synthetic ? tr('cap_etf') : cap ? cap + (currentLang === 'zh-CN' ? ' 美元' : ' USD') : tr('cap_unavailable'),
                 ev: formatCell('EV Upside', row['EV Upside'], row), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
                 price: formatCell('Current Price', row['Current Price'], row), base: formatCell('Base', row.Base, row), upside: scaledUpside(row),
                 dailyChange: row['Change %'], quoteCurrency,

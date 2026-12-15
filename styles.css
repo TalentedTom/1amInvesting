@@ -600,7 +600,6 @@ body.light-mode tr.row-expanded td.q-target {
     text-transform: inherit;
     cursor: pointer;
 }
-.col-market-cap small { font-size: .8em; }
 .col-upside-mix { min-width: 114px; width: 124px; text-align: center; }
 .upside-mix { display: inline-flex; flex-direction: column; gap: 5px; width: 100px; font-size: 0.75rem; }
 .mix-values { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }

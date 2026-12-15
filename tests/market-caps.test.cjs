@@ -32,13 +32,25 @@ test('unavailable values are not shown as zero or confused with FX',()=>{
  assert.equal(caps.usd(null),null);assert.equal(caps.usd(NaN),null);assert.equal(caps.valid(-1),false);
  assert.equal(caps.usd(2e9),'$2B');assert.equal(caps.usd(0),'$0');
 });
-test('compact USD column rounds millions and billions and keeps one digit for trillions',()=>{
+test('compact caps keep one decimal below 100 and for trillions, with unit rollover',()=>{
  for(const [amount,label] of [
-  [123000,'<1m'],[1e6,'1m'],[339.7e6,'340m'],[999.5e6,'1b'],
-  [1e9,'1b'],[980.4e9,'980b'],[999.5e9,'1.0T'],
+  [123000,'<1m'],[1e6,'1.0m'],[9.95e6,'10.0m'],[53.24e6,'53.2m'],[99.95e6,'100m'],
+  [339.7e6,'340m'],[999.5e6,'1.0b'],[1e9,'1.0b'],[3.6e9,'3.6b'],[42.65e9,'42.7b'],
+  [99.94e9,'99.9b'],[99.95e9,'100b'],[100.4e9,'100b'],[671.513e9,'672b'],
+  [980.4e9,'980b'],[999.5e9,'1.0T'],
   [1e12,'1.0T'],[3.1e12,'3.1T'],[3.15e12,'3.2T']
  ])assert.equal(caps.shortUsd(amount),label);
  for(const invalid of [null,undefined,0,-1,NaN,Infinity,'1000000'])assert.equal(caps.shortUsd(invalid),null);
+});
+
+test('SK hynix listings share one company cap but quote in their own currencies',()=>{
+ const {tickers}=require('../market-caps.json');
+ const ads=tickers.SKHY, korea=tickers['000660.KS'];
+ assert.equal(ads.source_symbol,'KRX:000660');
+ assert.equal(ads.market_cap_usd,korea.market_cap_usd);
+ assert.equal(caps.quoteCurrency('SKHY',ads.listing_currency),'USD');
+ assert.equal(caps.quoteCurrency('SKHY',undefined),'USD');
+ assert.equal(caps.quoteCurrency('000660.KS',korea.listing_currency),'KRW');
 });
 
 test('saved bounds validate before use, including the unbounded maximum',()=>{
