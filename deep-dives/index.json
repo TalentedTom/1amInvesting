@@ -161,8 +161,8 @@
   },
   "301308.SZ": {
     "format": "pdf",
-    "version": "0e33ee6165a87232",
-    "updated": "2026-11-20T00:18:13.743000+00:00"
+    "version": "0e3db81be807d573",
+    "updated": "2026-12-15T11:53:47.588000+00:00"
   },
   "301666.SZ": {
     "format": "pdf",
@@ -256,8 +256,8 @@
   },
   "6166.HK": {
     "format": "pdf",
-    "version": "92d7c11763dc44f1",
-    "updated": "2026-11-18T06:39:42.329000+00:00"
+    "version": "ce324a3bba44cc8f",
+    "updated": "2026-12-15T10:03:32.227000+00:00"
   },
   "6257.TW": {
     "format": "pdf",
@@ -351,8 +351,8 @@
   },
   "8147.TWO": {
     "format": "pdf",
-    "version": "cdf324e4986eedad",
-    "updated": "2026-11-18T17:59:40.843000+00:00"
+    "version": "c818b15a18d05971",
+    "updated": "2026-12-15T10:37:52.454000+00:00"
   },
   "AAOI": {
     "format": "pdf",
@@ -391,8 +391,8 @@
   },
   "AIXA.DE": {
     "format": "pdf",
-    "version": "38a198943df77cdd",
-    "updated": "2026-11-19T04:32:15.163000+00:00"
+    "version": "4761926b44e5ec54",
+    "updated": "2026-12-15T12:29:33.504000+00:00"
   },
   "AKAM": {
     "format": "pdf",
@@ -536,8 +536,8 @@
   },
   "CIEN": {
     "format": "pdf",
-    "version": "dbcf5a476a42aa78",
-    "updated": "2026-12-11T00:52:57.468000+00:00"
+    "version": "794f492aa44c5c8a",
+    "updated": "2026-12-15T08:53:44.755000+00:00"
   },
   "CLS": {
     "format": "pdf",
@@ -556,8 +556,8 @@
   },
   "CRWV": {
     "format": "pdf",
-    "version": "6f51096bbaba2e7d",
-    "updated": "2026-11-14T06:32:27.712000+00:00"
+    "version": "949c99c35b64f2da",
+    "updated": "2026-12-15T06:23:00.003000+00:00"
   },
   "CSCO": {
     "format": "pdf",
@@ -606,8 +606,8 @@
   },
   "FIVN": {
     "format": "pdf",
-    "version": "322d76f1d60ffece",
-    "updated": "2026-11-26T23:50:08.986000+00:00"
+    "version": "770154e3b2d82fbf",
+    "updated": "2026-12-15T13:05:08.348000+00:00"
   },
   "FLNC": {
     "format": "pdf",
@@ -686,8 +686,8 @@
   },
   "LITE": {
     "format": "pdf",
-    "version": "649276e9f25cca53",
-    "updated": "2026-11-18T02:21:59.853000+00:00"
+    "version": "9ccde87d59ded869",
+    "updated": "2026-12-15T08:21:53.462000+00:00"
   },
   "LPK.DE": {
     "format": "pdf",
@@ -724,11 +724,6 @@
     "version": "1f6158af742f4896",
     "updated": "2026-11-19T22:34:37.771000+00:00"
   },
-  "MOD": {
-    "format": "pdf",
-    "version": "a58db6b042bdb5bb",
-    "updated": "2026-11-19T02:36:51.609000+00:00"
-  },
   "MRVL": {
     "format": "pdf",
     "version": "73cf1f6d8ba50937",
@@ -761,8 +756,8 @@
   },
   "NRG": {
     "format": "pdf",
-    "version": "560df17b45aa792d",
-    "updated": "2026-11-18T08:57:56.807000+00:00"
+    "version": "ded92e764dcdc705",
+    "updated": "2026-12-15T13:39:47.132000+00:00"
   },
   "NRGV": {
     "format": "pdf",
@@ -771,8 +766,8 @@
   },
   "NVDA": {
     "format": "pdf",
-    "version": "1ac7bbec0f1fd1f8",
-    "updated": "2026-12-04T00:59:36.277000+00:00"
+    "version": "424ce582c7168ac6",
+    "updated": "2026-12-15T05:49:42.146000+00:00"
   },
   "NVTS": {
     "format": "pdf",
@@ -786,8 +781,8 @@
   },
   "ORCL": {
     "format": "pdf",
-    "version": "1ea981c23c486517",
-    "updated": "2026-12-04T00:31:23.191000+00:00"
+    "version": "b5868076d6d87395",
+    "updated": "2026-12-14T23:20:08.124000+00:00"
   },
   "OSS": {
     "format": "pdf",
@@ -811,8 +806,8 @@
   },
   "PL": {
     "format": "pdf",
-    "version": "90983010e6bf1303",
-    "updated": "2026-11-02T20:13:11.633000+00:00"
+    "version": "33d984e2052cefb6",
+    "updated": "2026-12-15T07:40:17.306000+00:00"
   },
   "PLTR": {
     "format": "pdf",
@@ -831,8 +826,8 @@
   },
   "POET": {
     "format": "pdf",
-    "version": "fa6a5d82fe197859",
-    "updated": "2026-11-19T07:21:22.832000+00:00"
+    "version": "d20eef366cdbc5e5",
+    "updated": "2026-12-15T06:57:21.841000+00:00"
   },
   "QCOM": {
     "format": "pdf",
@@ -866,8 +861,8 @@
   },
   "SHLS": {
     "format": "pdf",
-    "version": "f0c3029d660d3ca5",
-    "updated": "2026-11-18T07:43:54.573000+00:00"
+    "version": "5955b7b355714c2b",
+    "updated": "2026-12-15T09:26:45.945000+00:00"
   },
   "SHMD": {
     "format": "pdf",
@@ -981,7 +976,7 @@
   },
   "XFAB": {
     "format": "pdf",
-    "version": "2d126023739d2853",
-    "updated": "2026-11-19T22:52:08.614000+00:00"
+    "version": "abb07e97f2d67336",
+    "updated": "2026-12-15T11:15:05.546000+00:00"
   }
 }
