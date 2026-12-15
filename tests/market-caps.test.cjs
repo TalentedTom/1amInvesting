@@ -43,14 +43,33 @@ test('compact caps keep one decimal below 100 and for trillions, with unit rollo
  for(const invalid of [null,undefined,0,-1,NaN,Infinity,'1000000'])assert.equal(caps.shortUsd(invalid),null);
 });
 
-test('SK hynix listings share one company cap but quote in their own currencies',()=>{
- const {tickers}=require('../market-caps.json');
+test('both SK hynix listings use their local price and the same underlying shares',()=>{
+ const {schema_version,tickers}=require('../market-caps.json');
+ assert.equal(schema_version,2);
  const ads=tickers.SKHY, korea=tickers['000660.KS'];
- assert.equal(ads.source_symbol,'KRX:000660');
- assert.equal(ads.market_cap_usd,korea.market_cap_usd);
- assert.equal(caps.quoteCurrency('SKHY',ads.listing_currency),'USD');
- assert.equal(caps.quoteCurrency('SKHY',undefined),'USD');
+ assert.equal(ads.source_symbol,'NASDAQ:SKHY');
+ assert.equal(korea.source_symbol,'KRX:000660');
+ assert.equal(ads.equivalent_shares,10*korea.equivalent_shares);
+ assert.equal(ads.listing_currency,'USD');
+ assert.equal(caps.quoteCurrency('SKHY','KRW'),'USD');
  assert.equal(caps.quoteCurrency('000660.KS',korea.listing_currency),'KRW');
+ for(const t of Object.values(tickers))assert.equal(caps.impliedUsd(t),t.market_cap_usd);
+});
+
+test('live quotes update implied caps in listing units with a validated fallback',()=>{
+ const ads={listing_currency:'USD',listing_price:120,units_per_usd:1,equivalent_shares:7e9,market_cap_usd:840e9};
+ const korea={listing_currency:'KRW',listing_price:1200000,units_per_usd:1400,equivalent_shares:7e8,market_cap_usd:600e9};
+ const uk={listing_currency:'GBX',listing_price:200,units_per_usd:75,equivalent_shares:300e6,market_cap_usd:800e6};
+ assert.equal(caps.impliedUsd(ads,'$121.50'),850.5e9);
+ assert.equal(caps.impliedUsd(korea,'KRW 1,400,000'),700e9);
+ assert.equal(caps.impliedUsd(uk,'GBp 225'),900e6);
+ assert.equal(caps.impliedUsd(uk,'GBP 2.25'),800e6);
+ for (const bad of ['$0','KRW 1,000','1,00','$-20','$12oops',null,'$NaN'])assert.equal(caps.impliedUsd(ads,bad),840e9);
+ assert.equal(caps.impliedUsd({...ads,units_per_usd:1400},'$100'),null);
+ assert.equal(caps.impliedUsd({market_cap_usd:672e9},'$120'),null);
+ assert.equal(caps.impliedUsd(null),null);
+ assert.match(caps.calculation(korea,'KRW 1,400,000','zh-CN'),/KRW 1,400,000 × 700,000,000 ÷ 1,400 .*美元/);
+ assert.match(caps.calculation(ads,'$121.50','en-US'),/USD 121\.5 × 7,000,000,000 ≈ \$850\.5B/);
 });
 
 test('saved bounds validate before use, including the unbounded maximum',()=>{

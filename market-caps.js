@@ -19,7 +19,34 @@
                 : Math.round(n / unit)) + suffix;
         }
     }
-    // SKHY's issuer cap comes from KRX. Its U.S. ADS quotes and targets use USD.
+    // Match the live price publisher's format exactly. GBp is pence, GBP is pounds.
+    // Fall back to the native snapshot price if a quote is absent or uses other units.
+    function listingPrice(entry, livePrice) {
+        const match = typeof livePrice === 'string' && /^(\$|[A-Za-z]{3} )(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/.exec(livePrice);
+        if (match) {
+            const unit = match[1] === '$' ? 'USD' : match[1] === 'GBp ' ? 'GBX' : match[1].trim();
+            const price = Number(match[2].replace(/,/g, '') + '.' + (match[3] || '0'));
+            if (unit === entry.listing_currency && valid(price)) return price;
+        }
+        return entry.listing_price;
+    }
+    function impliedUsd(entry, livePrice) {
+        if (!valid(entry?.market_cap_usd) || !valid(entry.equivalent_shares) || !valid(entry.units_per_usd)) return null;
+        if (entry.listing_currency === 'USD' && entry.units_per_usd !== 1) return null;
+        const price = listingPrice(entry, livePrice);
+        if (!valid(price)) return null;
+        const amount = price * entry.equivalent_shares / entry.units_per_usd;
+        return valid(amount) ? amount : null;
+    }
+    function calculation(entry, livePrice, locale) {
+        const amount = impliedUsd(entry, livePrice);
+        if (!amount || typeof entry.listing_currency !== 'string' || !/^[A-Z]{3}$/.test(entry.listing_currency)) return '';
+        const number = n => n.toLocaleString(locale, {maximumFractionDigits: 6});
+        const fx = entry.listing_currency === 'USD' ? '' : ' ÷ ' + number(entry.units_per_usd);
+        return entry.listing_currency + ' ' + number(listingPrice(entry, livePrice))
+            + ' × ' + number(Math.round(entry.equivalent_shares)) + fx + ' ≈ ' + usd(amount, locale);
+    }
+    // Compatibility with historical SKHY snapshots tagged in home-market units.
     function quoteCurrency(ticker, sourceCurrency) {
         return ticker === 'SKHY' ? 'USD' : sourceCurrency;
     }
@@ -72,7 +99,7 @@
     }
     const matchesRegions = (ticker, regions) => !regions.length || regions.includes(regionForTicker(ticker));
     function create({container, onChange, labels: initialLabels}) {
-        let snapshot = null, labels = initialLabels, range = loadRange(localStorage), regions = loadRegions(localStorage);
+        let snapshot = null, quotes = {}, labels = initialLabels, range = loadRange(localStorage), regions = loadRegions(localStorage);
         const options = container.querySelector('.discovery-options');
         container.innerHTML = `<summary><span data-cap-label="filters"></span><strong id="market-cap-summary"></strong><span aria-hidden="true">⌄</span></summary>` +
             `<div class="cap-panel"><fieldset class="region-filters"><legend data-cap-label="region"></legend><div class="region-options">` +
@@ -150,20 +177,22 @@
         }));
         sync();
         return {
-            amount(ticker) {return snapshot?.tickers[ticker]?.market_cap_usd ?? null;},
+            setQuotes(next) {quotes = next || {};},
+            amount(ticker) {return impliedUsd(snapshot?.tickers[ticker], quotes[ticker]?.price);},
+            calculation(ticker) {return calculation(snapshot?.tickers[ticker], quotes[ticker]?.price, labels.locale);},
             currency(ticker) {return quoteCurrency(ticker, snapshot?.tickers[ticker]?.listing_currency || '');},
             matches(ticker, isEtf = false) {return matchesRegions(ticker, regions) && ((!snapshot && !isEtf) || matches(this.amount(ticker), range, isEtf));},
             setLabels(next) {labels = next; sync();},
             setSnapshot(next) {
-                if (!next || next.currency !== 'USD' || !next.tickers || !Number.isFinite(Date.parse(next.retrieved_at))) return false;
+                if (next?.schema_version !== 2 || next.currency !== 'USD' || !next.tickers || !Number.isFinite(Date.parse(next.retrieved_at))) return false;
                 if (snapshot && Date.parse(next.retrieved_at) <= Date.parse(snapshot.retrieved_at)) return false;
                 const entries = Object.entries(next.tickers);
-                if (!entries.length || entries.some(([,entry]) => entry?.market_cap_usd != null && !valid(entry.market_cap_usd))) return false;
+                if (!entries.length || entries.some(([,entry]) => entry?.market_cap_usd != null && !valid(impliedUsd(entry)))) return false;
                 snapshot = next; sync(); return true;
             }
         };
     }
-    const api = {valid, usd, shortUsd, quoteCurrency, fromSlider, toSlider, matches, loadRange, regionForTicker, loadRegions, matchesRegions, create};
+    const api = {valid, usd, shortUsd, impliedUsd, calculation, quoteCurrency, fromSlider, toSlider, matches, loadRange, regionForTicker, loadRegions, matchesRegions, create};
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.MarketCaps = api;
 })(typeof window !== 'undefined' ? window : globalThis);

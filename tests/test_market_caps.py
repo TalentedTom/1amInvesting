@@ -13,39 +13,75 @@ import fetch_live
 
 
 class MarketCapTests(unittest.TestCase):
-    def snapshot(self, rows, identities, usd, native):
-        return market_caps.build_snapshot(rows, identities, {'data': usd}, {'data': native}, retrieved_at='2026-10-21T05:00:00Z')
+    def snapshot(self, quotes, *symbols):
+        rows = [{'Ticker': t, '_synthetic': t == 'DRAM'} for t in symbols]
+        scan = {'data': [{'s': k, 'd': v} for k, v in quotes.items()]}
+        return market_caps.build_snapshot(rows, market_caps.load_identities(), scan,
+                                          retrieved_at='2026-12-15T05:00:00Z')['tickers']
 
-    def test_usd_native_currencies_and_uk_pence_are_not_double_converted(self):
-        rows = [{'Ticker': t} for t in ('MU', '005930.KS', 'FTC.L')]
-        identities = {t: {'symbol': s} for t, s in [('MU', 'NASDAQ:MU'), ('005930.KS', 'KRX:005930'), ('FTC.L', 'LSE:FTC')]}
-        usd = [{'s': s, 'd': ['Company', c, amount]} for s, c, amount in
-               [('NASDAQ:MU', 'USD', 1e12), ('KRX:005930', 'KRW', 8e11), ('LSE:FTC', 'GBX', 8e8)]]
-        native = [{'s': s, 'd': ['Company', c, amount]} for s, c, amount in
-                  [('NASDAQ:MU', 'USD', 1e12), ('KRX:005930', 'KRW', 1.1e15), ('LSE:FTC', 'GBX', 6e10)]]
-        result = self.snapshot(rows, identities, usd, native)
-        self.assertEqual(result['currency'], 'USD')
-        self.assertEqual(result['tickers']['FTC.L']['market_cap_usd'], 8e8)
-        self.assertEqual(result['tickers']['FTC.L']['market_cap_listing_units'], 6e10)
-        self.assertEqual(result['tickers']['005930.KS']['market_cap_usd'], 8e11)
+    def test_units_and_gbx_pence(self):
+        rows = self.snapshot({
+            'NASDAQ:MU': ['Micron', 'USD', 100, 1e9, None, 'stock'],
+            'LSE:FTC': ['Filtronic', 'GBX', 200, 3e8, None, 'stock'],
+            'FX_IDC:USDGBP': ['USD / GBP', 'GBP', .75, None, None, 'forex'],
+        }, 'MU', 'FTC.L', 'DRAM')
+        self.assertEqual(rows['MU']['market_cap_usd'], 1e11)
+        self.assertEqual(rows['FTC.L']['market_cap_usd'], 8e8)
+        self.assertEqual(rows['FTC.L']['market_cap_listing_units'], 6e10)
+        self.assertIsNone(rows['DRAM']['market_cap_usd'])
+        self.assertIn('ETF', rows['DRAM']['reason'])
 
-    def test_depositary_wrapper_uses_underlying_company_cap_not_adr_float(self):
-        result = self.snapshot([{'Ticker': 'SKHY'}, {'Ticker': '000660.KS'}],
-                               {'000660.KS': {'symbol': 'KRX:000660'}},
-                               [{'s': 'KRX:000660', 'd': ['SK hynix', 'KRW', 5e11]}], [])
-        self.assertEqual(result['tickers']['SKHY']['market_cap_usd'], 5e11)
-        self.assertEqual(result['tickers']['SKHY']['market_cap_usd'], result['tickers']['000660.KS']['market_cap_usd'])
+    def test_skhynix_own_quotes_same_share_base_and_once_only_conversion(self):
+        quotes = {
+            'NASDAQ:SKHY': ['SK hynix ADS', 'USD', 120, 7e9, 5e9, 'dr'],
+            'KRX:000660': ['SK hynix', 'KRW', 1200000, 7e8, 710e6, 'stock'],
+            'FX_IDC:USDKRW': ['USD / KRW', 'KRW', 1400, None, None, 'forex'],
+        }
+        rows = self.snapshot(quotes, 'SKHY', '000660.KS')
+        self.assertEqual(rows['SKHY']['source_symbol'], 'NASDAQ:SKHY')
+        self.assertEqual(rows['SKHY']['market_cap_usd'], 840e9)
+        self.assertEqual(rows['000660.KS']['market_cap_usd'], 600e9)
+        quotes['NASDAQ:SKHY'][2] = 80
+        self.assertEqual(self.snapshot(quotes, 'SKHY')['SKHY']['market_cap_usd'], 560e9)
+        quotes['NASDAQ:SKHY'][3] = 7e8
+        self.assertIsNone(self.snapshot(quotes, 'SKHY')['SKHY']['market_cap_usd'])
+        del quotes['NASDAQ:SKHY']
+        self.assertIsNone(self.snapshot(quotes, 'SKHY')['SKHY']['market_cap_usd'])
 
-    def test_etf_missing_and_invalid_values_stay_unavailable_not_zero(self):
-        rows = [{'Ticker': 'DRAM', '_synthetic': {'holdings': []}}, {'Ticker': 'BAD', 'Name': 'Bad Company'}]
-        result = self.snapshot(rows, {}, [{'s': 'NASDAQ:BAD', 'd': ['Bad Company', 'USD', float('nan')]}], [])
-        self.assertIsNone(result['tickers']['DRAM']['market_cap_usd'])
-        self.assertIsNone(result['tickers']['BAD']['market_cap_usd'])
-        self.assertIn('ETF', result['tickers']['DRAM']['reason'])
+    def test_receipts_with_multiple_ordinary_shares_per_unit(self):
+        rows = self.snapshot({
+            'NYSE:TSM': ['TSMC', 'USD', 300, 5e9, None, 'dr'],
+            'TWSE:2330': ['TSMC', 'TWD', 2000, 25e9, None, 'stock'],
+            'NYSE:BABA': ['Alibaba', 'USD', 80, 2.5e9, None, 'dr'],
+            'HKEX:9988': ['Alibaba', 'HKD', 82, 20e9, None, 'stock'],
+        }, 'TSM', 'BABA')
+        self.assertEqual(rows['TSM']['market_cap_usd'], 1.5e12)
+        self.assertEqual(rows['BABA']['market_cap_usd'], 2e11)
 
-    def test_non_usd_contract_is_rejected(self):
-        with self.assertRaisesRegex(ValueError, 'USD'):
-            market_caps.build_snapshot([], {}, {}, {}, retrieved_at='2026-10-21T05:00:00Z', financial_currency='JPY')
+    def test_multiple_classes_use_company_equivalent_shares(self):
+        quotes = {
+            'SSE:603986': ['GigaDevice Class A', 'CNY', 210, 670e6, None, 'stock'],
+            'HKEX:3986': ['GigaDevice Class H', 'HKD', 200, 30e6, None, 'stock'],
+            'FX_IDC:USDCNY': ['USD / CNY', 'CNY', 7, None, None, 'forex'],
+            'FX_IDC:USDHKD': ['USD / HKD', 'HKD', 8, None, None, 'forex'],
+            'NYSE:DELL': ['Dell Class C', 'USD', 100, 3e8, 6e8, 'stock'],
+        }
+        rows = self.snapshot(quotes, '603986.SH', '3986.HK', 'DELL')
+        self.assertEqual(rows['603986.SH']['market_cap_usd'], 21e9)
+        self.assertEqual(rows['3986.HK']['market_cap_usd'], 17.5e9)
+        self.assertEqual(rows['DELL']['market_cap_usd'], 6e10)
+        del quotes['SSE:603986']
+        self.assertIsNone(self.snapshot(quotes, '3986.HK')['3986.HK']['market_cap_usd'])
+
+    def test_missing_or_invalid_inputs_are_unavailable(self):
+        quotes = {'KRX:000660': ['SK hynix', 'KRW', 1e6, 7e8, None, 'stock']}
+        for fx in [None, float('nan'), -1, 0, '1.35']:
+            quotes['FX_IDC:USDKRW'] = ['USD / KRW', 'KRW', fx, None, None, 'forex']
+            self.assertIsNone(self.snapshot(quotes, '000660.KS')['000660.KS']['market_cap_usd'])
+        for i in (2, 3):
+            item = ['Micron', 'USD', 100, 1e9, None, 'stock']
+            item[i] = float('nan')
+            self.assertIsNone(self.snapshot({'NASDAQ:MU': item}, 'MU')['MU']['market_cap_usd'])
 
     def test_unmapped_identity_must_match_company(self):
         row = {'Ticker': 'ABC', 'Name': 'Alpha Devices'}

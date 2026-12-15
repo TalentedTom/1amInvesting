@@ -653,22 +653,22 @@ document.addEventListener('DOMContentLoaded', () => {
         filters_title: 'Filters', filters_region: 'Region', filters_all_regions: 'All regions', filters_usa: 'USA', filters_china: 'China',
         filters_europe: 'Europe', filters_eastasia: 'East Asia', filters_other: 'Other',
         filters_region_note: 'Choose one or more listing markets. East Asia includes Taiwan, Japan and South Korea. U.S.-listed ADRs are included in USA.',
-        col_cap: 'Mkt cap', cap_title: 'Market cap (USD)', cap_minimum: 'Minimum (USD)', cap_maximum: 'Maximum (USD)', cap_any: 'No limit',
+        col_cap: 'Mkt cap', cap_title: 'Implied market cap (USD)', cap_minimum: 'Minimum (USD)', cap_maximum: 'Maximum (USD)', cap_any: 'No limit',
         cap_all: 'All sizes', cap_small: 'Up to $2B', cap_mid: '$2B–$10B', cap_large: '$10B–$100B', cap_mega: '$100B+',
         cap_include: 'Include unavailable companies', cap_reset: 'Reset', cap_loading: 'Loading USD market caps…',
-        cap_status: '{n} reported company caps; {missing} without a reported company cap. Snapshot retrieved {time}.',
-        cap_note: 'Approximate company caps, converted to USD. Quotes/FX may be delayed. ETFs use the $100B+ filter category, not a reported cap or fund size. Source:',
+        cap_status: '{n} listings with implied market caps · {missing} unavailable. Share and FX data retrieved {time}.',
+        cap_note: 'Each listing’s price × estimated company shares in that listing’s units, converted to USD. Trading hours and FX delays can affect comparisons. ETFs use the $100B+ filter. Share counts and FX from',
         cap_unavailable: 'Market cap unavailable', cap_etf: 'ETF · $100B+ category'
     });
     Object.assign(I18N['zh-CN'], {
         filters_title: '筛选', filters_region: '地区', filters_all_regions: '全部地区', filters_usa: '美国', filters_china: '中国',
         filters_europe: '欧洲', filters_eastasia: '东亚', filters_other: '其他',
         filters_region_note: '可选择一个或多个上市市场。东亚包括台湾、日本和韩国。在美国上市的 ADR 归入美国。',
-        col_cap: '市值', cap_title: '市值（美元）', cap_minimum: '最低市值（美元）', cap_maximum: '最高市值（美元）', cap_any: '不限',
+        col_cap: '市值', cap_title: '隐含市值（美元）', cap_minimum: '最低市值（美元）', cap_maximum: '最高市值（美元）', cap_any: '不限',
         cap_all: '全部市值', cap_small: '低于20亿美元', cap_mid: '20亿–100亿美元', cap_large: '100亿–1000亿美元', cap_mega: '1000亿美元以上',
         cap_include: '包括暂无市值数据的公司', cap_reset: '重置', cap_loading: '正在加载美元市值…',
-        cap_status: '{n}家公司有市值数据；{missing}项无公司市值数据。快照获取于 {time}。',
-        cap_note: '公司近似市值，已换算为美元。股价和汇率可能延迟。ETF仅归入1000亿美元以上筛选类别，不代表实际市值或基金规模。来源：',
+        cap_status: '{n} 个上市代码有隐含市值，{missing} 个暂无数据。股本和汇率获取时间为 {time}。',
+        cap_note: '按各市场股价乘以折算为该市场交易单位的公司总股数，再换算成美元。交易时段和汇率延迟可能影响比较。ETF 归入 1000 亿美元以上的筛选类别。股本和汇率来自',
         cap_unavailable: '暂无市值数据', cap_etf: 'ETF · 1000亿美元以上类别'
     });
     function tr(key, vars) {
@@ -2114,6 +2114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyLiveData(live) {
         const full = window.PORTFOLIO_DATA;
         if (!full || !full.en || !live || !live.tickers) return false;
+        marketCapFilter?.setQuotes(live.tickers);
         let touched = marketCapFilter?.setSnapshot(live.market_caps) || false;
         for (let i = 0; i < full.en.length; i++) {
             const ticker = (full.en[i] && full.en[i].Ticker || '').trim();
@@ -2508,6 +2509,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 description: window.COMPANY_DESCRIPTIONS[row.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0] || '',
                 historyLabel: researchTools.stamp(row.Ticker), historyAction:window.ResearchTools.copy[currentLang].history,
                 compareLabel:window.ResearchTools.copy[currentLang].compare,
+                marketCapTitle: cap ? marketCapFilter?.calculation(row.Ticker) : '',
                 marketCap: row._synthetic ? tr('cap_etf') : cap ? cap + (currentLang === 'zh-CN' ? ' 美元' : ' USD') : tr('cap_unavailable'),
                 ev: formatCell('EV Upside', row['EV Upside'], row), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
                 price: formatCell('Current Price', row['Current Price'], row), base: formatCell('Base', row.Base, row), upside: scaledUpside(row),
@@ -2865,7 +2867,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatCell(colName, value, row) {
-        if (colName === MARKET_CAP) return window.MarketCaps.shortUsd(value) ?? '—';
+        if (colName === MARKET_CAP) {
+            const cap = window.MarketCaps.shortUsd(value);
+            if (!cap) return '—';
+            const title = marketCapFilter.calculation(row.Ticker);
+            return '<span title="' + title + '">' + cap + '</span>';
+        }
         if (colName === 'Base' && row && (value == null || value === '')) {
             return window.PersonalBase.badge(row, '<span>—</span>', currentLang);
         }
