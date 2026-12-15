@@ -121,6 +121,27 @@ class MarketCapTests(unittest.TestCase):
             self.assertEqual(set(market_caps.request_quotes(symbols, 4)), set(symbols))
             self.assertEqual(get.call_count, 3)
 
+    def test_inverse_fx_is_only_used_when_direct_quote_fails(self):
+        pairs = {"CADUSD=X": self.fx("USD", .8), "GBPUSD=X": self.fx("USD", 1.25)}
+        self.assertEqual(market_caps.units_per_usd("CAD", pairs), 1.25)
+        self.assertEqual(market_caps.units_per_usd("GBX", pairs), 80)
+        pairs["CAD=X"] = self.fx("CAD", 1.4)
+        self.assertEqual(market_caps.units_per_usd("CAD", pairs), 1.4)
+        pairs["HKDUSD=X"] = self.fx("HKD", .128)
+        self.assertIsNone(market_caps.units_per_usd("HKD", pairs))
+
+    def test_currency_outage_cannot_erase_market_caps(self):
+        quotes = {s: self.equity(60, 100) for s in ("MU", "NVDA", "DELL")}
+        quotes["0700.HK"] = self.equity(345, 8000, "HKD")
+        rows = [{"Ticker": symbol} for symbol in quotes]
+        with patch.object(market_caps, "request_quotes", return_value=quotes) as request:
+            with self.assertRaisesRegex(ValueError, "HKD"):
+                market_caps.fetch_market_caps(rows)
+            self.assertIn("HKDUSD=X", request.call_args.args[0])
+            quotes["HKDUSD=X"] = self.fx("USD", .125)
+            result = market_caps.fetch_market_caps(rows)
+            self.assertEqual(result["tickers"]["0700.HK"]["market_cap_usd"], 345000)
+
     def test_yahoo_outage_preserves_last_good_snapshot(self):
         with patch.object(market_caps, "request_quotes", return_value={}):
             with self.assertRaisesRegex(ValueError, "coverage"):

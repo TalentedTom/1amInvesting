@@ -101,8 +101,14 @@ def units_per_usd(currency, quotes):
     fx_currency = "GBP" if currency == "GBX" else currency
     fx = quotes.get(fx_currency + "=X", {})
     rate = fx.get("regularMarketPrice")
+    scale = 100 if currency == "GBX" else 1
     if fx.get("quoteType") == "CURRENCY" and fx.get("currency") == fx_currency and positive(rate):
-        return rate * (100 if currency == "GBX" else 1)
+        return rate * scale
+    # Yahoo occasionally omits a direct pair. Its inverse quotes USD per local unit.
+    inverse = quotes.get(fx_currency + "USD=X", {})
+    rate = inverse.get("regularMarketPrice")
+    if inverse.get("quoteType") == "CURRENCY" and inverse.get("currency") == "USD" and positive(rate):
+        return scale / rate
     return None
 
 
@@ -153,7 +159,7 @@ def fetch_market_caps(rows, *, timeout=4, deadline=6):
         if symbol in RECEIPTS:
             symbols.add(RECEIPTS[symbol][0])
         symbols.update(CLASSES.get(symbol, ()))
-    symbols.update(code + "=X" for code in FX_CURRENCIES)
+    symbols.update(code + suffix for code in FX_CURRENCIES for suffix in ("=X", "USD=X"))
     executor = concurrent.futures.ThreadPoolExecutor(max_workers=1)
     future = executor.submit(request_quotes, sorted(symbols), timeout)
     try:
@@ -163,6 +169,13 @@ def fetch_market_caps(rows, *, timeout=4, deadline=6):
         executor.shutdown(wait=False, cancel_futures=True)
     timestamp = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     snapshot = build_snapshot(rows, quotes, retrieved_at=timestamp)
+    # A currency-wide gap would erase good caps for a whole market.
+    entries = snapshot["tickers"].values()
+    required = {e["listing_currency"] for e in entries if e.get("listing_currency")}
+    covered = {e["listing_currency"] for e in entries if positive(e["market_cap_usd"])}
+    if required - covered:
+        missing = ", ".join(sorted(required - covered))
+        raise ValueError(f"No Yahoo caps for {missing}. Keep the previous snapshot")
     stock_count = sum(not row.get("_synthetic") for row in rows if row.get("Ticker"))
     if stock_count and snapshot["available_count"] / stock_count < .75:
         raise ValueError("Market-cap coverage below 75%; keep the previous snapshot")
