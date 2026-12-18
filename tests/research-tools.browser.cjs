@@ -41,13 +41,18 @@ const server = http.createServer((req, res) => {
                         assert.match(await mu.locator('.business-profile').innerText(),zh ? /内存/ : /memory/i);
                         const dlg = page.locator('#research-tools');
                         const top = page.locator('#valuation-top');
+                        const board = page.locator('#valuation-board');
+                        const preview = board.locator('[data-top-ticker="MU"]');
+                        assert(await page.locator('#valuation-grid').isVisible());
+                        assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'48');
+                        assert.equal(await page.locator('.news-ticker-lane').count(),1);
                         const ticker = dlg.locator('[data-valuation="MU"]');
                         // Keep the rolling window deterministic even on days without updates.
                         await page.evaluate(() => {
                             const q = window.MODEL_SNAPSHOTS.MU.at(-1).inputs.quarter;
-                            window.MODEL_SNAPSHOTS = {MU:[72,1].map((hours,i)=>({
+                            window.MODEL_SNAPSHOTS = {MU:[800,240,72,1].map((hours,i)=>({
                                 at:new Date(Date.now()-hours*3600000).toISOString(),
-                                inputs:{quarter:q,target:i?125:100,currency:'USD'}
+                                inputs:{quarter:q,target:[200,50,100,125][i],currency:'USD'}
                             }))};
                         });
                         await top.click();
@@ -58,6 +63,20 @@ const server = http.createServer((req, res) => {
                         assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'ranking overflows at '+width);
                         await page.keyboard.press('Escape');
                         await page.waitForFunction(()=>document.activeElement.id==='valuation-top');
+                        await board.locator('[data-hours="168"]').click();
+                        assert.equal(await preview.locator('strong').innerText(),'+150.00%');
+                        await preview.click();
+                        assert(await ticker.locator('.valuation-why').isVisible());
+                        assert.match(await ticker.innerText(),/USD 50\.00 → 125\.00/);
+                        await dlg.locator('[data-hours="720"]').click();
+                        assert.equal(await ticker.locator('strong').innerText(),'−37.50%');
+                        assert.match(await ticker.innerText(),/USD 200\.00 → 125\.00/);
+                        await dlg.locator('[data-tool-close]').click();
+                        assert.equal(await preview.locator('strong').innerText(),'−37.50%');
+                        await board.locator('.valuation-fold').click();
+                        assert(await preview.isHidden());
+                        await board.locator('.valuation-fold').click();
+                        assert(await preview.isVisible());
                         await page.evaluate(()=>{window.MODEL_SNAPSHOTS={};});
                         await top.click();
                         assert.match(await dlg.innerText(),zh ? /暂无可比/ : /No comparable/);

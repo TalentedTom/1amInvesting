@@ -1667,13 +1667,24 @@
             <span class="news-announcement" id="news-announcement" role="status" aria-live="polite"></span>
         </section>
 
+        <section class="valuation-board" id="valuation-board" aria-labelledby="valuation-top">
+            <div class="valuation-header">
+                <button type="button" class="valuation-top" id="valuation-top" aria-haspopup="dialog" aria-controls="research-tools">
+                    <span data-top-label>Top 10 revisions</span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
+                    <small data-top-quarter></small>
+                </button>
+                <div data-top-periods></div>
+                <button type="button" class="valuation-fold" aria-controls="valuation-grid" aria-expanded="true">
+                    <span class="valuation-arrow" aria-hidden="true"></span>
+                </button>
+            </div>
+            <div id="valuation-grid" aria-live="polite"></div>
+        </section>
+
         <section class="explore-toolbar" aria-label="Company browser" data-i18n-attr="aria-label:browser_label">
             <div class="company-heading">
                 <h2 class="explore-title" data-i18n="cards_title">Explore companies</h2>
-                <button type="button" class="valuation-top" id="valuation-top" aria-haspopup="dialog" aria-controls="research-tools">
-                    <svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.3" aria-hidden="true"><path d="M3 4h12M3 9h8M3 14h4"/></svg>
-                    <span data-top-label>Top 10 revisions</span><span class="valuation-window">48h</span>
-                </button>
                 <button type="button" id="account-feedback" hidden aria-live="polite"></button>
             </div>
             <div class="view-switch" role="group" data-i18n-attr="aria-label:cards_view_label" aria-label="Choose your view">

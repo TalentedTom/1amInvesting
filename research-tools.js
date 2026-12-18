@@ -3,9 +3,10 @@
     'use strict';
     const copy = {
         en: {
-            top:'Top 10 revisions', window:'48h', ranking:'Top 10 valuation changes',
-            basis:'model targets · Last 48 hours', order:'Select a ticker to see what changed.',
-            noMoves:'No comparable model targets changed in the past 48 hours.',
+            top:'Top 10 revisions', ranking:'Top 10 valuation changes',
+            period:'Time period', periods:{48:'48h',168:'7d',720:'30d'}, fold:'Show or hide revisions',
+            basis:'model targets', order:'Ranked by size of net change. Select a ticker for details.',
+            noMoves:'No comparable model targets changed in this period.',
             noReason:'The published forecast changed without a separate explanation.',
             lastDriver:'Latest update',
             updates:'Updates', catchup:'Since your last visit', none:'Your starred companies have no new published revisions since your last visit.',
@@ -20,9 +21,10 @@
             selectLabel:'Second company', lookback:'New starred revisions', noTarget:'—'
         },
         'zh-CN': {
-            top:'估值调整前十', window:'48小时', ranking:'估值调整前十',
-            basis:'模型目标价 · 近48小时', order:'点选股票代码查看调整原因。',
-            noMoves:'过去48小时内，暂无可比的模型目标价调整。',
+            top:'估值调整前十', ranking:'估值调整前十',
+            period:'统计区间', periods:{48:'48小时',168:'7天',720:'30天'}, fold:'展开或收起估值调整榜',
+            basis:'模型目标价', order:'按净调整幅度从大到小排序，点选股票代码查看原因。',
+            noMoves:'所选时段内暂无可比的模型目标价调整。',
             noReason:'模型目标价已调整，暂无单独发布的原因说明。',
             lastDriver:'最近一次调整',
             updates:'动态', catchup:'上次访问以来', none:'自上次访问以来，自选公司暂无新的模型调整。',
@@ -82,10 +84,14 @@
         const tone = root.NewsHeadlines.tone(value);
         return '<strong class="quote-' + tone + '">' + esc(value) + '</strong>';
     }
-    const windowMs = 48 * 60 * 60 * 1000;
+    function revisionPercent(change) {
+        const magnitude = Math.abs(change);
+        return (change > 0 ? '+' : '−') + (magnitude < 0.01 ? '<0.01' : magnitude.toFixed(2)) + '%';
+    }
     // Compare published targets across the window, using the first comparable
     // snapshot as a baseline after a listing, currency or quarter change.
-    function topRevisions(history, quarter, now = Date.now()) {
+    function topRevisions(history, quarter, now = Date.now(), hours = 48) {
+        const windowMs = hours * 3600000;
         const moves = [];
         let expires = Infinity;
         for (const [ticker, list] of Object.entries(history)) {
@@ -121,7 +127,8 @@
     function matchingDriver(items, {at, direction}) {
         let match, distance = 60 * 60 * 1000;
         for (const item of items) {
-            const gap = Math.abs(Date.parse(item.posted) - Date.parse(at));
+            const gap = item.snapshotAt ? (item.snapshotAt === at ? 0 : Infinity)
+                : Math.abs(Date.parse(item.posted) - Date.parse(at));
             if (gap < distance && item.brief && item.direction === direction) {
                 match = item;
                 distance = gap;
@@ -134,8 +141,11 @@
         const title = dlg.querySelector('h2'), body = dlg.querySelector('[data-research-body]');
         const catchButton = document.getElementById('news-updates');
         const topButton = document.getElementById('valuation-top');
+        const board = document.getElementById('valuation-board');
+        const grid = document.getElementById('valuation-grid');
+        const fold = board.querySelector('.valuation-fold');
         const drivers = new Map();
-        let expiryTimer;
+        let expiryTimer, hours = 48, rows = [];
         const local = type => { try { return root[type]; } catch (_) { return null; } };
         let byTicker = new Map(), updates = [], visits, view = '', ticker = '', peer = '', origin;
         const c = () => copy[language()];
@@ -147,13 +157,13 @@
             updates = [];
             if (!visits) visits = visit(stories.map(story => story.id), local('localStorage'), local('sessionStorage'));
             drivers.clear();
-            function addDriver(symbol, story, brief, entryIndex, direction) {
+            function addDriver(symbol, story, brief, entryIndex, direction, snapshotAt) {
                 if (!drivers.has(symbol)) drivers.set(symbol, []);
-                drivers.get(symbol).push({id:story.id, posted:story.posted, brief, entryIndex, direction});
+                drivers.get(symbol).push({id:story.id, posted:story.posted, brief, entryIndex, direction, snapshotAt});
             }
             for (const story of stories) {
                 const note = root.NewsHeadlines.modelNotes?.[story.id];
-                if (note) addDriver(note.ticker, story, note[language()], 0, note.direction);
+                if (note) addDriver(note.ticker, story, note[language()], 0, note.direction, note.snapshotAt);
             }
             for (const story of stories) for (const [entryIndex,entry] of story.entries.entries()) {
                 const item = {id:story.id, posted:story.posted, research:story.research, entry, entryIndex};
@@ -166,13 +176,10 @@
                 }
             }
             updateButton();
-            if (dlg.open && view === 'ranking') refreshRanking();
-            else if (dlg.open) draw();
+            refreshRanking();
+            if (dlg.open && view !== 'ranking') draw();
         }
         function updateButton() {
-            topButton.querySelector('[data-top-label]').textContent = c().top;
-            topButton.querySelector('.valuation-window').textContent = c().window;
-            topButton.title = c().ranking;
             const count = unread().length;
             catchButton.innerHTML = esc(c().updates) + (count ? ' <b>' + count + '</b>' : '');
             catchButton.setAttribute('aria-label', c().catchup + ' · ' + count);
@@ -242,24 +249,39 @@
                         esc(item.entry.metric || '') + '</small><a href="#' + esc(item.id) + '" data-source-id="' + esc(item.id) + '" data-source-index="' + item.entryIndex + '" data-source-ticker="' + esc(r.ticker) + '">' + esc(c().full) + ' ↗</a>';
                 }) + '</tbody></table>';
         }
+        function basis() {
+            return language() === 'zh-CN' ? root.Mandarin.quarter(quarter) + c().basis : quarter + ' ' + c().basis;
+        }
+        function periods() {
+            return '<div class="valuation-periods" role="group" aria-label="' + esc(c().period) + '">' +
+                Object.entries(c().periods).map(([value,label]) => '<button type="button" data-hours="' + value +
+                    '" aria-pressed="' + (Number(value) === hours) + '">' + esc(label) + '</button>').join('') + '</div>';
+        }
+        function renderBoard() {
+            topButton.querySelector('[data-top-label]').textContent = c().top;
+            topButton.querySelector('[data-top-quarter]').textContent = basis();
+            topButton.title = c().ranking;
+            fold.setAttribute('aria-label', c().fold);
+            board.querySelector('[data-top-periods]').innerHTML = periods();
+            grid.innerHTML = rows.length ? '<ol>' + rows.map((r, index) => {
+                const symbol = esc(r.ticker);
+                return '<li><button type="button" data-top-ticker="' + symbol + '" aria-haspopup="dialog" ' +
+                    'aria-controls="research-tools" title="' + esc(r.name) + '"><span class="valuation-rank">' +
+                    (index + 1) + '</span>' + (r.logo ? root.CompanyCards.logo(r) : '') + '<b>' + symbol + '</b>' +
+                    move(revisionPercent(r.change)) + '</button></li>';
+            }).join('') + '</ol>' : '<p class="research-note">' + esc(c().noMoves) + '</p>';
+        }
         function ranking() {
             const lang = language(), words = c();
-            const heading = lang === 'zh-CN' ? root.Mandarin.quarter(quarter) : quarter;
-            const {rows, expires} = topRevisions(root.MODEL_SNAPSHOTS || {}, quarter);
-            clearTimeout(expiryTimer);
-            if (Number.isFinite(expires)) expiryTimer = setTimeout(refreshRanking, Math.max(1, expires - Date.now()));
-            if (!rows.length) return '<p class="research-note">' + esc(words.noMoves) + '</p>';
-            const names = new Map(roster().map(r => [r.ticker, r.name]));
+            const header = '<div class="valuation-caption"><b>' + esc(basis()) + '</b>' + periods() + '</div>';
+            if (!rows.length) return header + '<p class="research-note">' + esc(words.noMoves) + '</p>';
             const price = new Intl.NumberFormat(lang, {minimumFractionDigits:2, maximumFractionDigits:2});
             const precise = new Intl.NumberFormat(lang, {maximumSignificantDigits:8});
-            return '<p class="research-note"><b>' + esc(heading + ' ' + words.basis) + '</b> · ' + esc(words.order) +
+            return header + '<p class="research-note">' + esc(words.order) +
                 '</p><ol class="valuation-list">' + rows.map((r, index) => {
-                    const symbol = esc(r.ticker), name = names.get(r.ticker) || r.ticker;
+                    const symbol = esc(r.ticker), name = r.name;
                     const driver = matchingDriver(drivers.get(r.ticker) || [], r);
-                    const logo = root.COMPANY_LOGOS?.[r.ticker]?.src;
-                    const magnitude = Math.abs(r.change);
-                    const pct = (r.change > 0 ? '+' : '−') + (magnitude < 0.01 ? '<0.01' : magnitude.toFixed(2)) + '%';
-                    const bar = (50 * magnitude / Math.abs(rows[0].change)).toFixed(2);
+                    const bar = (50 * Math.abs(r.change / rows[0].change)).toFixed(2);
                     const format = price.format(r.before) === price.format(r.after) || Math.abs(r.before) < 1 ? precise : price;
                     const levels = r.currency + ' ' + format.format(r.before) + ' → ' + format.format(r.after);
                     const reason = driver ? (r.count > 1 ? words.lastDriver + ' · ' : '') + driver.brief : words.noReason;
@@ -267,20 +289,32 @@
                         '" data-source-index="' + driver.entryIndex + '" data-source-ticker="' + symbol + '">' + esc(words.full) + ' ↗</a>' : '';
                     return '<li><details data-valuation="' + symbol + '"><summary>' +
                         '<span class="valuation-rank">' + (index + 1) + '</span>' +
-                        (logo ? root.CompanyCards.logo({name,logo}) : '<span></span>') +
+                        (r.logo ? root.CompanyCards.logo(r) : '<span></span>') +
                         '<span class="valuation-label"><b>' + symbol + '</b><small title="' + esc(name) + '">' + esc(name) + '</small></span>' +
                         '<span aria-hidden="true" class="valuation-bar quote-' + (r.change > 0 ? 'positive' : 'negative') +
-                        '"><i style="width:' + bar + '%"></i></span>' + move(pct) +
+                        '"><i style="width:' + bar + '%"></i></span>' + move(revisionPercent(r.change)) +
                         '<span class="valuation-arrow" aria-hidden="true"></span></summary>' +
                         '<div class="valuation-why"><b>' + esc(levels) + '</b> · ' + esc(date(r.at,lang,true)) +
                         '<p>' + esc(reason) + '</p>' + link + '</div></details></li>';
                 }).join('') + '</ol>';
         }
         function refreshRanking() {
+            const result = topRevisions(root.MODEL_SNAPSHOTS || {}, quarter, Date.now(), hours);
+            const names = new Map(roster().map(r => [r.ticker, r.name]));
+            rows = result.rows.map(r => ({...r, name:names.get(r.ticker) || r.ticker, logo:root.COMPANY_LOGOS?.[r.ticker]?.src}));
+            clearTimeout(expiryTimer);
+            // A 30-day window can exceed the browser's signed 32-bit timer limit.
+            if (Number.isFinite(result.expires)) expiryTimer = setTimeout(refreshRanking,
+                Math.min(2147483647, Math.max(1, result.expires - Date.now())));
+            const active = document.activeElement;
+            renderBoard();
+            if (active?.dataset.topTicker) (boardTicker(active.dataset.topTicker) || topButton).focus({preventScroll:true});
+            if (active?.dataset.hours && !dlg.open) board.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
             if (!dlg.open || view !== 'ranking') return;
             const expanded = new Set([...body.querySelectorAll('details[open]')].map(el => el.dataset.valuation));
             const selected = document.activeElement?.closest('[data-valuation]')?.dataset.valuation;
             draw();
+            if (active?.dataset.hours) body.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
             let focus;
             for (const el of body.querySelectorAll('details')) {
                 el.open = expanded.has(el.dataset.valuation);
@@ -326,7 +360,34 @@
         }
         dlg.querySelector('[data-tool-close]').addEventListener('click', () => dlg.close());
         catchButton.addEventListener('click', () => open('catchup', '', catchButton));
-        topButton.addEventListener('click', () => open('ranking', '', topButton));
+        function boardTicker(symbol) {
+            return [...grid.querySelectorAll('[data-top-ticker]')].find(el => el.dataset.topTicker === symbol);
+        }
+        function choosePeriod(event) {
+            const button = event.target.closest('[data-hours]');
+            if (!button || hours === Number(button.dataset.hours)) return;
+            hours = Number(button.dataset.hours);
+            refreshRanking();
+        }
+        board.addEventListener('click', choosePeriod);
+        body.addEventListener('click', choosePeriod);
+        fold.addEventListener('click', () => {
+            grid.hidden = !grid.hidden;
+            fold.setAttribute('aria-expanded', String(!grid.hidden));
+        });
+        topButton.addEventListener('click', () => {
+            refreshRanking();
+            open('ranking', '', topButton);
+        });
+        grid.addEventListener('click', event => {
+            const button = event.target.closest('[data-top-ticker]');
+            if (!button) return;
+            open('ranking', '', button);
+            const item = [...body.querySelectorAll('[data-valuation]')].find(el => el.dataset.valuation === button.dataset.topTicker);
+            item.open = true;
+            item.querySelector('summary').focus({preventScroll:true});
+            item.scrollIntoView({block:'center'});
+        });
         body.addEventListener('toggle', event => {
             const item = event.target;
             if (item.matches('[data-valuation][open]') && item.getBoundingClientRect().bottom > dlg.getBoundingClientRect().bottom) {
@@ -346,7 +407,7 @@
             openArticle(link.dataset.sourceId, link.dataset.sourceTicker, Number(link.dataset.sourceIndex));
         });
         dlg.addEventListener('close', () => {
-            clearTimeout(expiryTimer);
+            if (origin?.dataset.topTicker) origin = boardTicker(origin.dataset.topTicker) || topButton;
             const fallback = [...document.querySelectorAll('[data-model-history]')].find(el=>el.dataset.modelHistory===ticker);
             const button = origin?.isConnected ? origin : origin ? document.querySelector('#company-overview[open] [data-overview-action="compare"]') || fallback : null;
             button?.focus({preventScroll:true});

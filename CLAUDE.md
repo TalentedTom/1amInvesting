@@ -430,11 +430,9 @@ don't rebind it per render.
   post timestamp on startup so future bulletins follow this rule automatically.
 - The prior NAND/memory-first override is revoked. No topic is pinned.
 - Start minimized on every page load with a continuous, clickable headline strip.
-  Desktop widths of 1024px and above show two independent headline lanes.
-  Alternate whole articles between lanes so each covers different stories;
-  keep each lane newest-first. The upper lane scrolls at 42px/s and the lower
-  at 30px/s. Smaller screens combine all stories into one row. Preserve pause,
-  click-to-expand and reduced-motion manual scrolling for each lane.
+  Combine all qualifying headlines in one newest-first row at 42px/s on
+  desktop and mobile. Preserve pause, click-to-expand and reduced-motion
+  manual scrolling.
   Each minimized entry shows the company, its signed nonzero target or Base revision,
   and one short sentence explaining the main driver. Keep the supplied percentage
   precision, bound and color. For each new revision, supply a `brief` in
@@ -446,7 +444,7 @@ don't rebind it per render.
   on a comparable share basis. A rounded percentage cannot establish a prior price.
   Keep all public article copy and dates intact. Verify with
   `node --test tests/news-headlines.test.cjs` before publishing new headline entries.
-- The 简体中文 edition includes both news lanes and full article text. After a public
+- The 简体中文 edition includes the news strip and full article text. After a public
   bulletin or its headline changes, update the corresponding public strings in
   `news-zh.json`. Run `python scripts/translate_public_news.py` to check coverage
   and percentages. The optional `--update` drafts missing translations from the
@@ -455,7 +453,7 @@ don't rebind it per render.
   Chinese uses red for increases and green for decreases. All display translations
   live on the website. Research PDFs retain their original text.
   The Starred toggle uses the existing symbol watchlist and saves its own
-  preference. Both lanes and expanded navigation follow that filter. Shared
+  preference. The strip and expanded navigation follow that filter. Shared
   article permalinks still open directly. Associate new headline entries with
   canonical symbols. Retain historical article bodies and receipt hashes.
   No visible section title: keep the accessible region name, not a heading
@@ -492,14 +490,19 @@ When adding a listing, add one short business description in English and Simplif
 
 ### Top 10 revisions
 
-The button beside Explore companies ranks up to ten listings by absolute net
-percentage change in the active quarter's published model target over 48 hours.
+The board above Explore companies opens expanded on each page load. It ranks
+up to ten listings by absolute net percentage change in the active quarter's
+published model target over a rolling 48 hours (default), 7 days or 30 days.
+Both company views and the detail dialog share the selected period. Selecting
+a ticker opens the dialog with the reason for its latest change expanded.
 The comparison uses model-snapshots.js and requires a positive prior target
 in the same currency and quarter. A new quarter starts a fresh baseline.
 The expanded row uses the latest change's matching ticker, direction and
 bulletin within an hour of the snapshot. For a revision without a signed
 headline, news-headlines.js supports a bilingual modelNotes entry keyed by
-the public article ID. Those notes leave the scrolling feed unchanged.
+the public article ID. For later bulletins explicitly covering a past review,
+snapshotAt can link a verified note to that exact snapshot timestamp.
+Those notes leave the scrolling feed unchanged.
 
 ## NEW MACHINE SETUP
 

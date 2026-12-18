@@ -29,6 +29,24 @@ test('48-hour ranking uses the prior published target, nets changes and expires 
     assert.deepEqual(topRevisions(history,quarter,now+50*hour).rows,[]);
 });
 
+test('week and month windows count a listing once and use the target at the exact cutoff', () => {
+    const history = {
+        X:[snapshot(900,10),snapshot(720,20),snapshot(168,40),snapshot(48,80),snapshot(12,60)],
+        Y:[snapshot(800,50),snapshot(600,75)],
+        Z:[snapshot(900,25),snapshot(720,50)]
+    };
+    const week = topRevisions(history,quarter,now,168);
+    const month = topRevisions(history,quarter,now,720);
+    assert.equal(topRevisions(history,quarter,now).rows[0].change,-25);
+    assert.deepEqual(week.rows.map(r=>[r.ticker,r.change,r.count]),[['X',50,2]]);
+    assert.deepEqual(month.rows.map(r=>[r.ticker,r.change,r.count]),[['X',200,3],['Y',50,1]]);
+    assert.equal(week.expires,now+120*hour);
+    assert.equal(month.expires,now+120*hour);
+    assert.equal(topRevisions(history,quarter,month.expires,720).rows.length,1);
+    const recent = {A:[snapshot(800,5),snapshot(1,6)]};
+    assert.ok(topRevisions(recent,quarter,now,720).expires-now > 2147483647);
+});
+
 test('skip new baselines, missing targets, currency or quarter changes, flat targets, and synthetic weights', () => {
     const first = snapshot(70,10);
     const history = {
@@ -57,6 +75,9 @@ test('associate only a same-direction driver near the latest target change', () 
     const unrelated = [{...note,posted:snapshot(24).at}, {...note,direction:'negative'}, {...note,brief:''}];
     assert.equal(matchingDriver(unrelated,move),undefined);
     assert.equal(matchingDriver([...unrelated,{...note,posted:snapshot(6.2).at},note],move),note);
+    const delayed = {...note,posted:snapshot(1).at,snapshotAt:move.at};
+    assert.equal(matchingDriver([delayed],move),delayed);
+    assert.equal(matchingDriver([delayed],{...move,at:delayed.posted}),undefined);
 });
 
 function storage() {

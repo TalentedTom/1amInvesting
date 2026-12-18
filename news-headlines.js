@@ -380,6 +380,23 @@
     // Additional research context for model changes without a signed news teaser.
     // These notes never create a news headline or an unread update.
     const modelNotes = {
+        'lumentum-s-outlook-depends-on-when-the-marvell-exchange-closes-20261215': {
+            ticker:'LITE', direction:'positive', en:'An earlier close could bring more quarters of Marvell earnings into the valuation.',
+            'zh-CN':'若换股提前完成，估值模型可计入更多季度的迈威尔利润。'
+        },
+        'nextronics-needs-a-strong-december-to-match-third-quarter-sales-20261215': {
+            ticker:'8147.TWO', direction:'negative', en:'Slower expected connector sales growth and higher costs for new production lines lowered the forecast.',
+            'zh-CN':'连接器销售增速预计放缓，新产线的配套成本上升，因此下调了预测。'
+        },
+        'boe-and-auo-report-september-quarter-losses-as-panel-costs-weigh-on-earnings-20261126': {
+            ticker:'2409.TW', direction:'negative', snapshotAt:'2026-11-19T15:57:22-05:00',
+            en:'AUO’s display losses and weaker gross profit delayed the expected earnings recovery.',
+            'zh-CN':'友达显示业务亏损，毛利润低于预期，预计盈利复苏将推迟。'
+        },
+        'earnings-show-how-contract-margins-and-financing-shape-returns-20261118': {
+            ticker:'AMPX', direction:'negative', en:'Higher manufacturing and engineering costs and a larger share count cut expected earnings per share.',
+            'zh-CN':'制造和工程成本上升，加上股本扩大，导致每股盈利预期下调。'
+        },
         'winbond-s-next-test-is-how-much-memory-it-can-ship-20261215': {
             ticker:'2344.TW', direction:'negative', en:'Full factories limit shipment growth, and convertible bonds could dilute existing shares.',
             'zh-CN':'产能接近满载限制了出货量增长，可转债转股还可能摊薄每股价值。'

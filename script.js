@@ -941,7 +941,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const researchTools = window.ResearchTools.create({
         quarter: TARGET_QUARTER,
         language: () => currentLang, stars: () => watchlist,
-        roster: () => displayRows.filter(r => r.Ticker).map(r => ({ticker:r.Ticker, name:listingName(r)})),
+        roster: () => (window.PORTFOLIO_DATA?.[currentLang] || displayRows)
+            .filter(r => r.Ticker).map(r => ({ticker:r.Ticker, name:listingName(r)})),
         metrics: ticker => {
             const row = displayRows.find(r => r.Ticker === ticker);
             if (!row) return null;
@@ -963,7 +964,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const ticker = document.getElementById('news-ticker');
         const tickerLanes = document.getElementById('news-ticker-track');
         const empty = document.getElementById('news-empty');
-        const desktopNews = window.matchMedia('(min-width: 1024px)');
         const slides = Array.from(viewport.querySelectorAll('[data-news-slide]'));
         const postedAt = slide => Date.parse(slide.querySelector('.news-timestamps time[datetime]')?.dateTime || '') || 0;
         slides.sort((a, b) => postedAt(b) - postedAt(a));
@@ -1023,11 +1023,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         function sizeTicker() {
             if (!viewport.hidden || !ticker.clientWidth) return;
-            tickerLanes.querySelectorAll('.news-ticker-lane').forEach((lane, i) => {
+            tickerLanes.querySelectorAll('.news-ticker-lane').forEach(lane => {
                 const track = lane.firstElementChild;
                 const width = track.firstElementChild.getBoundingClientRect().width;
                 lane.classList.toggle('news-lane-static', width <= lane.clientWidth);
-                const pixelsPerSecond = i === 0 ? 42 : 30;
+                const pixelsPerSecond = 42;
                 if (width) track.style.setProperty('--news-crawl-duration', (width / pixelsPerSecond) + 's');
             });
         }
@@ -1039,13 +1039,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     ? (watchlist.size ? 'news_no_matches' : 'news_no_stars')
                     : 'news_no_headlines');
             }
-            const groups = Array.from({ length: desktopNews.matches && headlineStories.length > 1 ? 2 : 1 }, () => {
-                const group = document.createElement('div');
-                group.className = 'news-ticker-group';
-                return group;
-            });
-            headlineStories.forEach(({slide, entries}, i) => {
-                const group = groups[i % groups.length];
+            const group = document.createElement('div');
+            group.className = 'news-ticker-group';
+            headlineStories.forEach(({slide, entries}) => {
                 const posted = slide.querySelector('.news-timestamps time[datetime]');
                 entries.forEach((entry, entryIndex) => {
                     const button = document.createElement('button');
@@ -1063,12 +1059,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     group.appendChild(button);
                 });
             });
-            groups.filter(group => group.childElementCount).forEach(group => {
+            if (group.childElementCount) {
                 const lane = document.createElement('div');
                 lane.className = 'news-ticker-lane';
                 const track = document.createElement('div');
                 track.className = 'news-ticker-track';
-                // Each lane has its own seamless loop; duplicate headlines stay outside the tab order.
+                // Keep the seamless loop's duplicate headlines outside the tab order.
                 const duplicate = group.cloneNode(true);
                 duplicate.classList.add('news-ticker-copy');
                 duplicate.setAttribute('aria-hidden', 'true');
@@ -1076,7 +1072,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 track.append(group, duplicate);
                 lane.appendChild(track);
                 tickerLanes.appendChild(lane);
-            });
+            }
             ticker.scrollLeft = 0;
             tickerLanes.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
             sizeTicker();
@@ -1229,7 +1225,6 @@ document.addEventListener('DOMContentLoaded', () => {
             else researchTools.watchlistChanged();
         });
         reducedMotion.addEventListener('change', updateControls);
-        desktopNews.addEventListener('change', buildHeadlines);
         new ResizeObserver(() => {
             sizeTicker();
             if (!viewport.hidden) viewport.scrollTo({ left: index * viewport.clientWidth, behavior: 'instant' });
