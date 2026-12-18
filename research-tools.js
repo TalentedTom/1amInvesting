@@ -3,8 +3,8 @@
     'use strict';
     const copy = {
         en: {
-            top:'Top 10 revisions', ranking:'Top 10 valuation changes',
-            period:'Time period', periods:{48:'48h',168:'7d',720:'30d'}, fold:'Show or hide revisions',
+            top:'Top 10 rescores',
+            period:'Time period', periods:{48:'48h',168:'7d',720:'30d'}, fold:'Show or hide rescores',
             basis:'model targets', order:'Ranked by size of net change. Select a ticker for details.',
             noMoves:'No comparable model targets changed in this period.',
             noReason:'The published forecast changed without a separate explanation.',
@@ -21,8 +21,8 @@
             selectLabel:'Second company', lookback:'New starred revisions', noTarget:'—'
         },
         'zh-CN': {
-            top:'估值调整前十', ranking:'估值调整前十',
-            period:'统计区间', periods:{48:'48小时',168:'7天',720:'30天'}, fold:'展开或收起估值调整榜',
+            top:'估值重评前十',
+            period:'统计区间', periods:{48:'48小时',168:'7天',720:'30天'}, fold:'展开或收起估值重评榜',
             basis:'模型目标价', order:'按净调整幅度从大到小排序，点选股票代码查看原因。',
             noMoves:'所选时段内暂无可比的模型目标价调整。',
             noReason:'模型目标价已调整，暂无单独发布的原因说明。',
@@ -260,7 +260,7 @@
         function renderBoard() {
             topButton.querySelector('[data-top-label]').textContent = c().top;
             topButton.querySelector('[data-top-quarter]').textContent = basis();
-            topButton.title = c().ranking;
+            topButton.title = c().top;
             fold.setAttribute('aria-label', c().fold);
             board.querySelector('[data-top-periods]').innerHTML = periods();
             grid.innerHTML = rows.length ? '<ol>' + rows.map((r, index) => {
@@ -326,7 +326,7 @@
             const words = c();
             dlg.querySelector('[data-tool-close]').setAttribute('aria-label', words.close);
             if (view === 'ranking') {
-                title.textContent = words.ranking;
+                title.textContent = words.top;
                 body.innerHTML = ranking();
                 return;
             }

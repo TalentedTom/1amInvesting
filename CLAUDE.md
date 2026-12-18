@@ -488,11 +488,13 @@ When adding a listing, add one short business description in English and Simplif
 
 `update_data.py` records changes to published quarterly forecasts, original Base scores and synthetic holdings in `model-snapshots.js`. Include this file with changed data on publication. The initial history uses dated public portfolio revisions. A first snapshot establishes a baseline. Research bulletin entries retain their own quarter, units and dates. The starred update count uses article IDs saved in the visitor’s browser.
 
-### Top 10 revisions
+### Top 10 rescores
 
 The board above Explore companies opens expanded on each page load. It ranks
 up to ten listings by absolute net percentage change in the active quarter's
 published model target over a rolling 48 hours (default), 7 days or 30 days.
+Ranks run down each column from left to right, in five columns of two on
+desktop and two balanced columns on smaller screens.
 Both company views and the detail dialog share the selected period. Selecting
 a ticker opens the dialog with the reason for its latest change expanded.
 The comparison uses model-snapshots.js and requires a positive prior target

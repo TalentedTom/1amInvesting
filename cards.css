@@ -317,10 +317,13 @@ body.cards-view #account-link { grid-column:3; }
 #valuation-grid .research-note { margin:12px 14px; }
 #valuation-grid ol {
     display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); list-style:none;
+    grid-auto-flow:column; grid-template-rows:repeat(2,auto);
     margin:0; padding:5px 0; font:650 .84rem var(--font-body); font-variant-numeric:tabular-nums;
 }
-#valuation-grid li { padding:0 5px; }
-#valuation-grid li:not(:nth-child(5n+1)) { border-left:1px solid var(--border); }
+#valuation-grid li { padding:0 5px; break-inside:avoid; }
+@media (min-width:901px) {
+    #valuation-grid li:nth-child(n+3) { border-left:1px solid var(--border); }
+}
 #valuation-grid button { display:flex; align-items:center; gap:7px; width:100%; min-height:40px; padding:3px 9px; }
 #valuation-grid .valuation-rank { min-width:1.1rem; font-size:.72rem; font-weight:500; }
 #valuation-grid .company-logo { width:24px; height:24px; border-radius:6px; }
@@ -335,9 +338,7 @@ body.cards-view #account-link { grid-column:3; }
     #valuation-grid .company-logo { display:none; }
 }
 @media (max-width:900px) {
-    #valuation-grid ol { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    #valuation-grid li:nth-child(odd) { border-left:0; }
-    #valuation-grid li:nth-child(even) { border-left:1px solid var(--border); }
+    #valuation-grid ol { display:block; columns:2; column-gap:0; column-rule:1px solid var(--border); }
 }
 @media (max-width:768px) {
     .valuation-board { width:calc(100% - 1rem); margin-top:8px; }
