@@ -135,7 +135,7 @@
             }
         };
     }
-    const api = {create, escape, companyName, initials, dailyChange, quote, targetMetric};
+    const api = {create, escape, companyName, initials, logo, dailyChange, quote, targetMetric};
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.CompanyCards = api;
 })(typeof window !== 'undefined' ? window : globalThis);

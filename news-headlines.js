@@ -377,7 +377,23 @@
         return [{company:slide.querySelector('.news-title')?.textContent.trim() || '',
             reason:slide.querySelector('.news-story')?.textContent.trim() || ''}];
     }
-    const api = {tone, shortReason, render, fromSlide, companyEntries};
+    // Additional research context for model changes without a signed news teaser.
+    // These notes never create a news headline or an unread update.
+    const modelNotes = {
+        'winbond-s-next-test-is-how-much-memory-it-can-ship-20261215': {
+            ticker:'2344.TW', direction:'negative', en:'Full factories limit shipment growth, and convertible bonds could dilute existing shares.',
+            'zh-CN':'产能接近满载限制了出货量增长，可转债转股还可能摊薄每股价值。'
+        },
+        'kingboard-laminates-model-allows-more-time-for-new-mills-to-ramp-up-20261215': {
+            ticker:'1888.HK', direction:'negative', en:'The model allows more time for new looms to reach stable yields and for customers to approve the fabric.',
+            'zh-CN':'模型为新织机良率企稳和客户认证玻纤布预留了更长时间。'
+        },
+        'enersys-could-need-more-cash-before-its-new-plant-earns-a-return-20261215': {
+            ticker:'ENS', direction:'negative', en:'An earlier start on the battery plant could bring construction spending forward.',
+            'zh-CN':'电池厂若提前开工，建设支出也可能提前。'
+        }
+    };
+    const api = {tone, shortReason, render, fromSlide, companyEntries, modelNotes};
     if (typeof module !== 'undefined' && module.exports) module.exports = {...api, research: RESEARCH};
     else root.NewsHeadlines = api;
 })(typeof window !== 'undefined' ? window : globalThis);

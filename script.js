@@ -939,6 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const listingName = row => window.CompanyCards.companyName(row, currentLang, TAIWAN_ENGLISH_NAMES);
     const researchTools = window.ResearchTools.create({
+        quarter: TARGET_QUARTER,
         language: () => currentLang, stars: () => watchlist,
         roster: () => displayRows.filter(r => r.Ticker).map(r => ({ticker:r.Ticker, name:listingName(r)})),
         metrics: ticker => {
@@ -1093,8 +1094,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const unique = [...new Map(entries.map(entry => [[entry.company, entry.change, entry.metric].join('|'), entry])).values()];
                 return unique.length ? [{slide, entries: unique}] : [];
             });
-            researchTools.setNews(allStories.map(({slide,entries}) => ({id:slide.id, entries,
-                posted:slide.querySelector('.news-timestamps time[datetime]').dateTime, research:researchDates.get(slide.id)})), slides.map(slide => slide.id));
+            const entriesBySlide = new Map(allStories.map(({slide, entries}) => [slide, entries]));
+            researchTools.setNews(slides.map(slide => ({id:slide.id, entries:entriesBySlide.get(slide) || [],
+                posted:slide.querySelector('.news-timestamps time[datetime]')?.dateTime, research:researchDates.get(slide.id)})));
             headlineStories = starredOnly ? allStories.map(({slide, entries}) => ({
                 slide, entries: entries.filter(entry => entry.tickers.some(ticker => watchlist.has(ticker)))
             })).filter(story => story.entries.length) : allStories;

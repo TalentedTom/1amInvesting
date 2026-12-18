@@ -40,6 +40,30 @@ const server = http.createServer((req, res) => {
                         if (width < 1000) assert(await page.evaluate(()=>innerWidth<=document.documentElement.clientWidth+1),'mobile viewport overflow');
                         assert.match(await mu.locator('.business-profile').innerText(),zh ? /内存/ : /memory/i);
                         const dlg = page.locator('#research-tools');
+                        const top = page.locator('#valuation-top');
+                        const ticker = dlg.locator('[data-valuation="MU"]');
+                        // Keep the rolling window deterministic even on days without updates.
+                        await page.evaluate(() => {
+                            const q = window.MODEL_SNAPSHOTS.MU.at(-1).inputs.quarter;
+                            window.MODEL_SNAPSHOTS = {MU:[72,1].map((hours,i)=>({
+                                at:new Date(Date.now()-hours*3600000).toISOString(),
+                                inputs:{quarter:q,target:i?125:100,currency:'USD'}
+                            }))};
+                        });
+                        await top.click();
+                        assert.equal(await dlg.locator('[data-valuation]').count(),1);
+                        assert.equal(await ticker.locator('strong').innerText(),'+25.00%');
+                        await ticker.locator('summary').press('Enter');
+                        assert.match(await ticker.locator('.valuation-why').innerText(),/USD 100\.00 → 125\.00/);
+                        assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'ranking overflows at '+width);
+                        await page.keyboard.press('Escape');
+                        await page.waitForFunction(()=>document.activeElement.id==='valuation-top');
+                        await page.evaluate(()=>{window.MODEL_SNAPSHOTS={};});
+                        await top.click();
+                        assert.match(await dlg.innerText(),zh ? /暂无可比/ : /No comparable/);
+                        await dlg.locator('[data-tool-close]').click();
+                        await page.reload({waitUntil:'domcontentloaded'});
+                        if (zh) await page.waitForSelector('article.news-research[lang="zh-CN"]',{state:'attached'});
                         await page.locator('#news-updates').click();
                         assert.match(await dlg.innerText(),zh ? /加星/ : /Star a company/);
                         await dlg.locator('[data-tool-close]').click();

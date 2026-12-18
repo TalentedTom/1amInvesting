@@ -3,6 +3,11 @@
     'use strict';
     const copy = {
         en: {
+            top:'Top 10 revisions', window:'48h', ranking:'Top 10 valuation changes',
+            basis:'model targets · Last 48 hours', order:'Select a ticker to see what changed.',
+            noMoves:'No comparable model targets changed in the past 48 hours.',
+            noReason:'The published forecast changed without a separate explanation.',
+            lastDriver:'Latest update',
             updates:'Updates', catchup:'Since your last visit', none:'Your starred companies have no new published revisions since your last visit.',
             first:'Your next visit will show newly published revisions for your starred companies.', noStars:'Star a company to see its new revisions here.',
             read:'Mark all as read', close:'Close', compare:'Compare', choose:'Choose a second company', history:'Model history',
@@ -15,6 +20,11 @@
             selectLabel:'Second company', lookback:'New starred revisions', noTarget:'—'
         },
         'zh-CN': {
+            top:'估值调整前十', window:'48小时', ranking:'估值调整前十',
+            basis:'模型目标价 · 近48小时', order:'点选股票代码查看调整原因。',
+            noMoves:'过去48小时内，暂无可比的模型目标价调整。',
+            noReason:'模型目标价已调整，暂无单独发布的原因说明。',
+            lastDriver:'最近一次调整',
             updates:'动态', catchup:'上次访问以来', none:'自上次访问以来，自选公司暂无新的模型调整。',
             first:'下次访问时，可在这里查看自选公司新发布的模型调整。', noStars:'给公司加星，即可在这里查看它的最新调整。',
             read:'全部标为已读', close:'关闭', compare:'对比公司', choose:'选择另一家公司', history:'模型历史',
@@ -72,32 +82,97 @@
         const tone = root.NewsHeadlines.tone(value);
         return '<strong class="quote-' + tone + '">' + esc(value) + '</strong>';
     }
-    function create({language, stars, roster, metrics, openArticle}) {
+    const windowMs = 48 * 60 * 60 * 1000;
+    // Compare published targets across the window, using the first comparable
+    // snapshot as a baseline after a listing, currency or quarter change.
+    function topRevisions(history, quarter, now = Date.now()) {
+        const moves = [];
+        let expires = Infinity;
+        for (const [ticker, list] of Object.entries(history)) {
+            let start, last, changedAt, direction, count = 0;
+            for (const {at, inputs} of list) {
+                const time = Date.parse(at);
+                if (!Number.isFinite(time) || time > now) continue;
+                if (inputs.quarter !== quarter || !Number.isFinite(inputs.target) || !inputs.currency) {
+                    start = last = undefined;
+                    continue;
+                }
+                if (!last || time <= now - windowMs || last.currency !== inputs.currency) {
+                    start = inputs;
+                    count = 0;
+                } else if (inputs.target !== last.target) {
+                    changedAt = at;
+                    direction = inputs.target > last.target ? 'positive' : 'negative';
+                    count++;
+                    expires = Math.min(expires, time + windowMs);
+                }
+                last = inputs;
+            }
+            if (!start || !count || start.target <= 0 || last.target === start.target) continue;
+            const change = (last.target - start.target) / start.target * 100;
+            if (Number.isFinite(change)) moves.push({ticker, change, before:start.target, after:last.target,
+                currency:last.currency, at:changedAt, direction, count});
+        }
+        moves.sort((a,b) => Math.abs(b.change) - Math.abs(a.change) || a.ticker.localeCompare(b.ticker));
+        return {rows:moves.slice(0,10), expires};
+    }
+    // A release writes snapshots and articles a few minutes apart. Never reuse
+    // a ticker's old headline as the explanation for a later model update.
+    function matchingDriver(items, {at, direction}) {
+        let match, distance = 60 * 60 * 1000;
+        for (const item of items) {
+            const gap = Math.abs(Date.parse(item.posted) - Date.parse(at));
+            if (gap < distance && item.brief && item.direction === direction) {
+                match = item;
+                distance = gap;
+            }
+        }
+        return match;
+    }
+    function create({language, stars, roster, metrics, openArticle, quarter}) {
         const dlg = document.getElementById('research-tools');
         const title = dlg.querySelector('h2'), body = dlg.querySelector('[data-research-body]');
         const catchButton = document.getElementById('news-updates');
+        const topButton = document.getElementById('valuation-top');
+        const drivers = new Map();
+        let expiryTimer;
         const local = type => { try { return root[type]; } catch (_) { return null; } };
         let byTicker = new Map(), updates = [], visits, view = '', ticker = '', peer = '', origin;
         const c = () => copy[language()];
         const snapshots = t => root.MODEL_SNAPSHOTS?.[t] || [];
         const latest = t => byTicker.get(t)?.[0];
         const unread = () => updates.filter(v => visits?.isNew(v.id) && v.entry.tickers.some(t => stars().has(t)));
-        function setNews(stories, ids) {
+        function setNews(stories) {
             byTicker = new Map();
             updates = [];
-            if (!visits) visits = visit(ids, local('localStorage'), local('sessionStorage'));
+            if (!visits) visits = visit(stories.map(story => story.id), local('localStorage'), local('sessionStorage'));
+            drivers.clear();
+            function addDriver(symbol, story, brief, entryIndex, direction) {
+                if (!drivers.has(symbol)) drivers.set(symbol, []);
+                drivers.get(symbol).push({id:story.id, posted:story.posted, brief, entryIndex, direction});
+            }
+            for (const story of stories) {
+                const note = root.NewsHeadlines.modelNotes?.[story.id];
+                if (note) addDriver(note.ticker, story, note[language()], 0, note.direction);
+            }
             for (const story of stories) for (const [entryIndex,entry] of story.entries.entries()) {
                 const item = {id:story.id, posted:story.posted, research:story.research, entry, entryIndex};
                 updates.push(item);
                 for (const symbol of entry.tickers) {
                     if (!byTicker.has(symbol)) byTicker.set(symbol, []);
                     byTicker.get(symbol).push(item);
+                    if (entry.change.includes('%')) addDriver(symbol, story, root.NewsHeadlines.shortReason(entry),
+                        entryIndex, root.NewsHeadlines.tone(entry.change));
                 }
             }
             updateButton();
-            if (dlg.open) draw();
+            if (dlg.open && view === 'ranking') refreshRanking();
+            else if (dlg.open) draw();
         }
         function updateButton() {
+            topButton.querySelector('[data-top-label]').textContent = c().top;
+            topButton.querySelector('.valuation-window').textContent = c().window;
+            topButton.title = c().ranking;
             const count = unread().length;
             catchButton.innerHTML = esc(c().updates) + (count ? ' <b>' + count + '</b>' : '');
             catchButton.setAttribute('aria-label', c().catchup + ' · ' + count);
@@ -167,9 +242,60 @@
                         esc(item.entry.metric || '') + '</small><a href="#' + esc(item.id) + '" data-source-id="' + esc(item.id) + '" data-source-index="' + item.entryIndex + '" data-source-ticker="' + esc(r.ticker) + '">' + esc(c().full) + ' ↗</a>';
                 }) + '</tbody></table>';
         }
+        function ranking() {
+            const lang = language(), words = c();
+            const heading = lang === 'zh-CN' ? root.Mandarin.quarter(quarter) : quarter;
+            const {rows, expires} = topRevisions(root.MODEL_SNAPSHOTS || {}, quarter);
+            clearTimeout(expiryTimer);
+            if (Number.isFinite(expires)) expiryTimer = setTimeout(refreshRanking, Math.max(1, expires - Date.now()));
+            if (!rows.length) return '<p class="research-note">' + esc(words.noMoves) + '</p>';
+            const names = new Map(roster().map(r => [r.ticker, r.name]));
+            const price = new Intl.NumberFormat(lang, {minimumFractionDigits:2, maximumFractionDigits:2});
+            const precise = new Intl.NumberFormat(lang, {maximumSignificantDigits:8});
+            return '<p class="research-note"><b>' + esc(heading + ' ' + words.basis) + '</b> · ' + esc(words.order) +
+                '</p><ol class="valuation-list">' + rows.map((r, index) => {
+                    const symbol = esc(r.ticker), name = names.get(r.ticker) || r.ticker;
+                    const driver = matchingDriver(drivers.get(r.ticker) || [], r);
+                    const logo = root.COMPANY_LOGOS?.[r.ticker]?.src;
+                    const magnitude = Math.abs(r.change);
+                    const pct = (r.change > 0 ? '+' : '−') + (magnitude < 0.01 ? '<0.01' : magnitude.toFixed(2)) + '%';
+                    const bar = (50 * magnitude / Math.abs(rows[0].change)).toFixed(2);
+                    const format = price.format(r.before) === price.format(r.after) || Math.abs(r.before) < 1 ? precise : price;
+                    const levels = r.currency + ' ' + format.format(r.before) + ' → ' + format.format(r.after);
+                    const reason = driver ? (r.count > 1 ? words.lastDriver + ' · ' : '') + driver.brief : words.noReason;
+                    const link = driver ? '<a href="#' + esc(driver.id) + '" data-source-id="' + esc(driver.id) +
+                        '" data-source-index="' + driver.entryIndex + '" data-source-ticker="' + symbol + '">' + esc(words.full) + ' ↗</a>' : '';
+                    return '<li><details data-valuation="' + symbol + '"><summary>' +
+                        '<span class="valuation-rank">' + (index + 1) + '</span>' +
+                        (logo ? root.CompanyCards.logo({name,logo}) : '<span></span>') +
+                        '<span class="valuation-label"><b>' + symbol + '</b><small title="' + esc(name) + '">' + esc(name) + '</small></span>' +
+                        '<span aria-hidden="true" class="valuation-bar quote-' + (r.change > 0 ? 'positive' : 'negative') +
+                        '"><i style="width:' + bar + '%"></i></span>' + move(pct) +
+                        '<span class="valuation-arrow" aria-hidden="true"></span></summary>' +
+                        '<div class="valuation-why"><b>' + esc(levels) + '</b> · ' + esc(date(r.at,lang,true)) +
+                        '<p>' + esc(reason) + '</p>' + link + '</div></details></li>';
+                }).join('') + '</ol>';
+        }
+        function refreshRanking() {
+            if (!dlg.open || view !== 'ranking') return;
+            const expanded = new Set([...body.querySelectorAll('details[open]')].map(el => el.dataset.valuation));
+            const selected = document.activeElement?.closest('[data-valuation]')?.dataset.valuation;
+            draw();
+            let focus;
+            for (const el of body.querySelectorAll('details')) {
+                el.open = expanded.has(el.dataset.valuation);
+                if (el.dataset.valuation === selected) focus = el.querySelector('summary');
+            }
+            if (selected) (focus || dlg.querySelector('[data-tool-close]')).focus({preventScroll:true});
+        }
         function draw() {
             const words = c();
             dlg.querySelector('[data-tool-close]').setAttribute('aria-label', words.close);
+            if (view === 'ranking') {
+                title.textContent = words.ranking;
+                body.innerHTML = ranking();
+                return;
+            }
             title.textContent = (view === 'catchup' ? words.catchup : view === 'compare' ? words.compare : words.history) +
                 (ticker ? ' · ' + (metrics(ticker)?.name || ticker) : '');
             if (view === 'history') body.innerHTML = history();
@@ -200,6 +326,13 @@
         }
         dlg.querySelector('[data-tool-close]').addEventListener('click', () => dlg.close());
         catchButton.addEventListener('click', () => open('catchup', '', catchButton));
+        topButton.addEventListener('click', () => open('ranking', '', topButton));
+        body.addEventListener('toggle', event => {
+            const item = event.target;
+            if (item.matches('[data-valuation][open]') && item.getBoundingClientRect().bottom > dlg.getBoundingClientRect().bottom) {
+                item.scrollIntoView({block:'nearest'});
+            }
+        }, true);
         body.addEventListener('change', event => {
             if (view === 'compare' && event.target.matches('select')) { peer = event.target.value; refresh(); }
         });
@@ -213,13 +346,14 @@
             openArticle(link.dataset.sourceId, link.dataset.sourceTicker, Number(link.dataset.sourceIndex));
         });
         dlg.addEventListener('close', () => {
+            clearTimeout(expiryTimer);
             const fallback = [...document.querySelectorAll('[data-model-history]')].find(el=>el.dataset.modelHistory===ticker);
             const button = origin?.isConnected ? origin : origin ? document.querySelector('#company-overview[open] [data-overview-action="compare"]') || fallback : null;
             button?.focus({preventScroll:true});
         });
         return {open, setNews, refresh, stamp, watchlistChanged() { updateButton(); if (dlg.open && view === 'catchup') draw(); }};
     }
-    const api = {create, visit, copy};
+    const api = {create, visit, copy, topRevisions, matchingDriver};
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     else root.ResearchTools = api;
 })(typeof window !== 'undefined' ? window : globalThis);

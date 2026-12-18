@@ -490,6 +490,17 @@ When adding a listing, add one short business description in English and Simplif
 
 `update_data.py` records changes to published quarterly forecasts, original Base scores and synthetic holdings in `model-snapshots.js`. Include this file with changed data on publication. The initial history uses dated public portfolio revisions. A first snapshot establishes a baseline. Research bulletin entries retain their own quarter, units and dates. The starred update count uses article IDs saved in the visitor’s browser.
 
+### Top 10 revisions
+
+The button beside Explore companies ranks up to ten listings by absolute net
+percentage change in the active quarter's published model target over 48 hours.
+The comparison uses model-snapshots.js and requires a positive prior target
+in the same currency and quarter. A new quarter starts a fresh baseline.
+The expanded row uses the latest change's matching ticker, direction and
+bulletin within an hour of the snapshot. For a revision without a signed
+headline, news-headlines.js supports a bilingual modelNotes entry keyed by
+the public article ID. Those notes leave the scrolling feed unchanged.
+
 ## NEW MACHINE SETUP
 
 1. `git clone https://github.com/TalentedTom/1amInvesting.git`
