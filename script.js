@@ -2504,9 +2504,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     && (!watchlistOnly || watchlist.has(r.Ticker)));
                 opportunities.refresh({
                     language: currentLang, factor: multipleFactor(), starred: watchlist,
+                    quarters: QUARTER_COLS, horizon: TARGET_QUARTER,
                     watchlistOnly, matches: matched,
                     companies: eligible.map(r => ({
                         ticker: r.Ticker, name: listingName(r),
+                        unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),
+                        forecasts: QUARTER_COLS.map(q => parseLooseNumber(r[q])),
                         logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
                         description: window.COMPANY_DESCRIPTIONS[r.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0]
                     }))
@@ -3210,6 +3213,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (marketHost && window.MarketOpportunities) {
         opportunities = window.MarketOpportunities.create(marketHost, {
             ticker: marketTicker, toggleWatchlist, applyMultiple,
+            overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener),
             resultCount(n) {
                 if (portfolioView !== 'market') return;
                 searchJump.hidden = !n && searchMatches.length > 0;

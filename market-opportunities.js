@@ -1,4 +1,4 @@
-// Third portfolio view. Prices, targets and signals always come from the same dated scan.
+// Daily prices, signals and weighted targets share one scan. The model-only view uses public forecasts.
 window.MarketOpportunities = (() => {
     'use strict';
     const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
@@ -715,7 +715,7 @@ window.MarketOpportunities = (() => {
         // All navigation follows the same rows and tab order as the stock screen.
         // A listing can belong to several groups. Keep its position within each one.
         function neighbor(direction) {
-            const current = sections.findIndex(s => s.key === filter);
+            const current = data ? sections.findIndex(s => s.key === filter) : 0;
             const rows = sections[current].rows;
             const next = rows[rows.indexOf(selected) + direction];
             if (next) return {section: sections[current], stock: next};
@@ -730,7 +730,7 @@ window.MarketOpportunities = (() => {
 
         function stockNav() {
             if (stocks.length < 2) return '';
-            const {name, rows} = sections.find(s => s.key === filter);
+            const {name, rows} = data ? sections.find(s => s.key === filter) : sections[0];
             const button = direction => {
                 const {section, stock} = neighbor(direction);
                 const next = direction > 0;
@@ -747,9 +747,9 @@ window.MarketOpportunities = (() => {
         }
 
         function step(direction, fromList = false) {
-            if (!active || !data || stocks.length < 2) return;
+            if (!active || stocks.length < 2) return;
             const {section, stock} = neighbor(direction);
-            filter = section.key;
+            if (data) filter = section.key;
             open(stock.ticker, fromList);
         }
 
@@ -856,7 +856,7 @@ window.MarketOpportunities = (() => {
         function setDark(value) {
             dark = value;
             host.classList.toggle('dark', dark);
-            if (active && selected) charts()
+            if (active && selected && data) charts()
         }
 
         function choose(xs) {
@@ -865,16 +865,82 @@ window.MarketOpportunities = (() => {
                     layers.fair || !fv(selected))) layers.price = true;
         }
 
+        // Until the first verified close, use the same published, unweighted
+        // per-share forecasts as Table View. Never infer a signal from a forecast.
+        let modelQuarter, modelOrder = 'portfolio';
+        function modelScreen() {
+            const {quarters, horizon, matches, companies} = options;
+            const active = quarters.indexOf(horizon);
+            const index = modelQuarter ?? active;
+            const price = (x, i) => {
+                const value = x.forecasts[i];
+                return number(value) && value > 0 ? value * factor() : null;
+            };
+            const amount = (x, i) => {
+                const v = price(x, i);
+                return v === null ? '—' : fmt(v, x);
+            };
+            const heading = t('Quarterly targets', '季度目标价');
+            const day = new Date().toLocaleDateString(zh ? 'zh-CN' : 'en-CA', {timeZone:'America/Toronto'});
+            stocks = companies.filter(x => !matches || matches.has(x.ticker)).map(x => ({...x, pic:x.logo}));
+            if (modelOrder === 'ticker') stocks.sort((a,b) => a.ticker.localeCompare(b.ticker));
+            if (modelOrder === 'base') stocks.sort((a,b) => (b.base || 0) - (a.base || 0));
+            site.resultCount(stocks.length);
+            sections = [{key:'all', name:t('All','全部'), rows:stocks}];
+            selected = stocks.find(x => x.ticker === wanted) || stocks.find(x => x.ticker === selected?.ticker)
+                || stocks.find(x => x.forecasts.every(v => v > 0)) || stocks[0];
+            const x = selected;
+            const notice = '<div class="row meta model-status" role="status">' + icon('date') + esc(day) + ' · ' +
+                t('Daily signals unavailable', '暂无每日交易信号') + tag('retry', '', t('Retry','重试'), 'retry') + '</div>';
+            if (!x) return '<p class="empty">' + t('No matching companies. Try changing the filters.', '未找到匹配的公司，请调整筛选条件。') + '</p>' + notice;
+            const peak = Math.max(0, ...quarters.map((_,i) => price(x,i)));
+            const bars = quarters.map((q,i) => {
+                const v = price(x,i);
+                const text = v >= 10000 ? new Intl.NumberFormat(zh ? 'zh-CN' : 'en-US',
+                    {notation:'compact',maximumFractionDigits:2}).format(v) : amount(x,i);
+                const short = zh ? q.slice(-2) + '年' + q[1] + '季' : q.slice(0,2) + ' ’' + q.slice(-2);
+                const col = '<span class="forecast-bar" style="--height:' + (v ? v/peak : 0) + '">' +
+                    '<b>' + text + '</b></span><span>' + short + '</span>';
+                return tag('quarter', i, col, '', pressed(i === index) + ' ' + label(quarter(q) + ' · ' + amount(x,i) + ' ' + x.unit));
+            }).join('');
+            const title = tag('overview', x.ticker, name(x) + icon('rise'), 'titleName', label(t('Open company overview','查看公司概览')));
+            const panel = '<section id="spotlight" class="panel model-panel">' + stockNav() +
+                '<div class="row charthead">' + logo(x) + '<div class="grow">' + title +
+                '<div class="symbol">' + ticker(x) + ' · ' + esc(x.unit) + '</div></div>' + star(x) + '</div>' +
+                '<p class="model-description">' + esc(x.description) + '</p>' +
+                '<div class="spread model-quote"><div><small>' + quarter(quarters[index]) + t(' target','目标价') +
+                '</small><div class="titleName" aria-live="polite">' + amount(x,index) + ' <small>' + esc(x.unit) +
+                '</small></div></div>' + modes() + '</div>' +
+                '<div class="forecast-bars" role="group" aria-label="' + heading + '">' + bars + '</div>' +
+                '<div class="spread model-foot"><span>' + t('Unweighted model targets','未加权模型目标价') + '</span>' +
+                tag('overview',x.ticker,t('Company overview','公司概览') + icon('arrow'),'blue') + '</div></section>';
+            const rows = stocks.map(r => '<div class="model-row" aria-current="' + (x === r) + '">' +
+                tag('stock', r.ticker, logo(r,true) + '<span class="model-company"><b>' + ticker(r) +
+                    '</b><small>' + name(r) + '</small></span><span>' + (number(r.base) ? r.base : '—') +
+                    '</span><b>' + amount(r,active) + '<small>' + esc(r.unit) + '</small></b>', 'model-open') +
+                star(r) + '</div>').join('');
+            const order = [['portfolio',t('Portfolio order','组合顺序')],['ticker',t('Ticker','股票代码')],
+                ['base',t('Highest Base','基础分从高到低')]].map(([k,v])=>'<option value="' + k + '"' +
+                (k === modelOrder ? ' selected' : '') + '>' + v + '</option>').join('');
+            return '<div class="model-layout">' + panel + '<section class="panel model-list"><div class="spread">' +
+                '<h2>' + stocks.length + t(' stocks',' 只股票') + '</h2><select id="model-order" aria-label="' +
+                t('Sort stocks','股票排序') + '">' + order + '</select></div><div class="model-cols"><span>' +
+                t('Company','公司') + '</span><span>' + t('Base','基础分') + '</span><span>' +
+                quarter(horizon) + '</span></div><div class="model-rows">' + rows + '</div></section></div>' + notice;
+        }
+
         function render() {
             if (!active) return;
             const app = $('app');
             if (!data) {
-                const day = new Date().toLocaleDateString(zh ? 'zh-CN' : 'en-CA', {
-                    timeZone: 'America/Toronto'
-                });
-                app.innerHTML = '<p class="empty" role="status">' + (failed ? esc(day) + ' · ' + t(
-                    'No verified scan available. ', '暂无已验证的扫描结果。') + tag('retry', '', t('Retry', '重试'),
-                    'retry') : t('Loading the latest scan…', '正在读取最新扫描结果…')) + '</p>';
+                const y = app.querySelector('.model-rows')?.scrollTop;
+                app.innerHTML = modelScreen();
+                const list = app.querySelector('.model-rows');
+                if (list && list.scrollHeight > list.clientHeight) {
+                    const row = list.querySelector('[aria-current=true]');
+                    list.scrollTop = y || 0;
+                    if (row && !y) list.scrollTop = row.offsetTop - list.clientHeight / 2;
+                }
                 return;
             }
             const companies = new Map(options.companies.map(x => [x.ticker, x]));
@@ -914,7 +980,7 @@ window.MarketOpportunities = (() => {
             try {
                 localStorage.setItem('marketSelection_v1', wanted)
             } catch {}
-            if (!entries(filter).includes(found)) filter = 'all';
+            if (data && !entries(filter).includes(found)) filter = 'all';
             render();
             if (!scrollToChart) return true;
             const top = $('spotlight');
@@ -937,7 +1003,7 @@ window.MarketOpportunities = (() => {
 
         root.addEventListener('touchstart', e => {
             cancelGesture();
-            if (!active || !data || e.touches.length !== 1) return;
+            if (!active || !stocks.length || e.touches.length !== 1) return;
             const area = e.target.closest('#spotlight, .screen, dialog.large');
             if (!area || e.target.closest('a, select, input, textarea')) return;
             const scroll = e.target.closest('.scroller');
@@ -984,6 +1050,12 @@ window.MarketOpportunities = (() => {
         root.addEventListener('touchcancel', cancelGesture, {passive: true});
 
         root.addEventListener('change', e => {
+            if (e.target.id === 'model-order') {
+                modelOrder = e.target.value;
+                root.querySelector('.model-rows').scrollTop = 0;
+                render();
+                $('model-order')?.focus({preventScroll:true});
+            }
             if (e.target.id === 'sort') {
                 sortBy = e.target.value;
                 ascending = ['nm', 'state'].includes(sortBy);
@@ -1006,6 +1078,13 @@ window.MarketOpportunities = (() => {
                 key: k
             } = el.dataset, scope = el.closest('dialog') ? '#modal ' : '#app ';
             switch (act) {
+                case 'overview':
+                    site.overview(k, el);
+                    return;
+                case 'quarter':
+                    modelQuarter = Number(k);
+                    render();
+                    break;
                 case 'retry':
                     load();
                     break;
@@ -1094,6 +1173,7 @@ window.MarketOpportunities = (() => {
                 if (!valid(next) || (data && Date.parse(next.run) < Date.parse(data.run))) throw Error(
                     'Ineligible snapshot');
                 if (!data || JSON.stringify(next) !== JSON.stringify(data)) {
+                    if (!data) selected = undefined;
                     data = next;
                     chartsByTicker.clear();
                     inFlight.clear();

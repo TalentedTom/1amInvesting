@@ -39,6 +39,21 @@ const server = http.createServer((req, res) => {
                         const selected = views.locator('[aria-pressed="true"]');
                         assert.equal(await selected.innerText(), zh ? '股票筛选器' : 'Market Screener');
                         assert.equal(await selected.getAttribute('aria-controls'), 'market-browser');
+                        if (!process.env.RESEARCH_TEST_ORIGIN) {
+                            // The loopback checkout has no released daily feed.
+                            const screen = page.locator('#market-browser');
+                            await screen.locator('.model-panel').waitFor();
+                            assert.equal(await screen.locator('.forecast-bar').count(), 6);
+                            assert.equal(await screen.locator('.plot,.marketline').count(), 0);
+                            const symbol = screen.locator('.model-row[aria-current=true] .model-company b');
+                            const before = await symbol.innerText();
+                            await screen.locator('.stock-nav .next').click();
+                            assert.notEqual(await symbol.innerText(), before);
+                            await screen.locator('.stock-nav .prev').click();
+                            assert.equal(await symbol.innerText(), before);
+                            await screen.locator('.forecast-bars button').first().click();
+                            assert.equal(await screen.locator('.forecast-bars [aria-pressed=true]').getAttribute('data-key'),'0');
+                        }
                         const switchBox = await views.boundingBox();
                         assert(switchBox.y + switchBox.height <= (await page.locator('#news-carousel').boundingBox()).y);
                         const highlights = page.locator('.portfolio-highlights');
