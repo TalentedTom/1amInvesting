@@ -69,6 +69,32 @@ test('largest absolute percentages win across listings, with ties by ticker and 
     assert.equal(rows.at(-1).ticker,'X6');
 });
 
+test('monthly strip ranks the 20 highest signed changes and applies stars before the limit', () => {
+    const history = Object.fromEntries(Array.from({length:25}, (_,i)=>['X'+i,[snapshot(900,100),snapshot(600,100+i)]]));
+    history.LOSS = [snapshot(900,100),snapshot(5,5)];
+    history.FLAT = [snapshot(900,100),snapshot(1,100)];
+    history.DOWN = [snapshot(900,100),snapshot(1,95)];
+    const {rows} = topRevisions(history,quarter,now,720);
+    assert.deepEqual(rows.map(r=>r.ticker), Array.from({length:20},(_,i)=>'X'+(24-i)));
+    const stars = new Set(['X1','LOSS','FLAT','DOWN']);
+    assert.deepEqual(topRevisions(history,quarter,now,720,stars).rows.map(r=>r.ticker),['X1','DOWN','LOSS']);
+    assert.equal(topRevisions(history,quarter,now,720,new Set()).rows.length,0);
+});
+
+test('monthly rescores use same-quarter forecasts across a roll and expire each change once', () => {
+    const prior = snapshot(600,900,{quarter:'Q2 2027'});
+    const baseline = {...snapshot(30,140),quarterBaseline:true,
+        priorTargets:[[snapshot(800).at,80],[snapshot(480).at,100],[snapshot(300).at,140]]};
+    const history = {A:[prior,baseline,snapshot(5,120)], B:[prior,{...snapshot(30,140),quarterBaseline:true}]};
+    const {rows,expires} = topRevisions(history,quarter,now,720);
+    assert.deepEqual(rows.map(r=>[r.ticker,r.before,r.after,r.count,r.change]),[['A',80,120,3,50]]);
+    assert.equal(expires,now+240*hour);
+    assert.equal(topRevisions(history,quarter,expires,720).rows[0].change,20);
+    assert.equal(topRevisions(history,quarter,now+420*hour,720).rows[0].before,140);
+    assert.deepEqual(topRevisions(history,quarter,now+715*hour,720).rows,[]);
+    assert.deepEqual(topRevisions(history,'Q4 2027',now,720).rows,[]);
+});
+
 test('associate only a same-direction driver near the latest target change', () => {
     const move = {at:snapshot(7).at, direction:'positive'};
     const note = {brief:'New orders lifted the forecast.',direction:'positive',posted:snapshot(6.9).at};

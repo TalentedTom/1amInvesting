@@ -29,8 +29,8 @@
         return `<span class="card-target-metric" id="${escape(prefix)}-target-${escape(row.ticker)}"><span class="card-label">${escape(labels.priceTarget)}</span>` +
             `<span class="card-target-value">${escape(row.priceTarget)} <small>${escape(row.quoteCurrency)}</small></span></span>`;
     }
-    function create({grid, dialog, additions, onStar, onChart, onReport, onEtf, onTable, onResearchTool}) {
-        let resolveCard, labels = {}, opener = null, selected = null, lastHtml = '', lastAdditions = '', followUpAction = false;
+    function create({grid, dialog, onStar, onChart, onReport, onEtf, onTable, onResearchTool}) {
+        let resolveCard, labels = {}, opener = null, selected = null, lastHtml = '', followUpAction = false;
         const content = dialog.querySelector('[data-overview-content]');
         const close = () => dialog.close();
         function historyButton(row) {
@@ -66,28 +66,6 @@
             opener = button; selected = ticker; followUpAction = false;
             renderDetails(); dialog.showModal(); dialog.scrollTop = 0;
         }
-        const detailLabel = additions?.parentElement.querySelector('.valuation-descriptions');
-        const showDescriptions = detailLabel?.querySelector('input');
-        let recent = [];
-        function renderAdditions() {
-            if (!additions) return;
-            additions.parentElement.hidden = !recent.length;
-            const detailed = !!showDescriptions?.checked;
-            additions.classList.toggle('with-descriptions', detailed);
-            const html = recent.map(row =>
-                '<li><button type="button" data-latest-ticker="' + escape(row.ticker) +
-                '" aria-haspopup="dialog" aria-controls="company-overview" title="' + escape(row.name) + '">' +
-                '<b>' + escape(row.ticker) + '</b>' +
-                (detailed ? '<span class="valuation-description">' + escape(row.description || '—') + '</span>' : '') +
-                '</button></li>'
-            ).join('');
-            if (html !== lastAdditions) { additions.innerHTML = html; lastAdditions = html; }
-        }
-        showDescriptions?.addEventListener('change', renderAdditions);
-        additions?.addEventListener('click', event => {
-            const button = event.target.closest('[data-latest-ticker]');
-            if (button) openCompany(button.dataset.latestTicker, button);
-        });
         grid.addEventListener('click', event => {
             const history = event.target.closest('[data-model-history]');
             if (history) { onResearchTool('history', history.dataset.modelHistory, history); return; }
@@ -130,16 +108,9 @@
         });
         return {
             openCompany,
-            render(nextRows, nextLabels, latest, lookup) {
+            render(nextRows, nextLabels, lookup) {
                 resolveCard = lookup;
                 labels = nextLabels;
-                recent = latest;
-                if (detailLabel) {
-                    const words = root.ResearchTools.copy[labels.language];
-                    detailLabel.querySelector('span').textContent = words.details;
-                    detailLabel.title = words.descriptions;
-                }
-                renderAdditions();
                 const focused = grid.contains(document.activeElement) ? document.activeElement : null;
                 const focusTicker = focused?.dataset.modelHistory || focused?.dataset.cardReport || focused?.dataset.cardStar || focused?.dataset.baseTicker || focused?.dataset.companyOpen;
                 const focusKind = focused?.dataset.modelHistory ? 'data-model-history' : focused?.dataset.cardReport ? 'data-card-report' : focused?.dataset.cardStar ? 'data-card-star' : focused?.dataset.baseTicker ? 'data-base-ticker' : 'data-company-open';

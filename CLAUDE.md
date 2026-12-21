@@ -433,9 +433,9 @@ don't rebind it per render.
   post timestamp on startup so future bulletins follow this rule automatically.
 - The prior NAND/memory-first override is revoked. No topic is pinned.
 - Start minimized on every page load with a continuous, clickable headline strip.
-  Combine all qualifying headlines in one newest-first row at 42px/s on
-  desktop and mobile. Preserve pause, click-to-expand and reduced-motion
-  manual scrolling.
+  Keep the newest-first headline row at 42px/s on desktop and mobile.
+  The monthly rescore row underneath moves at 36px/s. Both share pause,
+  the Starred filter and reduced-motion manual scrolling.
   Each minimized entry shows the company, its signed nonzero target or Base revision,
   and one short sentence explaining the main driver. Keep the supplied percentage
   precision, bound and color. For each new revision, supply a `brief` in
@@ -491,41 +491,26 @@ When adding a listing, add one short business description in English and Simplif
 
 `update_data.py` records changes to published quarterly forecasts, original Base scores and synthetic holdings in `model-snapshots.js`. Include this file with changed data on publication. The initial history uses dated public portfolio revisions. A first snapshot establishes a baseline. Research bulletin entries retain their own quarter, units and dates. The starred update count uses article IDs saved in the visitor’s browser.
 
-### Top 10 rescores
+### Monthly rescores
 
-The board above Explore companies opens expanded on each page load. It ranks
-up to ten listings by absolute net percentage change in the active quarter's
-published model target over a rolling week (7 days, default) or month (30 days).
-The compact list shows only each ticker and its signed model-target change,
-in rank order. The optional Details checkbox adds the business description
-from the company card in the selected language. On narrow screens it appears
-below the ticker. The dialog retains starting and ending targets and reasons.
-Both company views and the detail dialog share the selected period. Selecting
-a ticker opens the dialog with the reason for its latest change expanded.
-The comparison uses model-snapshots.js and requires a positive prior target
-in the same currency and quarter. A new quarter starts a fresh baseline.
-A pure horizon change is marked `quarterBaseline` in the snapshot history.
-It leaves the last model update date and subscriber email feed unchanged.
-The expanded row uses the latest change's matching ticker, direction and
-bulletin within an hour of the snapshot. For a revision without a signed
-headline, news-headlines.js supports a bilingual modelNotes entry keyed by
-the public article ID. For later bulletins explicitly covering a past review,
-snapshotAt can link a verified note to that exact snapshot timestamp.
-Those notes leave the scrolling feed unchanged.
+Show up to 20 net percentage changes in the active quarter's published
+model targets over the trailing 30 days, sorted from highest to lowest
+signed change. Highlight ranks 1 through 10. Filter by starred companies
+before ranking when Starred is selected. Hide the row if no changes qualify.
+The old standalone ranking and Stocks added panels are retired. Preserve
+the stock roster and listing order when regenerating model history.
 
-### Stocks added
+Selecting a symbol opens the monthly dialog with that company's target
+levels and latest reason expanded. Match the latest change's ticker and
+direction to a bulletin within an hour. A verified modelNotes entry in
+news-headlines.js may use snapshotAt for a retrospective explanation.
 
-The list shows only the tickers of the ten most recently added active stocks
-by default, with no date cutoff. Its independent Details checkbox shows the
-same localized business descriptions as the cards. Selecting a ticker opens
-the company overview, including when filters exclude it from the main view.
-The initial order comes from changes to the published roster in Git history.
-`scripts/model_snapshots.py` preserves the full newest-first order in
-`window.LISTING_ORDER` in `model-snapshots.js`. Each refresh puts new stocks
-first, with the last new workbook row first for a batch. Removing a stock
-allows the next one to move up. A returning stock counts as a new addition.
-Exclude the synthetic ETF. Quotes, rescores, sorting, filters and translations
-leave the order intact. Keep this order when updating model history.
+Use a positive starting target and the same quarter, listing currency
+and share basis throughout each comparison. A quarterBaseline entry can
+include priorTargets as pairs of publication timestamp and target for
+that same quarter from dated public data.js releases. Use those only
+for ranking. Preserve the original snapshot dates, model history and
+subscriber feed. A quarter switch alone never counts as a revision.
 
 ## NEW MACHINE SETUP
 

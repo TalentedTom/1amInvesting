@@ -4,9 +4,8 @@
     const weekHours = 7 * 24, monthHours = 30 * 24;
     const copy = {
         en: {
-            top:'Top 10 rescores', details:'Details', descriptions:'Show what each company does',
-            period:'Time period', periods:{[weekHours]:'1 week',[monthHours]:'1 month'}, fold:'Show or hide rescores',
-            basis:'model targets', order:'Ranked by size of net change. Select a ticker for details.',
+            top:'Top 20 rescores · 30 days', strip:'30D rescores', basis:'model targets',
+            order:'Net changes over the last 30 days, highest first. Select a ticker for details.',
             noMoves:'No comparable model targets changed in this period.',
             noReason:'The published forecast changed without a separate explanation.',
             lastDriver:'Latest update',
@@ -22,9 +21,8 @@
             selectLabel:'Second company', lookback:'New starred revisions', noTarget:'—'
         },
         'zh-CN': {
-            top:'估值重评前十', details:'简介', descriptions:'显示公司业务简介',
-            period:'统计区间', periods:{[weekHours]:'1周',[monthHours]:'1个月'}, fold:'展开或收起估值重评榜',
-            basis:'模型目标价', order:'按净调整幅度从大到小排序，点选股票代码查看原因。',
+            top:'近30天估值重评前20名', strip:'30天重评榜', basis:'模型目标价',
+            order:'按近30天目标价净变动百分比从高到低排列。点选股票代码查看详情。',
             noMoves:'所选时段内暂无可比的模型目标价调整。',
             noReason:'模型目标价已调整，暂无单独发布的原因说明。',
             lastDriver:'最近一次调整',
@@ -89,15 +87,28 @@
         const magnitude = Math.abs(change);
         return (change > 0 ? '+' : '−') + (magnitude < 0.01 ? '<0.01' : magnitude.toFixed(2)) + '%';
     }
+    // Pre-roll forecasts for this same quarter are only used by the ranking.
+    // The baseline itself never counts as a change from a different quarter.
+    function* rankingHistory(list, quarter) {
+        for (const entry of list) {
+            if (entry.quarterBaseline && entry.inputs.quarter === quarter && entry.priorTargets) {
+                for (const [at, target] of entry.priorTargets) {
+                    yield {at, inputs:{quarter, currency:entry.inputs.currency, target}};
+                }
+            }
+            yield entry;
+        }
+    }
     // Compare published targets across the window, using the first comparable
     // snapshot as a baseline after a listing, currency or quarter change.
-    function topRevisions(history, quarter, now = Date.now(), hours = weekHours) {
+    function topRevisions(history, quarter, now = Date.now(), hours = weekHours, starred = null) {
         const windowMs = hours * 3600000;
         const moves = [];
         let expires = Infinity;
         for (const [ticker, list] of Object.entries(history)) {
+            if (starred && !starred.has(ticker)) continue;
             let start, last, changedAt, direction, count = 0;
-            for (const {at, inputs} of list) {
+            for (const {at, inputs} of rankingHistory(list, quarter)) {
                 const time = Date.parse(at);
                 if (!Number.isFinite(time) || time > now) continue;
                 if (inputs.quarter !== quarter || !Number.isFinite(inputs.target) || !inputs.currency) {
@@ -120,8 +131,10 @@
             if (Number.isFinite(change)) moves.push({ticker, change, before:start.target, after:last.target,
                 currency:last.currency, at:changedAt, direction, count});
         }
-        moves.sort((a,b) => Math.abs(b.change) - Math.abs(a.change) || a.ticker.localeCompare(b.ticker));
-        return {rows:moves.slice(0,10), expires};
+        const monthly = hours === monthHours;
+        const score = monthly ? r => r.change : r => Math.abs(r.change);
+        moves.sort((a,b) => score(b) - score(a) || a.ticker.localeCompare(b.ticker));
+        return {rows:moves.slice(0,monthly ? 20 : 10), expires};
     }
     // A release writes snapshots and articles a few minutes apart. Never reuse
     // a ticker's old headline as the explanation for a later model update.
@@ -141,21 +154,19 @@
         const dlg = document.getElementById('research-tools');
         const title = dlg.querySelector('h2'), body = dlg.querySelector('[data-research-body]');
         const catchButton = document.getElementById('news-updates');
-        const topButton = document.getElementById('valuation-top');
-        const board = document.getElementById('valuation-board');
-        const grid = document.getElementById('valuation-grid');
-        const fold = board.querySelector('.valuation-fold');
-        const descriptions = board.querySelector('.valuation-descriptions');
-        const showDescriptions = descriptions.querySelector('input');
+        const strip = document.getElementById('rescore-row');
+        const topButton = document.getElementById('rescore-title');
         const drivers = new Map();
-        let expiryTimer, hours = weekHours, rows = [];
+        let expiryTimer, rows = [], starredOnly = false, updateStrip;
         const local = type => { try { return root[type]; } catch (_) { return null; } };
         let byTicker = new Map(), updates = [], visits, view = '', ticker = '', peer = '', origin;
         const c = () => copy[language()];
         const snapshots = t => root.MODEL_SNAPSHOTS?.[t] || [];
         const latest = t => byTicker.get(t)?.[0];
         const unread = () => updates.filter(v => visits?.isNew(v.id) && v.entry.tickers.some(t => stars().has(t)));
-        function setNews(stories) {
+        function setNews(stories, options) {
+            starredOnly = options.starredOnly;
+            updateStrip = options.updateStrip;
             byTicker = new Map();
             updates = [];
             if (!visits) visits = visit(stories.map(story => story.id), local('localStorage'), local('sessionStorage'));
@@ -256,44 +267,34 @@
         function basis() {
             return language() === 'zh-CN' ? root.Mandarin.quarter(quarter) + c().basis : quarter + ' ' + c().basis;
         }
-        function periods() {
-            return '<div class="valuation-periods" role="group" aria-label="' + esc(c().period) + '">' +
-                Object.entries(c().periods).map(([value,label]) => '<button type="button" data-hours="' + value +
-                    '" aria-pressed="' + (Number(value) === hours) + '">' + esc(label) + '</button>').join('') + '</div>';
-        }
         function revisionMove(r) {
-            const bar = (50 * Math.abs(r.change / rows[0].change)).toFixed(2);
+            const bar = (50 * Math.abs(r.change) / Math.max(...rows.map(item => Math.abs(item.change)))).toFixed(2);
             return '<span aria-hidden="true" class="valuation-bar quote-' + (r.change > 0 ? 'positive' : 'negative') +
                 '"><i style="width:' + bar + '%"></i></span>' + move(revisionPercent(r.change));
         }
-        function renderBoard() {
-            topButton.querySelector('[data-top-label]').textContent = c().top;
-            topButton.querySelector('[data-top-quarter]').textContent = basis();
-            topButton.title = c().top;
-            fold.setAttribute('aria-label', c().fold);
-            board.querySelector('[data-top-periods]').innerHTML = periods();
-            descriptions.querySelector('span').textContent = c().details;
-            descriptions.title = c().descriptions;
-            descriptions.hidden = grid.hidden || !rows.length;
-            renderRescores();
-        }
-        function renderRescores() {
-            const detailed = showDescriptions.checked;
-            const locale = language() === 'zh-CN' ? 1 : 0;
-            grid.classList.toggle('with-descriptions', detailed);
-            grid.innerHTML = rows.length ? '<ol>' + rows.map(r => {
-                const symbol = esc(r.ticker);
-                const profile = detailed ? root.COMPANY_DESCRIPTIONS?.[r.ticker]?.[locale] : '';
-                return '<li><button type="button" data-top-ticker="' + symbol + '" aria-haspopup="dialog" ' +
-                    'aria-controls="research-tools" title="' + esc(r.name) + '"><b>' + symbol + '</b>' +
-                    move(revisionPercent(r.change)) +
-                    (detailed ? '<span class="valuation-description">' + esc(profile || '—') + '</span>' : '') +
-                    '</button></li>';
-            }).join('') + '</ol>' : '<p class="research-note">' + esc(c().noMoves) + '</p>';
+        function renderStrip() {
+            const label = c().top + ' · ' + basis();
+            topButton.textContent = c().strip;
+            topButton.setAttribute('aria-label', label);
+            topButton.title = label;
+            strip.hidden = !rows.length;
+            const items = rows.map((r,i) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'rescore-item' + (i < 10 ? ' leader' : '');
+                button.dataset.topTicker = r.ticker;
+                button.setAttribute('aria-haspopup','dialog');
+                button.setAttribute('aria-controls','research-tools');
+                button.title = r.name + ' · ' + basis() + ' · ' + r.levels;
+                button.innerHTML = '<span class="rank">' + (i+1) + '</span><b>' + esc(r.ticker) + '</b>' +
+                    move(revisionPercent(r.change));
+                return button;
+            });
+            updateStrip(items);
         }
         function ranking() {
             const lang = language(), words = c();
-            const header = '<div class="valuation-caption"><b>' + esc(basis()) + '</b>' + periods() + '</div>';
+            const header = '<div class="valuation-caption"><b>' + esc(basis()) + '</b></div>';
             if (!rows.length) return header + '<p class="research-note">' + esc(words.noMoves) + '</p>';
             return header + '<p class="research-note">' + esc(words.order) +
                 '</p><ol class="valuation-list">' + rows.map((r, index) => {
@@ -313,7 +314,7 @@
                 }).join('') + '</ol>';
         }
         function refreshRanking() {
-            const result = topRevisions(root.MODEL_SNAPSHOTS || {}, quarter, Date.now(), hours);
+            const result = topRevisions(root.MODEL_SNAPSHOTS || {}, quarter, Date.now(), monthHours, starredOnly ? stars() : null);
             const names = new Map(roster().map(r => [r.ticker, r.name]));
             const price = new Intl.NumberFormat(language(), {minimumFractionDigits:2, maximumFractionDigits:2});
             const precise = new Intl.NumberFormat(language(), {maximumSignificantDigits:8});
@@ -327,14 +328,12 @@
             if (Number.isFinite(result.expires)) expiryTimer = setTimeout(refreshRanking,
                 Math.min(2147483647, Math.max(1, result.expires - Date.now())));
             const active = document.activeElement;
-            renderBoard();
-            if (active?.dataset.topTicker) (boardTicker(active.dataset.topTicker) || topButton).focus({preventScroll:true});
-            if (active?.dataset.hours && !dlg.open) board.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+            renderStrip();
+            if (active?.dataset.topTicker) (stripTicker(active.dataset.topTicker) || topButton).focus({preventScroll:true});
             if (!dlg.open || view !== 'ranking') return;
             const expanded = new Set([...body.querySelectorAll('details[open]')].map(el => el.dataset.valuation));
             const selected = document.activeElement?.closest('[data-valuation]')?.dataset.valuation;
             draw();
-            if (active?.dataset.hours) body.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
             let focus;
             for (const el of body.querySelectorAll('details')) {
                 el.open = expanded.has(el.dataset.valuation);
@@ -380,32 +379,16 @@
         }
         dlg.querySelector('[data-tool-close]').addEventListener('click', () => dlg.close());
         catchButton.addEventListener('click', () => open('catchup', '', catchButton));
-        function boardTicker(symbol) {
-            return [...grid.querySelectorAll('[data-top-ticker]')].find(el => el.dataset.topTicker === symbol);
+        function stripTicker(symbol) {
+            return [...strip.querySelectorAll('[data-top-ticker]')].find(el => el.dataset.topTicker === symbol);
         }
-        function choosePeriod(event) {
-            const button = event.target.closest('[data-hours]');
-            if (!button || hours === Number(button.dataset.hours)) return;
-            hours = Number(button.dataset.hours);
-            refreshRanking();
-        }
-        board.addEventListener('click', choosePeriod);
-        body.addEventListener('click', choosePeriod);
-        showDescriptions.addEventListener('change', renderRescores);
-        fold.addEventListener('click', () => {
-            grid.hidden = !grid.hidden;
-            descriptions.hidden = grid.hidden || !rows.length;
-            fold.setAttribute('aria-expanded', String(!grid.hidden));
-        });
-        topButton.addEventListener('click', () => {
-            refreshRanking();
-            open('ranking', '', topButton);
-        });
-        grid.addEventListener('click', event => {
+        topButton.addEventListener('click', () => open('ranking', '', topButton));
+        strip.addEventListener('click', event => {
             const button = event.target.closest('[data-top-ticker]');
             if (!button) return;
             open('ranking', '', button);
             const item = [...body.querySelectorAll('[data-valuation]')].find(el => el.dataset.valuation === button.dataset.topTicker);
+            if (!item) return;
             item.open = true;
             item.querySelector('summary').focus({preventScroll:true});
             item.scrollIntoView({block:'center'});
@@ -429,7 +412,7 @@
             openArticle(link.dataset.sourceId, link.dataset.sourceTicker, Number(link.dataset.sourceIndex));
         });
         dlg.addEventListener('close', () => {
-            if (origin?.dataset.topTicker) origin = boardTicker(origin.dataset.topTicker) || topButton;
+            if (origin?.dataset.topTicker && !origin.isConnected) origin = stripTicker(origin.dataset.topTicker) || topButton;
             const fallback = [...document.querySelectorAll('[data-model-history]')].find(el=>el.dataset.modelHistory===ticker);
             const button = origin?.isConnected ? origin : origin ? document.querySelector('#company-overview[open] [data-overview-action="compare"]') || fallback : null;
             button?.focus({preventScroll:true});

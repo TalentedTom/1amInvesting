@@ -300,8 +300,8 @@ document.addEventListener('DOMContentLoaded', () => {
             news_starred: "Starred",
             news_starred_only: "Starred news only",
             news_no_stars: "Star a stock to see its news here.",
-            news_no_matches: "No revisions for your starred stocks.",
-            news_no_headlines: "No company revisions.",
+            news_no_matches: "No bulletins for your starred stocks.",
+            news_no_headlines: "No company bulletins.",
             oct7_news_label: "Portfolio update",
             oct7_news_title: "58 new stocks added; SKHY Base rises to 99",
             oct7_news_date: "Posted 7 Oct 2026, 5:20 pm EDT",
@@ -439,8 +439,8 @@ document.addEventListener('DOMContentLoaded', () => {
             news_starred: "自选",
             news_starred_only: "只看自选股新闻",
             news_no_stars: "收藏股票后，即可在此查看相关消息。",
-            news_no_matches: "自选股暂无调整。",
-            news_no_headlines: "暂无公司调整。",
+            news_no_matches: "自选股暂无简报。",
+            news_no_headlines: "暂无公司简报。",
             oct7_news_label: "股票覆盖更新",
             oct7_news_title: "新增 58 只股票；SKHY 基础分升至 99",
             oct7_news_date: "发布于 2026年10月7日 17:20 EDT",
@@ -620,7 +620,6 @@ document.addEventListener('DOMContentLoaded', () => {
         report_unavailable: '此链接未指向可用的公开报告。请返回公司列表浏览已发布的报告。'
     });
     Object.assign(I18N.en, {
-        latest_stocks: 'Stocks added', latest_order: 'Newest first',
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
         cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Market Screener',
         cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
@@ -638,7 +637,6 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_driver_explanation: 'Growth (green) compares the first displayed quarterly target with the active target. Re-Rate (purple) compares today’s share price with the first target. The bar shows the relative size of those two percentage moves; it is not a causal attribution or an EV calculation.'
     });
     Object.assign(I18N['zh-CN'], {
-        latest_stocks: '新增股票', latest_order: '按加入时间倒序',
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
         cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '股票筛选器',
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
@@ -988,6 +986,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const viewport = document.getElementById('news-viewport');
         const ticker = document.getElementById('news-ticker');
         const tickerLanes = document.getElementById('news-ticker-track');
+        const rescores = document.getElementById('rescore-row');
+        const rescoreTrack = document.getElementById('rescore-track');
+        const inTicker = node => ticker.contains(node) || rescores.contains(node);
         const empty = document.getElementById('news-empty');
         const slides = Array.from(viewport.querySelectorAll('[data-news-slide]'));
         const postedAt = slide => Date.parse(slide.querySelector('.news-timestamps time[datetime]')?.dateTime || '') || 0;
@@ -1010,9 +1011,9 @@ document.addEventListener('DOMContentLoaded', () => {
         let visibleSlides = slides, headlineStories = [], allStories = [], linkedSlide = null;
 
         function syncMotion() {
-            const state = viewport.hidden && !paused && !hovered && !ticker.contains(document.activeElement)
+            const state = viewport.hidden && !paused && !hovered && !inTicker(document.activeElement)
                 && !document.hidden && !reducedMotion.matches ? 'running' : 'paused';
-            tickerLanes.querySelectorAll('.news-ticker-track').forEach(track => {
+            carousel.querySelectorAll('.news-ticker-track').forEach(track => {
                 track.style.animationPlayState = state;
             });
         }
@@ -1024,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', () => {
             position.setAttribute('aria-label', tr('news_position', { n: index + 1, total: visibleSlides.length }));
             previous.hidden = next.hidden = position.hidden = collapsed;
             previous.disabled = next.disabled = visibleSlides.length < 2;
-            autoplay.hidden = !collapsed || !headlineStories.length || reducedMotion.matches;
+            autoplay.hidden = !collapsed || (!headlineStories.length && rescores.hidden) || reducedMotion.matches;
             collapse.disabled = collapsed && !visibleSlides.length;
             starred.setAttribute('aria-pressed', String(starredOnly));
             autoplay.textContent = paused ? '\u25b6' : '\u23f8';
@@ -1048,16 +1049,41 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         function sizeTicker() {
             if (!viewport.hidden || !ticker.clientWidth) return;
-            tickerLanes.querySelectorAll('.news-ticker-lane').forEach(lane => {
+            carousel.querySelectorAll('.news-ticker-lane').forEach(lane => {
                 const track = lane.firstElementChild;
                 const width = track.firstElementChild.getBoundingClientRect().width;
                 lane.classList.toggle('news-lane-static', width <= lane.clientWidth);
-                const pixelsPerSecond = 42;
+                const pixelsPerSecond = rescores.contains(lane) ? 36 : 42;
                 if (width) track.style.setProperty('--news-crawl-duration', (width / pixelsPerSecond) + 's');
             });
         }
+        function setLane(container, group) {
+            container.replaceChildren();
+            if (!group.childElementCount) return;
+            const lane = document.createElement('div');
+            lane.className = 'news-ticker-lane';
+            const track = document.createElement('div');
+            track.className = 'news-ticker-track';
+            // Keep loop copies clickable but outside keyboard and screen-reader navigation.
+            const duplicate = group.cloneNode(true);
+            duplicate.classList.add('news-ticker-copy');
+            duplicate.setAttribute('aria-hidden', 'true');
+            duplicate.querySelectorAll('button').forEach(button => button.tabIndex = -1);
+            track.append(group, duplicate);
+            lane.appendChild(track);
+            container.appendChild(lane);
+        }
+        function updateStrip(items) {
+            const group = document.createElement('div');
+            group.className = 'news-ticker-group';
+            group.append(...items);
+            setLane(rescoreTrack, group);
+            autoplay.hidden = !viewport.hidden || (!headlineStories.length && !items.length) || reducedMotion.matches;
+            // The rolling window also expires while the page is open.
+            sizeTicker();
+            syncMotion();
+        }
         function buildHeadlines() {
-            tickerLanes.replaceChildren();
             empty.hidden = headlineStories.length > 0;
             if (!empty.hidden) {
                 empty.textContent = tr(starredOnly
@@ -1084,22 +1110,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     group.appendChild(button);
                 });
             });
-            if (group.childElementCount) {
-                const lane = document.createElement('div');
-                lane.className = 'news-ticker-lane';
-                const track = document.createElement('div');
-                track.className = 'news-ticker-track';
-                // Keep the seamless loop's duplicate headlines outside the tab order.
-                const duplicate = group.cloneNode(true);
-                duplicate.classList.add('news-ticker-copy');
-                duplicate.setAttribute('aria-hidden', 'true');
-                duplicate.querySelectorAll('button').forEach(button => button.tabIndex = -1);
-                track.append(group, duplicate);
-                lane.appendChild(track);
-                tickerLanes.appendChild(lane);
-            }
+            setLane(tickerLanes, group);
             ticker.scrollLeft = 0;
-            tickerLanes.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
+            carousel.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
             sizeTicker();
             syncMotion();
         }
@@ -1117,7 +1130,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             const entriesBySlide = new Map(allStories.map(({slide, entries}) => [slide, entries]));
             researchTools.setNews(slides.map(slide => ({id:slide.id, entries:entriesBySlide.get(slide) || [],
-                posted:slide.querySelector('.news-timestamps time[datetime]')?.dateTime, research:researchDates.get(slide.id)})));
+                posted:slide.querySelector('.news-timestamps time[datetime]')?.dateTime, research:researchDates.get(slide.id)})),
+                {starredOnly, updateStrip});
             headlineStories = starredOnly ? allStories.map(({slide, entries}) => ({
                 slide, entries: entries.filter(entry => entry.tickers.some(ticker => watchlist.has(ticker)))
             })).filter(story => story.entries.length) : allStories;
@@ -1221,20 +1235,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 refreshNews();
             } else {
                 updateControls();
-                tickerLanes.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
+                carousel.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
                 sizeTicker();
             }
         });
-        ticker.addEventListener('focusin', syncMotion);
-        ticker.addEventListener('pointerenter', event => { hovered = event.pointerType !== 'touch'; syncMotion(); });
-        ticker.addEventListener('pointerleave', () => { hovered = false; syncMotion(); });
-        ticker.addEventListener('focusout', () => setTimeout(() => {
-            if (!ticker.contains(document.activeElement)) {
-                ticker.scrollLeft = 0;
-                tickerLanes.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
-            }
-            syncMotion();
-        }, 0));
+        for (const region of [ticker, rescores]) {
+            region.addEventListener('focusin', syncMotion);
+            region.addEventListener('pointerenter', event => { hovered = event.pointerType !== 'touch'; syncMotion(); });
+            region.addEventListener('pointerleave', () => { hovered = false; syncMotion(); });
+            region.addEventListener('focusout', () => setTimeout(() => {
+                if (!inTicker(document.activeElement) && !reducedMotion.matches) {
+                    ticker.scrollLeft = 0;
+                    carousel.querySelectorAll('.news-ticker-lane').forEach(lane => lane.scrollLeft = 0);
+                }
+                syncMotion();
+            }, 0));
+        }
         carousel.addEventListener('keydown', event => {
             if (event.target.closest('.news-ceilings') || viewport.hidden) return;
             if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -2570,7 +2586,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
         const cards = shown.map(asCard);
-        // Search and Stocks added can open any listing without resetting the visitor's filters.
+        // Search can open any listing without resetting the visitor's filters.
         const visible = new Map(cards.map(card => [card.ticker, card]));
         const listings = new Map(displayRows.map(row => [row.Ticker, row]));
         function resolveCard(ticker) {
@@ -2578,8 +2594,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = listings.get(ticker);
             return row && {...asCard(row), outsideFilters: true};
         }
-        const latest = (window.LISTING_ORDER || []).filter(t => listings.has(t)).slice(0, 10).map(resolveCard);
-        cardBrowser.render(cards, labels, latest, resolveCard);
+        cardBrowser.render(cards, labels, resolveCard);
     }
     function buildTable(data) {
         const thead = document.getElementById('table-head-row');
@@ -3191,7 +3206,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // then re-render after the deep-dive manifest arrives so the
     // .has-deep-dive class lands on the right tickers.
     cardBrowser = window.CompanyCards.create({
-        additions: document.getElementById('latest-stock-list'),
         grid: document.getElementById('company-grid'), dialog: document.getElementById('company-overview'),
         onResearchTool: (mode, ticker, opener) => researchTools.open(mode, ticker, opener),
         onStar: toggleWatchlist, onChart: openChart, onReport: openDeepDive, onEtf: openEtfInfo,
