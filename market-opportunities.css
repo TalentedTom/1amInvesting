@@ -405,3 +405,49 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
  .charthead .quote small{display:inline}
  .charthead .titleName{font-size:clamp(14px,4.2vw,17px)}
 }
+
+/* The same row appears in the daily chart and in the expanded chart. */
+#spotlight, dialog.large, .plot { touch-action:pan-y pinch-zoom }
+@media(max-width:640px){
+ .screen { touch-action:pan-y pinch-zoom }
+}
+.stock-nav {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;
+ gap:8px;
+ padding:0 12px;
+ background:var(--soft);
+ border-bottom:1px solid var(--rule);
+ user-select:none;
+ -webkit-user-select:none;
+}
+.stock-nav button {
+ min-width:44px;
+ max-width:100%;
+ min-height:40px;
+ gap:4px;
+ padding-inline:6px;
+ font-size:12px;
+ color:var(--blue);
+ border-radius:8px;
+}
+.stock-nav button:hover { background:var(--bluebg) }
+.stock-nav button:focus-visible { outline-offset:-3px }
+.stock-nav button span { overflow:hidden; text-overflow:ellipsis }
+.stock-nav .prev { justify-self:start }
+.stock-nav .prev svg { transform:rotate(180deg) }
+.stock-nav .next { justify-self:end; flex-direction:row-reverse }
+.stock-position { font-size:12px; font-weight:600; color:var(--ink); text-align:center }
+.stock-position b { font-weight:500; color:var(--muted); white-space:nowrap; margin-left:4px }
+.stock-position .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media(max-width:640px){
+ .stock-nav { padding:0 4px; gap:3px }
+ .stock-nav button { min-height:44px; gap:1px; padding-inline:2px; font-size:11px }
+ .stock-position { font-size:11px }
+ .stock-position b { margin-left:2px }
+}
+@media(max-width:365px){
+ .stock-position b { display:block; margin-left:0 }
+ .stock-nav button { font-size:10.5px }
+}

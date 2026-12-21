@@ -52,7 +52,7 @@ window.MarketOpportunities = (() => {
             '<link rel="stylesheet" href="market-opportunities.css"><div id="app"></div><dialog id="modal" aria-labelledby="dialogTitle"></dialog>';
         const $ = id => root.getElementById(id),
             all = sel => Array.from(root.querySelectorAll(sel));
-        let selected, data, options, stocks = [],
+        let selected, data, options, sections = [], stocks = [],
             saved, zh = false,
             dark = false,
             period = 3,
@@ -352,7 +352,8 @@ window.MarketOpportunities = (() => {
         }
 
         function spotlight(x) {
-            return '<section class="focus" id="spotlight"><div class="panel chartPanel"><div class="row charthead">' +
+            return '<section class="focus" id="spotlight"><div class="panel chartPanel">' +
+                stockNav() + '<div class="row charthead">' +
                 company(x) + '</div><div class="closeline"><span>' + esc(x.description) + '</span><time>' + t(
                     'Close · ', '收盘 · ') + date(x.date, true) + '</time></div><div class="spread phoneSignal">' +
                 signal(x) + '<div class="row"><span class="dim">' + t('Fair value', '公允价值') + '</span><b>' + money(fv(
@@ -630,8 +631,11 @@ window.MarketOpportunities = (() => {
                 cursor.style.display = 'none';
                 pop.classList.remove('on')
             }
-            el.onpointermove = el.onpointerdown = e => show(Math.round((e.clientX - el.getBoundingClientRect().left -
+            el.inspectPrice = clientX => show(Math.round((clientX - el.getBoundingClientRect().left -
                 left) / span * (n - 1)));
+            el.onpointermove = el.onpointerdown = e => {
+                if (e.pointerType !== 'touch') el.inspectPrice(e.clientX);
+            };
             el.onpointerleave = e => {
                 if (e.pointerType !== 'touch') clear()
             };
@@ -694,8 +698,8 @@ window.MarketOpportunities = (() => {
             return xs;
         }
 
-        function filters() {
-            const tabs = [
+        function stockSections() {
+            return [
                 ['focus', t('Focus', '重点')],
                 ['Oversold', t('Oversold', '超卖')],
                 ['Early exit', t('Early exits', '刚脱离超卖区')],
@@ -705,10 +709,55 @@ window.MarketOpportunities = (() => {
                 ['watch', t('Watch signals', '观察信号')],
                 ['saved', t('Watchlist', '自选股')],
                 ['all', t('All', '全部')]
-            ];
-            return '<nav class="filters" aria-label="' + t('Filter stocks', '筛选股票') + '">' + tabs.map(([key, s]) =>
-                tag('filter', key, s + ' <b>' + entries(key).length + '</b>', '', pressed(filter === key))).join(
-                '') + '</nav>'
+            ].map(([key, name]) => ({key, name, rows: entries(key)}));
+        }
+
+        // All navigation follows the same rows and tab order as the stock screen.
+        // A listing can belong to several groups. Keep its position within each one.
+        function neighbor(direction) {
+            const current = sections.findIndex(s => s.key === filter);
+            const rows = sections[current].rows;
+            const next = rows[rows.indexOf(selected) + direction];
+            if (next) return {section: sections[current], stock: next};
+            for (let offset = 1; offset <= sections.length; offset++) {
+                const index = (current + direction * offset + sections.length) % sections.length;
+                const section = sections[index];
+                if (section.rows.length) {
+                    return {section, stock: direction > 0 ? section.rows[0] : section.rows.at(-1)};
+                }
+            }
+        }
+
+        function stockNav() {
+            if (stocks.length < 2) return '';
+            const {name, rows} = sections.find(s => s.key === filter);
+            const button = direction => {
+                const {section, stock} = neighbor(direction);
+                const next = direction > 0;
+                const text = (next ? t('Next stock', '下一只') : t('Previous stock', '上一只')) +
+                    ' · ' + stock.ticker + ' · ' + section.name;
+                return tag('step', direction, icon('right') + '<span>' + ticker(stock) + '</span>',
+                    next ? 'next' : 'prev', label(text));
+            };
+            const position = selected ? (rows.indexOf(selected) + 1) + ' / ' + rows.length : '0';
+            return '<nav class="stock-nav" aria-label="' + t('Browse stocks', '切换股票') + '">' +
+                button(-1) + '<span class="stock-position" aria-live="polite" aria-atomic="true">' +
+                (selected ? '<span class="sr-only">' + ticker(selected) + ' · </span>' : '') +
+                name + ' <b>' + position + '</b></span>' + button(1) + '</nav>';
+        }
+
+        function step(direction, fromList = false) {
+            if (!active || !data || stocks.length < 2) return;
+            const {section, stock} = neighbor(direction);
+            filter = section.key;
+            open(stock.ticker, fromList);
+        }
+
+        function filters() {
+            return '<nav class="filters" aria-label="' + t('Filter stocks', '筛选股票') + '">' +
+                sections.map(({key, name, rows}) =>
+                    tag('filter', key, name + ' <b>' + rows.length + '</b>', '', pressed(filter === key))
+                ).join('') + '</nav>';
         }
 
         function grid(xs) {
@@ -749,7 +798,7 @@ window.MarketOpportunities = (() => {
                     .join('') + '</tbody></table></div>';
             }
 
-            return '<section class="screen panel">' + hdr + inside + '</section>';
+            return '<section class="screen panel">' + hdr + (xs.length ? '' : stockNav()) + inside + '</section>';
         }
 
         function notes() {
@@ -794,7 +843,7 @@ window.MarketOpportunities = (() => {
             dialogType = type;
             const title = type === 'expand' ? ticker(selected) + ' · ' + t('Daily chart', '日线图') : t(
                 'Reading the screen', '如何解读筛选结果');
-            const content = type === 'expand' ? chartBody(selected, true) : notes();
+            const content = type === 'expand' ? stockNav() + chartBody(selected, true) : notes();
             box.className = type === 'expand' ? 'large' : '';
             box.innerHTML = '<div class="spread dialoghead"><h2 id="dialogTitle">' + title + '</h2>' + sb('close', '',
                 'close', t('Close', '关闭'), 'close') + '</div>' + content;
@@ -840,9 +889,9 @@ window.MarketOpportunities = (() => {
                 }
             });
             site.resultCount(stocks.length);
-            if (filter === 'focus' && !entries(filter).length && stocks.length && options.watchlistOnly) filter =
-                'all';
-            const xs = entries(filter);
+            sections = stockSections();
+            if (filter === 'focus' && !sections[0].rows.length && stocks.length && options.watchlistOnly) filter = 'all';
+            const xs = sections.find(s => s.key === filter).rows;
             choose(xs);
             app.innerHTML = meta() + breadth() + (selected ? spotlight(selected) : '') + grid(xs) +
                 '<p class="bottom-note">' + t(
@@ -853,7 +902,7 @@ window.MarketOpportunities = (() => {
             charts();
         }
 
-        function open(ticker) {
+        function open(ticker, scrollToChart = true) {
             const found = stocks.find(x => x.ticker === ticker);
             if (!found) return false;
             wanted = ticker;
@@ -867,6 +916,7 @@ window.MarketOpportunities = (() => {
             } catch {}
             if (!entries(filter).includes(found)) filter = 'all';
             render();
+            if (!scrollToChart) return true;
             const top = $('spotlight');
             top.tabIndex = -1;
             top.focus({
@@ -877,6 +927,62 @@ window.MarketOpportunities = (() => {
             });
             return true;
         }
+        // A tap or a held finger inspects the chart. A deliberate sideways swipe
+        // advances exactly once on release. Native scrolling and zoom take priority.
+        let gesture;
+        function cancelGesture() {
+            clearTimeout(gesture?.timer);
+            gesture = null;
+        }
+
+        root.addEventListener('touchstart', e => {
+            cancelGesture();
+            if (!active || !data || e.touches.length !== 1) return;
+            const area = e.target.closest('#spotlight, .screen, dialog.large');
+            if (!area || e.target.closest('a, select, input, textarea')) return;
+            const scroll = e.target.closest('.scroller');
+            if (scroll && scroll.scrollWidth > scroll.clientWidth + 1) return;
+            const {clientX: x, clientY: y, identifier} = e.touches[0];
+            const plot = e.target.closest('.plot');
+            const g = gesture = {x, y, identifier, area, plot, start: e.timeStamp};
+            if (plot) {
+                g.timer = setTimeout(() => {
+                    g.inspect = true;
+                    plot.inspectPrice?.(x);
+                }, 280);
+            }
+        }, {passive: true});
+
+        root.addEventListener('touchmove', e => {
+            const g = gesture;
+            if (!g) return;
+            if (e.touches.length !== 1 || !g.area.isConnected) return cancelGesture();
+            const {clientX: x, clientY: y} = e.touches[0];
+            const dx = Math.abs(x - g.x), dy = Math.abs(y - g.y);
+            if (dy > 10 && dy > dx) return cancelGesture();
+            if (dx > 10) clearTimeout(g.timer);
+            if (g.plot && (g.inspect || e.timeStamp - g.start > 550)) {
+                g.inspect = true;
+                g.plot.inspectPrice?.(x);
+            }
+        }, {passive: true});
+
+        root.addEventListener('touchend', e => {
+            const g = gesture;
+            cancelGesture();
+            if (!g || !g.area.isConnected || e.touches.length) return;
+            const {clientX: x, clientY: y, identifier} = e.changedTouches[0];
+            if (identifier !== g.identifier || g.inspect) return;
+            const dx = x - g.x, dy = Math.abs(y - g.y);
+            if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.6 * dy && e.timeStamp - g.start <= 550) {
+                if (e.cancelable) e.preventDefault();
+                step(dx < 0 ? 1 : -1, g.area.matches('.screen'));
+            } else if (g.plot && dy < 12) {
+                g.plot.inspectPrice?.(x);
+            }
+        }, {passive: false});
+        root.addEventListener('touchcancel', cancelGesture, {passive: true});
+
         root.addEventListener('change', e => {
             if (e.target.id === 'sort') {
                 sortBy = e.target.value;
@@ -914,6 +1020,9 @@ window.MarketOpportunities = (() => {
                     break;
                 case 'save':
                     site.toggleWatchlist(k);
+                    break;
+                case 'step':
+                    step(Number(k), el.closest('.screen') !== null);
                     break;
                 case 'stock':
                     open(k);
@@ -1027,6 +1136,7 @@ window.MarketOpportunities = (() => {
         }
 
         function hide() {
+            cancelGesture();
             active = false;
             resize.disconnect();
             if ($('modal').open) $('modal').close()
