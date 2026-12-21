@@ -38,7 +38,8 @@ const server = http.createServer((req, res) => {
                         const mu = page.locator('[data-card-ticker="MU"]');
                         await mu.locator('.business-profile').waitFor();
                         if (width < 1000) assert(await page.evaluate(()=>innerWidth<=document.documentElement.clientWidth+1),'mobile viewport overflow');
-                        assert.match(await mu.locator('.business-profile').innerText(),zh ? /内存/ : /memory/i);
+                        const cardProfile = await mu.locator('.business-profile').innerText();
+                        assert.match(cardProfile,zh ? /内存/ : /memory/i);
                         const dlg = page.locator('#research-tools');
                         const latest = page.locator('#latest-stock-list [data-latest-ticker]');
                         const expected = await page.evaluate(() => window.LISTING_ORDER.slice(0,10));
@@ -53,6 +54,11 @@ const server = http.createServer((req, res) => {
                         const top = page.locator('#valuation-top');
                         const board = page.locator('#valuation-board');
                         const preview = board.locator('[data-top-ticker="MU"]');
+                        const details = board.locator('.valuation-descriptions input');
+                        assert(!await details.isChecked());
+                        await page.evaluate(() => { document.querySelector('#latest-stocks').open = false; });
+                        assert(await page.locator('#valuation-grid').isVisible());
+                        await page.evaluate(() => { document.querySelector('#latest-stocks').open = true; });
                         assert(await page.locator('#valuation-grid').isVisible());
                         assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'168');
                         assert.deepEqual(await board.locator('[data-hours]').allTextContents(),zh ? ['1周','1个月'] : ['1 week','1 month']);
@@ -75,6 +81,12 @@ const server = http.createServer((req, res) => {
                         await page.keyboard.press('Escape');
                         await page.waitForFunction(()=>document.activeElement.id==='valuation-top');
                         assert.equal(await preview.locator('strong').innerText(),'+150.00%');
+                        assert.deepEqual(await preview.locator(':scope > *').allTextContents(),['MU','+150.00%']);
+                        await details.check();
+                        const description = preview.locator('.valuation-description');
+                        assert.equal(await description.innerText(),cardProfile);
+                        assert(await preview.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'row overflow');
+                        assert(await board.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'header overflow');
                         await preview.click();
                         assert(await ticker.locator('.valuation-why').isVisible());
                         assert.match(await ticker.innerText(),/USD 50\.00 → 125\.00/);
@@ -83,12 +95,16 @@ const server = http.createServer((req, res) => {
                         assert.match(await ticker.innerText(),/USD 200\.00 → 125\.00/);
                         await dlg.locator('[data-tool-close]').click();
                         assert.equal(await preview.locator('strong').innerText(),'−37.50%');
+                        assert.equal(await description.innerText(),cardProfile);
                         await board.locator('[data-hours="168"]').click();
                         assert.equal(await preview.locator('strong').innerText(),'+150.00%');
                         await board.locator('.valuation-fold').click();
                         assert(await preview.isHidden());
                         await board.locator('.valuation-fold').click();
                         assert(await preview.isVisible());
+                        assert(await description.isVisible());
+                        await details.uncheck();
+                        assert.equal(await description.count(),0);
                         await page.evaluate(() => {
                             const baseline = window.MODEL_SNAPSHOTS.MU[0];
                             window.MODEL_SNAPSHOTS = Object.fromEntries(Array.from({length:10},(_,i)=>['T'+i,[
@@ -100,10 +116,15 @@ const server = http.createServer((req, res) => {
                         const positions = await board.locator('[data-top-ticker]').evaluateAll(buttons =>
                             buttons.map(button=>button.getBoundingClientRect().toJSON()));
                         assert.equal(positions.length,10);
+                        assert(positions.every(pos=>pos.height<=(width<768?35:28)),'summary rows too tall');
+                        await details.check();
+                        assert.equal(await board.locator('.valuation-description').first().innerText(),'—');
+                        await details.uncheck();
                         assert(positions.every((pos,i)=>pos.x===positions[0].x && (!i || pos.top>=positions[i-1].bottom)));
                         await page.evaluate(()=>{window.MODEL_SNAPSHOTS={};});
                         await top.click();
                         assert.match(await dlg.innerText(),zh ? /暂无可比/ : /No comparable/);
+                        assert(await details.isHidden());
                         await dlg.locator('[data-tool-close]').click();
                         await page.reload({waitUntil:'domcontentloaded'});
                         assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'168');

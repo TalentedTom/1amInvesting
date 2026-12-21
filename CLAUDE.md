@@ -493,8 +493,10 @@ When adding a listing, add one short business description in English and Simplif
 The board above Explore companies opens expanded on each page load. It ranks
 up to ten listings by absolute net percentage change in the active quarter's
 published model target over a rolling week (7 days, default) or month (30 days).
-Ranks run from 1 to 10 in a single vertical list on all screens. Wide screens
-show the starting and ending targets in the listing currency beside each name.
+The compact list shows only each ticker and its signed model-target change,
+in rank order. The optional Details checkbox adds the business description
+from the company card in the selected language. On narrow screens it appears
+below the ticker. The dialog retains starting and ending targets and reasons.
 Both company views and the detail dialog share the selected period. Selecting
 a ticker opens the dialog with the reason for its latest change expanded.
 The comparison uses model-snapshots.js and requires a positive prior target

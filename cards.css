@@ -286,10 +286,13 @@ body.cards-view #account-link { grid-column:3; }
 /* Published target revisions, available in both company views. */
 .portfolio-highlights {
     flex-shrink:0; width:calc(100% - 2.5rem); max-width:1400px; margin:10px auto 0;
-    display:grid; gap:10px; grid-template-columns:minmax(0,1fr);
+    display:grid; gap:10px; grid-template-columns:minmax(0,1fr); align-items:start;
 }
-@media (min-width:1024px) {
-    .portfolio-highlights:has(#valuation-grid:not([hidden]) li):has(.latest-stocks[open]:not([hidden])) {
+@media (min-width:900px) {
+    .portfolio-highlights:has(.latest-stocks:not([hidden])) {
+        grid-template-columns:minmax(440px, 40%) minmax(0,1fr);
+    }
+    .portfolio-highlights:has(#valuation-grid.with-descriptions:not([hidden]) li):has(.latest-stocks[open]:not([hidden])) {
         grid-template-columns:minmax(0,2.15fr) minmax(325px,1fr);
     }
 }
@@ -338,39 +341,37 @@ body.cards-view #account-link { grid-column:3; }
 }
 .valuation-board li + li { border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent); }
 .valuation-board li button {
-    display:grid; align-items:center; text-align:left; width:100%; min-height:35px; padding:4px 10px;
-    grid-template-columns:1.25rem 24px minmax(0,1fr) minmax(15rem,24%) 25% 5.5rem 14px; gap:12px;
+    display:grid; align-items:center; text-align:left; width:100%; min-height:25px; padding:2px 8px;
 }
 .valuation-board .valuation-rank { font-weight:500; }
-.valuation-board .company-logo { width:24px; height:24px; border-radius:6px; }
+.valuation-board .company-logo { width:20px; height:20px; border-radius:5px; }
 .valuation-board .company-monogram { font-size:.56rem; }
-.valuation-board .valuation-label { display:grid; grid-template-columns:6.5rem minmax(0,1fr); align-items:center; gap:8px; }
-.valuation-board .valuation-label small, .valuation-levels { margin:0; font-size:.81rem; font-weight:500; color:var(--text-secondary); }
-#latest-stock-list button { grid-template-columns:1.25rem 24px minmax(0,1fr) 14px; gap:9px; }
-#latest-stock-list .valuation-label { grid-template-columns:5.3rem minmax(0,1fr); }
-#valuation-grid strong { text-align:right; white-space:nowrap; }
+.valuation-board .valuation-label { display:grid; grid-template-columns:5.3rem minmax(0,1fr); align-items:center; gap:8px; }
+.valuation-board .valuation-label small { margin:0; font-size:.81rem; font-weight:500; color:var(--text-secondary); }
+#latest-stock-list button { grid-template-columns:1.25rem 20px minmax(0,1fr) 14px; gap:9px; }
 .valuation-board li .valuation-arrow { transform:rotate(-45deg); }
-@container (min-width:810px) and (max-width:1100px) {
-    #valuation-grid button {
-        grid-template-columns:1.25rem 24px minmax(0,1fr) minmax(14rem,24%) 18% 5.1rem 14px; gap:8px;
-    }
-    #valuation-grid .valuation-label { grid-template-columns:5.4rem minmax(0,1fr); }
+.valuation-descriptions:not([hidden]) {
+    display:inline-flex; gap:5px; align-items:center; min-height:32px; padding:0 4px;
+    cursor:pointer; font:600 .78rem var(--font-body); color:var(--text-secondary);
 }
-@container (max-width:809.99px) {
-    #valuation-grid button { grid-template-columns:1.25rem 24px minmax(0,1fr) 25% 5.5rem 14px; gap:8px; }
-    .valuation-levels { display:none; }
+.valuation-descriptions input { margin:0; accent-color:var(--accent); cursor:pointer; }
+.valuation-descriptions:hover, .valuation-descriptions:has(:checked) { color:var(--text-primary); }
+#valuation-grid button { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+#valuation-grid b { overflow-wrap:anywhere; }
+#valuation-grid strong { text-align:right; white-space:nowrap; }
+#valuation-grid.with-descriptions button { grid-template-columns:6rem 5.5rem minmax(0,1fr); gap:14px; padding-block:5px; }
+.valuation-description { font:.8rem/1.35 var(--font-body); color:var(--text-secondary); overflow-wrap:anywhere; }
+@container (max-width:540px) {
+    #valuation-grid.with-descriptions button { grid-template-columns:minmax(0,1fr) auto; row-gap:2px; }
+    .valuation-description { grid-column:1 / -1; }
+    .valuation-header .valuation-top { display:grid; align-content:center; grid-template-columns:auto 14px; gap:2px 4px; font-size:.84rem; }
+    .valuation-top small { grid-column:1 / -1; font-size:.68rem; margin-left:0; }
+    .valuation-periods button { padding-inline:8px; }
 }
 @container (max-width:390px) {
     #latest-stock-list button { gap:6px; padding:2px 4px; }
     #latest-stock-list .valuation-label { display:block; }
     #latest-stock-list .valuation-label small { font-size:.72rem; }
-}
-@media (max-width:700px) {
-    #valuation-grid button {
-        grid-template-columns:1.1rem 24px minmax(0,1fr) auto 12px; min-height:44px; gap:8px; padding-inline:4px;
-    }
-    #valuation-grid .valuation-label { display:block; }
-    #valuation-grid .valuation-label small { font-size:.73rem; margin-top:2px; }
 }
 @media (max-width:768px) {
     .portfolio-highlights { width:calc(100% - 1rem); margin-top:8px; gap:8px; }
@@ -378,17 +379,19 @@ body.cards-view #account-link { grid-column:3; }
     #latest-stock-list button { min-height:44px; padding-inline:4px; gap:8px; }
     #latest-stock-list .valuation-label { display:block; }
     #latest-stock-list .valuation-label small { font-size:.73rem; margin-top:2px; }
-    .valuation-header { padding:4px 0 4px 10px; gap:3px; }
-    .valuation-header .valuation-top { display:grid; grid-template-columns:auto 14px; gap:1px 4px; font-size:.84rem; }
-    .valuation-top small { grid-column:1 / -1; font-size:.68rem; margin-left:0; }
-    .valuation-periods button { padding:0 9px; min-width:40px; min-height:34px; }
+    #valuation-grid button { min-height:32px; padding-inline:5px; }
+    .valuation-header { padding:2px 0 2px 10px; gap:4px; }
+    .valuation-periods button { padding:0 8px; min-width:40px; min-height:34px; }
     .valuation-fold { width:32px; }
 }
-@media (max-width:405px) {
+@media (max-width:430px) {
     #valuation-grid ol { font-size:.8rem; }
-    #valuation-grid button { gap:6px; }
+    .valuation-header { gap:2px; }
+    .valuation-descriptions:not([hidden]) { padding:0 2px; gap:3px; font-size:.72rem; }
     .valuation-periods button { padding:0 4px; min-width:35px; font-size:.72rem; }
     .valuation-top small { font-size:.62rem; }
+    .valuation-top svg { display:none; }
+    .valuation-header .valuation-top { grid-template-columns:1fr; }
 }
 .valuation-list { list-style:none; margin:0; padding:0; font-variant-numeric:tabular-nums; }
 .valuation-list li { border-top:1px solid var(--border); }
@@ -427,5 +430,7 @@ details[open] > summary .valuation-arrow { transform:translateY(2px) rotate(225d
 @media (max-width:365px) {
     .research-tools:has(.valuation-list) h2 { font-size:1rem; }
     .valuation-header .valuation-top { font-size:.74rem; }
+    #valuation-board .valuation-periods button { padding-inline:2px; }
+    .valuation-fold { width:26px; }
     .valuation-header { padding-left:6px; }
 }

@@ -4,7 +4,7 @@
     const weekHours = 7 * 24, monthHours = 30 * 24;
     const copy = {
         en: {
-            top:'Top 10 rescores',
+            top:'Top 10 rescores', details:'Details', descriptions:'Show what each company does',
             period:'Time period', periods:{[weekHours]:'1 week',[monthHours]:'1 month'}, fold:'Show or hide rescores',
             basis:'model targets', order:'Ranked by size of net change. Select a ticker for details.',
             noMoves:'No comparable model targets changed in this period.',
@@ -22,7 +22,7 @@
             selectLabel:'Second company', lookback:'New starred revisions', noTarget:'—'
         },
         'zh-CN': {
-            top:'估值重评前十',
+            top:'估值重评前十', details:'简介', descriptions:'显示公司业务简介',
             period:'统计区间', periods:{[weekHours]:'1周',[monthHours]:'1个月'}, fold:'展开或收起估值重评榜',
             basis:'模型目标价', order:'按净调整幅度从大到小排序，点选股票代码查看原因。',
             noMoves:'所选时段内暂无可比的模型目标价调整。',
@@ -145,6 +145,8 @@
         const board = document.getElementById('valuation-board');
         const grid = document.getElementById('valuation-grid');
         const fold = board.querySelector('.valuation-fold');
+        const descriptions = board.querySelector('.valuation-descriptions');
+        const showDescriptions = descriptions.querySelector('input');
         const drivers = new Map();
         let expiryTimer, hours = weekHours, rows = [];
         const local = type => { try { return root[type]; } catch (_) { return null; } };
@@ -269,14 +271,23 @@
             topButton.title = c().top;
             fold.setAttribute('aria-label', c().fold);
             board.querySelector('[data-top-periods]').innerHTML = periods();
-            grid.innerHTML = rows.length ? '<ol>' + rows.map((r, index) => {
+            descriptions.querySelector('span').textContent = c().details;
+            descriptions.title = c().descriptions;
+            descriptions.hidden = grid.hidden || !rows.length;
+            renderRescores();
+        }
+        function renderRescores() {
+            const detailed = showDescriptions.checked;
+            const locale = language() === 'zh-CN' ? 1 : 0;
+            grid.classList.toggle('with-descriptions', detailed);
+            grid.innerHTML = rows.length ? '<ol>' + rows.map(r => {
                 const symbol = esc(r.ticker);
+                const profile = detailed ? root.COMPANY_DESCRIPTIONS?.[r.ticker]?.[locale] : '';
                 return '<li><button type="button" data-top-ticker="' + symbol + '" aria-haspopup="dialog" ' +
-                    'aria-controls="research-tools" title="' + esc(r.name) + '"><span class="valuation-rank">' +
-                    (index + 1) + '</span>' + (r.logo ? root.CompanyCards.logo(r) : '<span></span>') +
-                    '<span class="valuation-label"><b>' + symbol + '</b><small>' + esc(r.name) + '</small></span>' +
-                    '<span class="valuation-levels">' + esc(r.levels) + '</span>' + revisionMove(r) +
-                    '<span class="valuation-arrow" aria-hidden="true"></span></button></li>';
+                    'aria-controls="research-tools" title="' + esc(r.name) + '"><b>' + symbol + '</b>' +
+                    move(revisionPercent(r.change)) +
+                    (detailed ? '<span class="valuation-description">' + esc(profile || '—') + '</span>' : '') +
+                    '</button></li>';
             }).join('') + '</ol>' : '<p class="research-note">' + esc(c().noMoves) + '</p>';
         }
         function ranking() {
@@ -379,8 +390,10 @@
         }
         board.addEventListener('click', choosePeriod);
         body.addEventListener('click', choosePeriod);
+        showDescriptions.addEventListener('change', renderRescores);
         fold.addEventListener('click', () => {
             grid.hidden = !grid.hidden;
+            descriptions.hidden = grid.hidden || !rows.length;
             fold.setAttribute('aria-expanded', String(!grid.hidden));
         });
         topButton.addEventListener('click', () => {
