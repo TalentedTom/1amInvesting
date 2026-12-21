@@ -451,3 +451,59 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
  .stock-position b { display:block; margin-left:0 }
  .stock-nav button { font-size:10.5px }
 }
+
+/* On wider phones, show the breadth readings together above the first chart. */
+@media(min-width:400px) and (max-width:640px){
+ .meta{margin:0 0 8px;gap:3px 6px;font-size:11.5px}
+ .market{margin-bottom:9px}
+ .marketline{grid-template-columns:.85fr 1fr 1fr auto;gap:0;padding:8px 10px}
+ .marketline>span:first-child{grid-column:auto;line-height:1.25;text-wrap:balance;padding-right:6px}
+ .marketline .tagicon{display:none}
+ .marketline>span:nth-child(2),.marketline>span:nth-child(3){border-left:var(--line);padding:0 8px}
+ .marketline>svg{position:static}
+ .stock-nav button,.stock-position{font-size:12px}
+ .charthead{padding-block:10px 6px}
+ .charthead .symbol{font-size:11.5px}
+ .charthead .sq,.chartTools .sq{width:44px;height:44px}
+ .closeline{flex-wrap:nowrap;gap:10px;font-size:11.5px;margin-bottom:8px}
+ .closeline time{flex-shrink:0}
+ .phoneSignal{padding-block:6px;font-size:12.5px}
+ .chartTools{padding:2px 8px;gap:0}
+ .ranges button{font-size:12px;min-width:44px;min-height:44px}
+ .tv{min-height:44px;font-size:12px}
+ .legends{max-width:100%;padding:3px 6px 8px;column-gap:10px;text-wrap:balance}
+ .legends button{min-height:38px;font-size:12px}
+ .filters button,.mobileSort select,.mobileSort button{min-height:44px}
+ .screen .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .screen .filters button{padding-inline:3px;justify-content:center;white-space:normal}
+ .mobileSort button{min-width:44px}
+ .screen tr{grid-template-columns:minmax(0,1fr) auto auto 44px;column-gap:5px;padding-inline:10px 4px}
+ .screen tr .sq{width:44px;height:44px}
+}
+/* Let the enlarged chart use the space left by its controls as Safari resizes. */
+@media(max-width:640px), (pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ dialog.large[open]{display:flex;flex-direction:column;height:94dvh}
+ dialog.large .frame{height:auto;min-height:0;flex:1 0 170px}
+ dialog.large .dialoghead{padding:4px 10px 4px 14px}
+ dialog.large .close{height:44px;width:44px}
+ dialog.large .legends{padding-block:2px}
+ dialog.large .close:focus-visible{outline-offset:-3px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:500px){
+ .meta{margin-bottom:7px}
+ .market{margin-bottom:9px}
+ .marketline{padding-block:6px}
+ .charthead{padding:8px 14px}
+ .closeline{margin:0 14px 8px}
+ .charthead .logo{width:40px;height:40px}
+ .charthead .titleName,.charthead .quote strong{font-size:19px}
+ .stock-nav button,.chartTools button,.chartTools a{min-height:44px;min-width:44px}
+ .chartTools{padding:0 10px}
+ .chartPanel .frame{min-height:clamp(210px,65dvh,310px)}
+ .legends button{min-height:38px}
+ dialog.large[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(160px,1fr) auto}
+ dialog.large :is(.dialoghead,.frame,.legends){grid-column:1 / -1}
+ dialog.large .dialoghead{padding-block:0}
+ dialog.large .chartTools{border:0;border-bottom:var(--line)}
+ dialog.large .stock-nav{padding-inline:4px}
+}

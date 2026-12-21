@@ -20,10 +20,10 @@ const server = http.createServer((req, res) => {
         for (const engine of (process.env.RESEARCH_TEST_ENGINE || 'chromium,webkit').split(',')) {
             const browser = engine === 'webkit' ? await webkit.launch() : await chromium.launch({executablePath:process.env.CHROME_PATH || undefined});
             try {
-                for (const [language,width] of [['en',1440],['zh-CN',390],['en',320],['zh-CN',1440]]) {
+                for (const [language,width,height=850] of [['en',1440],['zh-CN',390],['en',320],['zh-CN',1440],['en',430,932],['zh-CN',440,956]]) {
                     if (engine === 'webkit' && width >= 1000) continue;
                     if (process.env.RESEARCH_TEST_WIDTH && width !== Number(process.env.RESEARCH_TEST_WIDTH)) continue;
-                    const context = await browser.newContext({...width < 1000 ? devices['iPhone 13'] : {}, viewport:{width,height:850}, reducedMotion:'reduce'});
+                    const context = await browser.newContext({...width < 1000 ? devices['iPhone 13'] : {}, viewport:{width,height}, reducedMotion:'reduce'});
                     if (language === 'zh-CN' && width === 390) {
                         await context.addInitScript(() => { localStorage.setItem('theme','dark'); });
                     }
@@ -35,6 +35,19 @@ const server = http.createServer((req, res) => {
                         await page.goto(origin + '/?lang=' + language,{waitUntil:'domcontentloaded'});
                         const zh = language === 'zh-CN';
                         if (zh) await page.waitForSelector('article.news-research[lang="zh-CN"]',{state:'attached'});
+                        const views = page.locator('.view-switch');
+                        const selected = views.locator('[aria-pressed="true"]');
+                        assert.equal(await selected.innerText(), zh ? '股票筛选器' : 'Market Screener');
+                        assert.equal(await selected.getAttribute('aria-controls'), 'market-browser');
+                        const switchBox = await views.boundingBox();
+                        assert(switchBox.y + switchBox.height <= (await page.locator('#news-carousel').boundingBox()).y);
+                        const highlights = page.locator('.portfolio-highlights');
+                        assert(await highlights.isHidden());
+                        for (const view of ['table', 'cards']) {
+                            await views.locator('[data-portfolio-view="' + view + '"]').click();
+                            assert.equal(await selected.getAttribute('data-portfolio-view'), view);
+                            assert.equal(await highlights.isVisible(), width > 768);
+                        }
                         const mu = page.locator('[data-card-ticker="MU"]');
                         await mu.locator('.business-profile').waitFor();
                         if (width < 1000) assert(await page.evaluate(()=>innerWidth<=document.documentElement.clientWidth+1),'mobile viewport overflow');
@@ -83,6 +96,18 @@ const server = http.createServer((req, res) => {
                         await page.keyboard.press('Escape');
                         await page.evaluate(() => scrollTo(0, 0));
                         const dlg = page.locator('#research-tools');
+                        // Check rotation and then run the list controls at a desktop width in both engines.
+                        if (width <= 768) {
+                            await page.setViewportSize({width:height, height:width});
+                            assert(await highlights.isHidden());
+                            const filterToggle = page.locator('#market-cap-filter summary');
+                            await filterToggle.tap();
+                            await page.waitForFunction(() =>
+                                document.querySelector('#market-cap-filter[open] .cap-panel')?.getBoundingClientRect().bottom <= innerHeight + 1);
+                            await filterToggle.tap();
+                            await page.setViewportSize({width:1024, height:850});
+                            assert(await highlights.isVisible());
+                        }
                         const latest = page.locator('#latest-stock-list [data-latest-ticker]');
                         const expected = await page.evaluate(() => window.LISTING_ORDER.slice(0,10));
                         assert.equal(expected.length,10);
@@ -94,7 +119,7 @@ const server = http.createServer((req, res) => {
                         assert(!await addedDetails.isChecked());
                         assert.deepEqual(await latest.allInnerTexts(),expected);
                         assert.equal(await latest.locator('img,.valuation-rank,.valuation-arrow,strong').count(),0);
-                        assert(await latest.evaluateAll((rows,limit)=>rows.every(el=>el.offsetHeight<=limit),width<768?35:28));
+                        assert(await latest.evaluateAll(rows=>rows.every(el=>el.offsetHeight<=28)));
                         const expectedProfile = await page.locator('[data-card-ticker="'+expected[0]+'"] .business-profile').innerText();
                         assert.equal(await added.locator('#latest-detail-label').innerText(),zh ? '简介' : 'Details');
                         await added.locator('#latest-detail-label').click();
@@ -183,7 +208,7 @@ const server = http.createServer((req, res) => {
                         const positions = await board.locator('[data-top-ticker]').evaluateAll(buttons =>
                             buttons.map(button=>button.getBoundingClientRect().toJSON()));
                         assert.equal(positions.length,10);
-                        assert(positions.every(pos=>pos.height<=(width<768?35:28)),'summary rows too tall');
+                        assert(positions.every(pos=>pos.height<=28),'summary rows too tall');
                         await details.check();
                         assert.equal(await board.locator('.valuation-description').first().innerText(),'—');
                         await details.uncheck();
@@ -193,7 +218,10 @@ const server = http.createServer((req, res) => {
                         assert.match(await dlg.innerText(),zh ? /暂无可比/ : /No comparable/);
                         assert(await details.isHidden());
                         await dlg.locator('[data-tool-close]').click();
+                        if (width <= 768) await page.setViewportSize({width, height});
                         await page.reload({waitUntil:'domcontentloaded'});
+                        assert.equal(await selected.getAttribute('data-portfolio-view'),'cards');
+                        assert.equal(await highlights.isVisible(), width > 768);
                         assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'168');
                         if (zh) await page.waitForSelector('article.news-research[lang="zh-CN"]',{state:'attached'});
                         await page.locator('#news-updates').click();

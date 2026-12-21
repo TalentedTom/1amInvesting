@@ -90,6 +90,7 @@ const server=http.createServer((req,res)=>{
                 assert.equal(await link.locator('img').getAttribute('src'),photo);
                 const viewport=page.viewportSize(), box=await link.boundingBox(), title=await page.locator('.logo-area h1').boundingBox();
                 assert(box.x>title.x && box.x+box.width<=viewport.width && box.y<title.y+title.height+35 && box.height>=44);
+                await page.locator('[data-portfolio-view="cards"]').click();
                 const mu=page.locator('[data-card-star="MU"]');
                 await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]')?.getAttribute('aria-pressed')==='true');
                 await mu.click();await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]').getAttribute('aria-pressed')==='false');

@@ -32,7 +32,7 @@
     <link rel="stylesheet" href="cards.css">
     <link rel="stylesheet" href="/account/account.css">
 </head>
-<body class="cards-view light-mode">
+<body class="market-view light-mode">
     <script>
         // Honour a saved dark choice before the first paint; new visitors start light.
         try { if (localStorage.getItem('theme') === 'dark') document.body.classList.remove('light-mode'); } catch (_) {}
@@ -153,6 +153,39 @@
                 </div>
             </div>
         </header>
+
+        <section class="explore-toolbar" aria-label="Company browser" data-i18n-attr="aria-label:browser_label">
+            <div class="company-heading">
+                <h2 class="explore-title" data-i18n="cards_title">Explore companies</h2>
+                <button type="button" id="account-feedback" hidden aria-live="polite"></button>
+            </div>
+            <div class="view-switch" role="group" data-i18n-attr="aria-label:cards_view_label" aria-label="Choose your view">
+                <button type="button" data-portfolio-view="market" aria-controls="market-browser" aria-pressed="true" data-i18n="market_view">Market Screener</button>
+                <button type="button" data-portfolio-view="cards" aria-controls="company-browser" aria-pressed="false" data-i18n="cards_view">Card View</button>
+                <button type="button" data-portfolio-view="table" aria-controls="table-browser" aria-pressed="false" data-i18n="table_view">Table View</button>
+            </div>
+            <div class="discovery-tools" role="group" aria-label="Company controls" data-i18n-attr="aria-label:controls_label">
+                <button class="sc-pill watchlist-btn" id="watchlist-btn" type="button" aria-pressed="false">
+                    <span class="watchlist-star" aria-hidden="true">★</span><span data-i18n="watchlist_btn">Starred</span><span class="watchlist-count"></span>
+                </button>
+                <details class="market-cap-filter" id="market-cap-filter">
+                    <div class="discovery-options"><div class="filter-group">
+                        <span class="filter-label" data-i18n="mult_label">Multiple</span>
+                        <button class="sc-pill mult-pill active" data-mult="20" aria-pressed="true">Base</button>
+                        <button class="sc-pill mult-pill" data-mult="25" aria-pressed="false">Bull</button>
+                        <button class="sc-pill mult-pill" data-mult="30" aria-pressed="false">Bull+</button>
+                    </div>
+                        <label class="company-sort-label"><span data-i18n="cards_sort">Sort by</span><select id="company-sort">
+                        <option value="ev-desc" data-i18n="cards_sort_ev">EV Upside: highest first</option>
+                        <option value="ev-asc" data-i18n="cards_sort_ev_low">EV Upside: lowest first</option>
+                        <option value="upside-desc" data-i18n="cards_sort_upside">Upside: highest first</option>
+                        <option value="growth-desc" data-i18n="cards_sort_growth">Growth share: highest first</option>
+                        <option value="name-asc" data-i18n="cards_sort_name">Company name: A–Z</option>
+                        <option value="table-order" disabled data-i18n="cards_sort_table">Current table order</option>
+                    </select></label></div>
+                </details>
+            </div>
+        </section>
 
         <section class="news-carousel news-collapsed" id="news-carousel" role="region" aria-roledescription="carousel" aria-label="News bulletins" data-i18n-attr="aria-label:news_carousel_label">
             <div class="news-carousel-toolbar">
@@ -1735,39 +1768,6 @@
         </details>
         </div>
 
-        <section class="explore-toolbar" aria-label="Company browser" data-i18n-attr="aria-label:browser_label">
-            <div class="company-heading">
-                <h2 class="explore-title" tabindex="-1" data-i18n="cards_title">Explore companies</h2>
-                <button type="button" id="account-feedback" hidden aria-live="polite"></button>
-            </div>
-            <div class="view-switch" role="group" data-i18n-attr="aria-label:cards_view_label" aria-label="Choose your view">
-                <button type="button" data-portfolio-view="cards" aria-controls="company-browser" aria-pressed="true" data-i18n="cards_view">Card View</button>
-                <button type="button" data-portfolio-view="table" aria-controls="table-browser" aria-pressed="false" data-i18n="table_view">Table View</button>
-                <button type="button" data-portfolio-view="market" aria-controls="market-browser" aria-pressed="false" data-i18n="market_view">Market opportunities</button>
-            </div>
-            <div class="discovery-tools" role="group" aria-label="Company controls" data-i18n-attr="aria-label:controls_label">
-                <button class="sc-pill watchlist-btn" id="watchlist-btn" type="button" aria-pressed="false">
-                    <span class="watchlist-star" aria-hidden="true">★</span><span data-i18n="watchlist_btn">Starred</span><span class="watchlist-count"></span>
-                </button>
-                <details class="market-cap-filter" id="market-cap-filter">
-                    <div class="discovery-options"><div class="filter-group">
-                        <span class="filter-label" data-i18n="mult_label">Multiple</span>
-                        <button class="sc-pill mult-pill active" data-mult="20" aria-pressed="true">Base</button>
-                        <button class="sc-pill mult-pill" data-mult="25" aria-pressed="false">Bull</button>
-                        <button class="sc-pill mult-pill" data-mult="30" aria-pressed="false">Bull+</button>
-                    </div>
-                        <label class="company-sort-label"><span data-i18n="cards_sort">Sort by</span><select id="company-sort">
-                        <option value="ev-desc" data-i18n="cards_sort_ev">EV Upside: highest first</option>
-                        <option value="ev-asc" data-i18n="cards_sort_ev_low">EV Upside: lowest first</option>
-                        <option value="upside-desc" data-i18n="cards_sort_upside">Upside: highest first</option>
-                        <option value="growth-desc" data-i18n="cards_sort_growth">Growth share: highest first</option>
-                        <option value="name-asc" data-i18n="cards_sort_name">Company name: A–Z</option>
-                        <option value="table-order" disabled data-i18n="cards_sort_table">Current table order</option>
-                    </select></label></div>
-                </details>
-            </div>
-        </section>
-
         <!-- First-visit discovery hint for the deep-dive feature. Auto-hides
              after the user opens any deep-dive, or via the dismiss button.
              Persists dismissal in localStorage so it never reappears. -->
@@ -1777,13 +1777,13 @@
             <button class="hint-dismiss" data-i18n-attr="aria-label:hint_dismiss_label" aria-label="Dismiss tip">×</button>
         </div>
 
-        <main id="market-browser" hidden data-i18n-attr="aria-label:market_view" aria-label="Market opportunities"></main>
-        <main class="company-browser" id="company-browser" aria-label="Companies" data-i18n-attr="aria-label:cards_title">
+        <main id="market-browser" tabindex="-1" hidden data-i18n-attr="aria-label:market_view" aria-label="Market Screener"></main>
+        <main class="company-browser" id="company-browser" tabindex="-1" aria-label="Companies" data-i18n-attr="aria-label:cards_title">
             <div class="company-list-caption"><span id="company-count" role="status" aria-live="polite"></span><span data-i18n="cards_disclaimer">Model estimates, not guaranteed returns.</span></div>
             <div class="company-grid" id="company-grid"><p class="company-empty" data-i18n="companies_loading">Loading companies…</p></div>
         </main>
 
-        <main class="table-container" id="table-browser">
+        <main class="table-container" id="table-browser" tabindex="-1">
             <div class="table-wrapper">
                 <table id="portfolio-table">
                     <thead>

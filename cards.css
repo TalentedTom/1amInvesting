@@ -8,7 +8,6 @@ body.cards-view .lang-selector { background: var(--bg-panel); border-color: var(
 .explore-toolbar, .company-browser { width: calc(100% - 64px); margin-inline: auto; }
 body.cards-view .filter-bar { width: calc(100% - 64px); margin-inline: auto; }
 .explore-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 30px auto 22px; }
-.explore-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .explore-title { font: 600 clamp(1.6rem, 3vw, 2rem)/1.2 var(--font-heading); letter-spacing: -.035em; }
 .explore-subtitle { color: var(--text-secondary); font-size: .88rem; margin-top: 8px; line-height: 1.6; max-width: 650px; }
 .view-switch { display: flex; gap: 4px; flex-shrink: 0; padding: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; }
@@ -173,9 +172,11 @@ body.light-mode .card-ev .badge.ev-badge.ev-0 { color: var(--text-primary) !impo
     position: relative; z-index: 5; flex-direction: row; align-items: center; flex-wrap: wrap;
     margin-block: 12px 8px; gap: 8px; scroll-margin-top: 8px;
 }
+.explore-toolbar + .news-carousel { margin-top: 0; }
+.app-container > main { scroll-margin-top: 8px; }
+.company-browser { margin-top: 12px; }
 .company-heading { margin-right: auto; }
 .discovery-tools { display: flex; align-items: flex-start; gap: 8px; flex-shrink: 0; }
-@media (max-width: 850px) { .company-heading { flex-basis: 100%; } }
 .discovery-tools > button, .discovery-tools summary {
     min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-panel);
     color: var(--text-primary); font: 600 .82rem var(--font-body);
@@ -363,7 +364,7 @@ body.table-view .discovery-options .company-sort-label { display: none; }
 #account-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .account-avatar { position:relative; display:grid; place-items:center; width:26px; height:26px; color:var(--text-secondary); }
 .account-avatar img { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
-@media (max-width:900px) {
+@media (max-width:768px), (max-width:900px) and (min-height:501px) {
     .header-content:has(#account-link:not([hidden])) { grid-template-columns:minmax(0,1fr) auto; }
     .header-content:has(#account-link:not([hidden])) .logo-area { grid-area:1 / 1; justify-self:start; }
     .header-content:has(#account-link:not([hidden])) .controls-area { grid-area:2 / 1 / auto / -1; justify-self:end; flex-wrap:wrap; justify-content:flex-end; }
@@ -468,23 +469,9 @@ body.table-view .discovery-options .company-sort-label { display: none; }
     .latest-heading { display:grid; gap:2px; }
     .latest-heading small { font-size:.68rem; }
 }
-@media (max-width:768px) {
-    .portfolio-highlights { width:calc(100% - 1rem); margin-top:8px; gap:8px; }
-    .latest-stocks summary { padding:4px 12px 4px 10px; font-size:.84rem; }
-    .latest-stocks .valuation-descriptions { right:36px; }
-    #valuation-grid button, #latest-stock-list button { min-height:32px; padding-inline:5px; }
-    .valuation-header { padding:2px 0 2px 10px; gap:4px; }
-    .valuation-periods button { padding:0 8px; min-width:40px; min-height:34px; }
-    .valuation-fold { width:32px; }
-}
-@media (max-width:430px) {
-    .valuation-board ol { font-size:.8rem; }
-    .valuation-header { gap:2px; }
-    .valuation-descriptions:not([hidden]) { padding:0 2px; gap:3px; font-size:.72rem; }
-    .valuation-periods button { padding:0 4px; min-width:35px; font-size:.72rem; }
-    .valuation-top small { font-size:.62rem; }
-    .valuation-top svg { display:none; }
-    .valuation-header .valuation-top { grid-template-columns:1fr; }
+/* Hide both company lists on phones, including in landscape. */
+@media (max-width:768px), (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+    .portfolio-highlights { display:none; }
 }
 .valuation-list { list-style:none; margin:0; padding:0; font-variant-numeric:tabular-nums; }
 .valuation-list li { border-top:1px solid var(--border); }
@@ -522,10 +509,6 @@ details[open] > summary .valuation-arrow { transform:translateY(2px) rotate(225d
 }
 @media (max-width:365px) {
     .research-tools:has(.valuation-list) h2 { font-size:1rem; }
-    .valuation-header .valuation-top { font-size:.74rem; }
-    #valuation-board .valuation-periods button { padding-inline:2px; }
-    .valuation-fold { width:26px; }
-    .valuation-header { padding-left:6px; }
 }
 
 /* The market view shares the main toolbar. Its chart styles live in a shadow root. */
@@ -533,17 +516,44 @@ body.market-view .app-container { max-width:1480px; margin-inline:auto }
 body.market-view :is(.portfolio-highlights, .company-browser, .table-container, .dropdown-container,
     #deep-dive-hint, .discovery-options .company-sort-label) { display:none }
 body.market-view:has(#market-browser[data-modal]) { overflow:hidden }
-#market-browser { width:calc(100% - 64px); margin:0 auto 32px; min-width:0 }
+#market-browser { width:calc(100% - 64px); margin:12px auto 32px; min-width:0 }
 #market-browser[hidden] { display:none }
 @media (max-width: 1100px) {
     .view-switch button { padding-inline:10px }
 }
-@media (max-width: 850px) {
+@media (max-width: 768px), (max-width: 850px) and (min-height: 501px) {
     #market-browser { width:calc(100% - 28px) }
-    .explore-toolbar .view-switch { flex:1 0 100%; display:grid; grid-template-columns:1fr 1fr 1.32fr; width:100% }
+    .explore-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto; row-gap:6px }
+    .explore-toolbar .view-switch { grid-area:1 / 1 / auto / -1; display:grid; grid-template-columns:1.4fr 1fr 1fr; width:100% }
+    .explore-toolbar .explore-title { font-size:clamp(.92rem,4vw,1.25rem) }
     .explore-toolbar .view-switch button { white-space:normal; line-height:1.2; padding:5px 3px; min-width:0; text-wrap:balance }
-    .explore-toolbar .discovery-tools { flex:1 1 auto }
+    .explore-toolbar .discovery-tools > * { flex:none }
 }
 @media (max-width: 440px) {
     .explore-toolbar .view-switch button { font-size:clamp(10px,2.95vw,12px) }
+}
+
+/* Give the view switch, search and company content the same phone margins. */
+@media (min-width: 400px) and (max-width: 600px) {
+    .company-lookup { --search-inset: 12px; }
+    .explore-toolbar, .company-browser, #market-browser, .news-carousel { width: calc(100% - 24px); }
+    .explore-toolbar { margin-block: 6px; row-gap: 4px; }
+    .explore-toolbar .view-switch button { font-size: .84rem; }
+    .discovery-tools > button, .discovery-tools summary { padding-inline: 12px; font-size: .82rem; }
+    .header-content { padding: 6px 12px 0; gap: 4px; }
+    .header-content .logo-text { display: flex; flex-flow: row wrap; align-items: center; gap: 2px 8px; }
+    .header-content .live-status-wrap { margin: 0; }
+    .header-content .subtitle { flex-basis: 100%; order: 1; }
+}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px) {
+    .header-content { padding-block-start: 6px; gap: 8px; }
+    .header-content .controls-area { gap: 8px; }
+    .header-content .logo-area h1 { font-size: 1.15rem; }
+    .header-content .logo-text { display: flex; flex-flow: row wrap; align-items: center; gap: 2px 10px; }
+    .header-content .subtitle { flex-basis: 100%; font-size: .73rem; order: 1; }
+    .header-content .live-status-wrap { margin: 0; }
+    .company-lookup { padding-block: 4px; }
+    .explore-toolbar { margin-block: 5px; }
+    .explore-title { font-size: 1.25rem; }
+    .discovery-tools .cap-panel { max-height: calc(100dvh - 136px); scroll-margin-bottom: 8px; }
 }
