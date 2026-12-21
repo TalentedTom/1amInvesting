@@ -22,7 +22,8 @@ function feed() {
     const names = new Map(dataset('data.js').en.map(r=>[r.Ticker,r.Name]));
     const number = x => x == null ? '—' : Number(x).toLocaleString('en-US',{maximumSignificantDigits:6});
     for (const [ticker,records] of Object.entries(dataset('model-snapshots.js'))) {
-        records.slice(1).forEach(({at,inputs:b},index)=>{
+        records.slice(1).forEach(({at,inputs:b,quarterBaseline},index)=>{
+            if (quarterBaseline) return;
             const a = records[index].inputs, en=[], zh=[];
             if (b.weights) { en.push('Model holdings updated'); zh.push('模型持仓已调整'); }
             else {

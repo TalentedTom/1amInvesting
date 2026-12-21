@@ -41,7 +41,15 @@ def record(history, rows, currencies, quarter, stamp):
             inputs = {"quarter": quarter, "target": number(row.get(quarter)), "base": number(row.get("Base")), "currency": units}
         entries = list(history.get(ticker, []))
         if not entries or entries[-1]["inputs"] != inputs:
-            entries.append({"at": stamp, "inputs": inputs})
+            entry = {"at": stamp, "inputs": inputs}
+            # A new quarter provides a comparison baseline for future revisions.
+            prior = entries[-1]["inputs"] if entries else {}
+            if (prior.get("quarter") and inputs.get("quarter")
+                    and prior["quarter"] != inputs["quarter"]
+                    and prior.get("base") == inputs["base"]
+                    and prior.get("currency") == inputs["currency"]):
+                entry["quarterBaseline"] = True
+            entries.append(entry)
         result[ticker] = entries
     return result
 

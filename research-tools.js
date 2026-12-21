@@ -18,7 +18,7 @@
             price:'Share price', target:'1 Year Price Target', upside:'Expected upside', driver:'Main upside driver', latest:'Latest research revision',
             native:'Targets use each listing’s currency.', custom:'Personal', derived:'Holdings adjusted', unknown:'Currency unavailable',
             historyNote:'Website snapshots show the original Base and quarterly forecast. Research bulletins use the quarter and share basis stated in each entry.',
-            emptyHistory:'Dated model updates will appear here when available.', baseline:'First snapshot', date:'Posted', researchDate:'Research',
+            emptyHistory:'Dated model updates will appear here when available.', baseline:'First snapshot', quarterBaseline:'New target quarter', date:'Posted', researchDate:'Research',
             selectLabel:'Second company', lookback:'New starred revisions', noTarget:'—'
         },
         'zh-CN': {
@@ -36,7 +36,7 @@
             price:'股价', target:'一年目标价', upside:'预期上涨空间', driver:'主要上涨驱动', latest:'最近一次研究调整',
             native:'各上市证券的目标价均以其交易币种显示。', custom:'个人设定', derived:'含持仓调整', unknown:'交易币种暂无数据',
             historyNote:'网站快照展示原始基础分和季度预测。研究简报中的调整采用各条目注明的季度及股份口径。',
-            emptyHistory:'有可查证日期的模型更新后，将在此显示。', baseline:'首次快照', date:'发布', researchDate:'研究',
+            emptyHistory:'有可查证日期的模型更新后，将在此显示。', baseline:'首次快照', quarterBaseline:'目标季度更新', date:'发布', researchDate:'研究',
             selectLabel:'对比公司', lookback:'自选股新调整', noTarget:'—'
         }
     };
@@ -190,7 +190,7 @@
         }
         function stamp(t) {
             const list = snapshots(t), r = latest(t);
-            const changed = list.length > 1 ? list[list.length - 1].at : '';
+            const changed = list.findLast((entry, i) => i > 0 && !entry.quarterBaseline)?.at;
             const when = r?.research || r?.posted;
             const value = changed && (!when || changed.slice(0,10) > when.slice(0,10)) ? changed : when;
             if (value) return c().updated + ' · ' + date(value, language(), true);
@@ -220,7 +220,8 @@
                 detail = esc(quarter + ' · ' + c().forecast) + ' <b>' + pair(data.target,before?.target,comparable) + ' ' +
                     esc(currency || c().unknown) + '</b><br>' + esc(c().base) + ' <b>' + pair(data.base,before?.base,!!before) + '</b>';
             }
-            return '<li><small>' + esc(before ? c().snapshot : c().baseline) + ' · ' + esc(date(item.at, language())) +
+            const label = item.quarterBaseline ? c().quarterBaseline : before ? c().snapshot : c().baseline;
+            return '<li><small>' + esc(label) + ' · ' + esc(date(item.at, language())) +
                 '</small><div class="research-levels">' + detail + '</div></li>';
         }
         function history() {

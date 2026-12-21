@@ -175,8 +175,17 @@ class SyntheticTests(unittest.TestCase):
         refresh_synthetic_rows(rows)
         self.assertAlmostEqual(etf['Base'], expected_base + changed_holding['weight'])
         quarters = [k for k in etf if re.fullmatch(r'Q[1-4] 20\d{2}', k)]
-        self.assertEqual(len(quarters), 15)
+        # Preserve every original forecast and check any extra workbook columns.
+        original = {f'Q{n % 4 + 1} {n // 4}' for n in range(2026 * 4 + 2, 2030 * 4 + 1)}
+        source_quarters = {k for r in rows if not r.get('_synthetic')
+                           for k in r if re.fullmatch(r'Q[1-4] 20\d{2}', k)}
+        self.assertTrue(original.issubset(source_quarters))
+        self.assertCountEqual(quarters, source_quarters)
         for q in quarters:
+            if any(lookup[h['ticker']].get(q) in (None, '') for h in etf['_synthetic']['holdings']):
+                self.assertNotIn(q, original)
+                self.assertEqual(etf[q], '')
+                continue
             expected = sum(h['weight'] * (lookup[h['ticker']][q]
                            / lookup[h['ticker']]['Current Price'] - 1)
                            for h in etf['_synthetic']['holdings'])

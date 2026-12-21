@@ -75,8 +75,9 @@ thing that should cost credits — see the live-prices architecture below.
 runs `scripts/score.py` to compute derived fields.
 
 Columns the site actually uses: `Rank, Ticker, Name, EV Upside, Base,
-Current Price, Upside, Position Type` and 15 quarterly targets from `Q3 2026`
-through `Q1 2030` (Master Portfolio columns L:Z). (`Change %` is injected by
+Current Price, Upside, Position Type` and quarterly targets from `Q3 2026`
+through `Q1 2030` (Master Portfolio columns L:Z), plus later quarters
+through `Q4 2030` where supplied. (`Change %` is injected by
 the live-price job, not the xlsx.) The owner edits
 columns freely — the xlsx has been restructured many times; the code adapts.
 
@@ -88,10 +89,10 @@ only a display limit. Never restore those columns during routine refreshes.
 ### Quarterly roll-forward (authorized October 2, 2026)
 - On January 1, April 1, July 1 and October 1, advance the six-quarter
   display window by one quarter. Next: January 1, 2027, Q1 2027–Q2 2028.
-- Advance the active Upside/EV Upside horizon one quarter while keeping it
-  within the following twelve months, keeping frontend/Python/live/DRAM in
-  sync. The owner selected Q3 2027 on November 1, 2026; the next target is
-  Q4 2027 on January 1, 2027.
+- The owner advanced the active target to Q4 2027 on December 20, 2026.
+  On January 1, 2027 advance only the six visible quarters. Keep the
+  target at Q4 2027 across the frontend, Python, live scoring and DRAM.
+  The next target change is Q1 2028 on April 1, 2027.
 - The recurring thread automation `roll-portfolio-quarter-forward` runs at
   8:45 a.m. America/Toronto on those dates, starting January 1, 2027.
 - Verify the needed source targets exist before shipping. Do not manufacture
@@ -107,7 +108,7 @@ only a display limit. Never restore those columns during routine refreshes.
 - Immediately right of EV Upside, but NOT an EV calculation: no Base score
   or probability weighting. `upside-breakdown.js` computes the display-only
   heuristic from current/live price P, first displayed quarter N (currently
-  Q4 2026), and active target T (currently Q3 2027).
+  Q4 2026), and active target T (currently Q4 2027).
 - R = max(0, N/P − 1); G = max(0, T/N − 1). Normalize R and G to 100%.
   The two percentage moves have different denominators; this is NOT an
   additive attribution of total return or proof of actual multiple expansion.
@@ -121,9 +122,8 @@ only a display limit. Never restore those columns during routine refreshes.
 - Test: `node --test tests/upside-breakdown.test.js`.
 
 ### Scoring (scripts/score.py) — the heart of it
-- **Active target = Q3 2027** (Master Portfolio column P), selected by the
-  owner November 1, 2026 to keep the horizon within a year. The next authorized
-  quarterly roll is January 1, 2027, to Q4 2027.
+- **Active target = Q4 2027** (Master Portfolio column Q), selected by the
+  owner December 20, 2026. Keep this target through March 31, 2027.
 - **EV Upside** (headline metric, replaced the old "Total") =
   `round(Base × target/price − 100)`. Displayed as `(1 + EV Upside/100)x`,
   equivalent to the Base-weighted target/price multiple, subject to rounding.
@@ -243,7 +243,7 @@ payload partial. Checks: `python -m unittest discover -s tests -p 'test_live_quo
 - **Live pill**: reports DATA freshness (live.json's `ts`), not fetch time —
   amber "As of Fri 16:59" when >20 min stale.
 - **Research archive**: unranked rows collapse behind a toggle (`body.archive-open`).
-- **Trim ⚠**: ranked names trading above their active Q3 2027 target get an amber
+- **Trim ⚠**: ranked names trading above their active Q4 2027 target get an amber
   flag, using the visitor's selected valuation multiple.
 - **Research reader**: report-reader.js renders stock PDFs as a full-screen
   scrollable reading view; previous/next report buttons follow table order.
@@ -504,6 +504,8 @@ Both company views and the detail dialog share the selected period. Selecting
 a ticker opens the dialog with the reason for its latest change expanded.
 The comparison uses model-snapshots.js and requires a positive prior target
 in the same currency and quarter. A new quarter starts a fresh baseline.
+A pure horizon change is marked `quarterBaseline` in the snapshot history.
+It leaves the last model update date and subscriber email feed unchanged.
 The expanded row uses the latest change's matching ticker, direction and
 bulletin within an hour of the snapshot. For a revision without a signed
 headline, news-headlines.js supports a bilingual modelNotes entry keyed by

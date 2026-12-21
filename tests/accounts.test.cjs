@@ -13,6 +13,14 @@ test('production feed includes native-currency model changes and ticker-specific
     assert(events.some(e=>e.article && e.ticker==='LWLG' && e.en.includes('87%')));
     assert(events.some(e=>!e.article && e.ticker==='MU' && /[\u4e00-\u9fff]/.test(e.zh)));
     assert(events.every(e=>Number.isFinite(Date.parse(e.at))));
+    const text=require('node:fs').readFileSync(require.resolve('../model-snapshots.js'),'utf8');
+    const history=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+    const updates = new Set(events.filter(e=>!e.article).map(e=>e.ticker+' '+e.at));
+    for (const [ticker, entries] of Object.entries(history)) {
+        for (const row of entries) {
+            if (row.quarterBaseline) assert(!updates.has(ticker+' '+row.at),ticker+' rollover notification');
+        }
+    }
 });
 test('email stays in the selected language and carries a tokenized sign-in-free unsubscribe',()=>{
     const body=message({email:'test@example.invalid',locale:'zh-CN',cutoff:'2026-11-27',token:'opaque',

@@ -13,8 +13,8 @@ document.addEventListener('DOMContentLoaded', () => {
         "Q1 2028"
     ];
     // The ~1-year-forward quarter that drives Upside + EV Upside (tinted in the UI).
-    // Owner selected Q3 2027 on 2026-11-01 to keep the horizon within a year.
-    const TARGET_QUARTER = "Q3 2027";
+    // Q4 2027 was selected early. January 1 advances only the display window.
+    const TARGET_QUARTER = "Q4 2027";
     const MARKET_CAP = 'Market Cap';
     const simpleCols = [
         "_chart", "Ticker", MARKET_CAP, "EV Upside", "_upsideMix", "Base",
@@ -379,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
             col_FY30: "FY'30",
             caption_FY27: 'Markets price ~12 months ahead — fair value today',
             caption_FY28: 'Implied fair value ~1 year from now',
-            caption_EVUp: 'EV Upside uses the Q3 2027 target and current price. Displayed multiple = (Base / 100) × (target / price), including the selected valuation multiple. e.g. 4.3x ≈ 330% expected upside. Below 1.0x means a negative probability-weighted return. DRAM instead uses the weighted average of its holdings’ EV Upside scores.',
+            caption_EVUp: 'EV Upside uses the ' + TARGET_QUARTER + ' target and current price. Displayed multiple = (Base / 100) × (target / price), including the selected valuation multiple. e.g. 4.3x ≈ 330% expected upside. Below 1.0x means a negative probability-weighted return. DRAM instead uses the weighted average of its holdings’ EV Upside scores.',
             archive_show: 'Show research archive ({n})',
             archive_hide: 'Hide research archive',
             modal_updated: 'Analysis updated {date}',
@@ -518,7 +518,7 @@ document.addEventListener('DOMContentLoaded', () => {
             col_FY30: "FY'30",
             caption_FY27: '市场前瞻约 12 个月 — 即今日合理估值',
             caption_FY28: '约 1 年后的合理估值',
-            caption_EVUp: '概率加权上涨空间使用 2027 年第三季度目标价和当前股价。显示倍数 =（基础分 / 100）×（目标价 / 当前股价），包含所选估值倍数。例：4.3x ≈ 330% 预期涨幅。低于 1.0x 表示概率加权回报为负。DRAM 则使用其持仓 概率加权上涨空间分数的加权平均值。',
+            caption_EVUp: '概率加权上涨空间使用' + window.Mandarin.quarter(TARGET_QUARTER) + '目标价和当前股价。显示倍数 =（基础分 / 100）×（目标价 / 当前股价），包含所选估值倍数。例：4.3x ≈ 330% 预期涨幅。低于 1.0x 表示概率加权回报为负。DRAM 则使用其持仓 概率加权上涨空间分数的加权平均值。',
             archive_show: '显示研究存档（{n}）',
             archive_hide: '隐藏研究存档',
             modal_updated: '分析更新于 {date}',
