@@ -65,7 +65,7 @@ const server = http.createServer((req, res) => {
                             const quarter = window.MODEL_SNAPSHOTS.MU.at(-1).inputs.quarter;
                             const snapshot = (h,target) => ({at:new Date(Date.now()-h*3600000).toISOString(),inputs:{quarter,target,currency:'USD'}});
                             window.MODEL_SNAPSHOTS = Object.fromEntries(Array.from({length:24},(_,i)=>
-                                ['T'+i,[snapshot(800,100),snapshot(300,101+i)]]));
+                                ['T'+i,[snapshot(800,100),snapshot(300,i===0 ? 50 : 101+i)]]));
                             window.MODEL_SNAPSHOTS.MU=[snapshot(800,200), snapshot(300,225), snapshot(8,275)];
                             document.dispatchEvent(new Event('portfolio:languagechange'));
                         });
@@ -73,7 +73,10 @@ const server = http.createServer((req, res) => {
                         assert.equal(await page.locator('.news-ticker-lane').count(),2);
                         assert.equal(await firstGroup.locator('button').count(),20);
                         assert.equal(await firstGroup.locator('.leader').count(),10);
-                        assert.equal(await firstGroup.locator('button').last().getAttribute('data-top-ticker'),'T5');
+                        const order = await firstGroup.locator('button').evaluateAll(els=>els.map(el=>el.dataset.topTicker));
+                        assert.deepEqual(order.slice(0,3), ['T0','MU','T23']);
+                        assert.equal(order.at(-1),'T6');
+                        assert.equal(await firstGroup.locator('strong').first().innerText(),'−50.00%');
                         assert.equal(await strip.locator('.news-ticker-copy button:not([tabindex="-1"])').count(),0);
                         assert.equal(await strip.locator('.news-ticker-track').evaluate(el=>getComputedStyle(el).animationName),'none');
                         assert.equal(await strip.locator('.news-ticker-lane').evaluate(el=>getComputedStyle(el).overflowX),'auto');
@@ -89,7 +92,7 @@ const server = http.createServer((req, res) => {
                         const item = dlg.locator('[data-valuation="MU"]');
                         assert(await item.locator('.valuation-why').isVisible());
                         assert.match(await item.innerText(),/USD 200\.00 → 275\.00/);
-                        assert.equal(await dlg.locator('[data-valuation]').count(),20);
+                        assert.deepEqual(await dlg.locator('[data-valuation]').evaluateAll(els=>els.map(el=>el.dataset.valuation)),order);
                         assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'ranking overflows at '+width);
                         await page.keyboard.press('Escape');
                         await page.waitForFunction(()=>document.activeElement.dataset.topTicker==='MU');

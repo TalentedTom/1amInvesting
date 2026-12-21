@@ -5,7 +5,7 @@
     const copy = {
         en: {
             top:'Top 20 rescores · 30 days', strip:'30D rescores', basis:'model targets',
-            order:'Net changes over the last 30 days, highest first. Select a ticker for details.',
+            order:'Ranked by the size of each 30-day net change, up or down. Select a ticker for details.',
             noMoves:'No comparable model targets changed in this period.',
             noReason:'The published forecast changed without a separate explanation.',
             lastDriver:'Latest update',
@@ -22,7 +22,7 @@
         },
         'zh-CN': {
             top:'近30天估值重评前20名', strip:'30天重评榜', basis:'模型目标价',
-            order:'按近30天目标价净变动百分比从高到低排列。点选股票代码查看详情。',
+            order:'按近30天目标价净变动百分比的绝对值从大到小排列。点选股票代码查看详情。',
             noMoves:'所选时段内暂无可比的模型目标价调整。',
             noReason:'模型目标价已调整，暂无单独发布的原因说明。',
             lastDriver:'最近一次调整',
@@ -132,8 +132,7 @@
                 currency:last.currency, at:changedAt, direction, count});
         }
         const monthly = hours === monthHours;
-        const score = monthly ? r => r.change : r => Math.abs(r.change);
-        moves.sort((a,b) => score(b) - score(a) || a.ticker.localeCompare(b.ticker));
+        moves.sort((a,b) => Math.abs(b.change) - Math.abs(a.change) || a.ticker.localeCompare(b.ticker));
         return {rows:moves.slice(0,monthly ? 20 : 10), expires};
     }
     // A release writes snapshots and articles a few minutes apart. Never reuse

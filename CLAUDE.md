@@ -494,8 +494,9 @@ When adding a listing, add one short business description in English and Simplif
 ### Monthly rescores
 
 Show up to 20 net percentage changes in the active quarter's published
-model targets over the trailing 30 days, sorted from highest to lowest
-signed change. Highlight ranks 1 through 10. Filter by starred companies
+model targets over the trailing 30 days, sorted by absolute percentage change
+from largest to smallest. Keep each sign and direction color. Highlight
+ranks 1 through 10. Filter by starred companies
 before ranking when Starred is selected. Hide the row if no changes qualify.
 The old standalone ranking and Stocks added panels are retired. Preserve
 the stock roster and listing order when regenerating model history.

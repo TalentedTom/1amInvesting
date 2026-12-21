@@ -69,15 +69,17 @@ test('largest absolute percentages win across listings, with ties by ticker and 
     assert.equal(rows.at(-1).ticker,'X6');
 });
 
-test('monthly strip ranks the 20 highest signed changes and applies stars before the limit', () => {
+test('monthly strip ranks the 20 largest absolute changes and applies stars before the limit', () => {
     const history = Object.fromEntries(Array.from({length:25}, (_,i)=>['X'+i,[snapshot(900,100),snapshot(600,100+i)]]));
     history.LOSS = [snapshot(900,100),snapshot(5,5)];
     history.FLAT = [snapshot(900,100),snapshot(1,100)];
     history.DOWN = [snapshot(900,100),snapshot(1,95)];
     const {rows} = topRevisions(history,quarter,now,720);
-    assert.deepEqual(rows.map(r=>r.ticker), Array.from({length:20},(_,i)=>'X'+(24-i)));
+    assert.deepEqual(rows.map(r=>r.ticker), ['LOSS', ...Array.from({length:19},(_,i)=>'X'+(24-i))]);
+    assert.equal(rows[0].change,-95);
+    assert.equal(rows[1].change,24);
     const stars = new Set(['X1','LOSS','FLAT','DOWN']);
-    assert.deepEqual(topRevisions(history,quarter,now,720,stars).rows.map(r=>r.ticker),['X1','DOWN','LOSS']);
+    assert.deepEqual(topRevisions(history,quarter,now,720,stars).rows.map(r=>r.ticker),['LOSS','DOWN','X1']);
     assert.equal(topRevisions(history,quarter,now,720,new Set()).rows.length,0);
 });
 
