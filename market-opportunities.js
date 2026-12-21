@@ -846,8 +846,8 @@ window.MarketOpportunities = (() => {
             choose(xs);
             app.innerHTML = meta() + breadth() + (selected ? spotlight(selected) : '') + grid(xs) +
                 '<p class="bottom-note">' + t(
-                    'Signals use daily closes. Breadth and focus groups use Base. Live quotes and personal Base scores are available in cards and the table.',
-                    '信号以日线收盘价为准，市场广度和重点分组采用基准情景。公司卡片和详细表格可查看实时行情及个人基准评分。') + '</p>';
+                    'Signals use daily closes. Breadth and focus groups use Base. Live quotes and personal Base scores are available in Card View and Table View.',
+                    '信号以日线收盘价为准，市场广度和重点分组采用基准情景。可在卡片视图和表格视图中查看实时行情及个人基准评分。') + '</p>';
             if ($('modal').open && !selected) $('modal').close();
             if ($('modal').open) openDialog(dialogType);
             charts();
