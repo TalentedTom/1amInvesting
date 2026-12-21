@@ -1491,74 +1491,59 @@ document.addEventListener('DOMContentLoaded', () => {
             })
             .catch(() => { /* leave set empty — no tickers will appear clickable */ });
     }
-    // One field filters both stock views and offers matching public reports.
+    // Search the full roster. Only the separate research action requires a PDF.
     const searchInput = document.getElementById('company-search');
     const searchResults = document.getElementById('sc-search-results');
     const searchJump = document.getElementById('search-jump');
-    const searchReports = document.getElementById('search-reports');
+    const searchStocks = document.getElementById('search-stocks');
     const SEARCH_MAX_RESULTS = 8;
+    let searchMatches = [];
 
-    // Walk the loaded data once on demand to build the searchable index.
-    // Recomputed each input event since deepDiveAvailable can update after
-    // the manifest fetch resolves and data.js can be hot-swapped on cron.
-    function buildSearchIndex() {
-        const full = window.PORTFOLIO_DATA;
-        if (!full || !full.en) return [];
-        const enData = full.en;
-        const langData = (full[currentLang] && full[currentLang].length === enData.length) ? full[currentLang] : enData;
-        const out = [];
-        for (let i = 0; i < enData.length; i++) {
-            const row = enData[i] || {};
-            const ticker = (row.Ticker || '').trim();
-            if (!ticker || !deepDiveAvailable.has(ticker)) continue;
-            // Show the localized Name in the dropdown when the user has
-            // Mandarin selected — but always match the English name too so
-            // users can find tickers by either language.
-            const enName = (row.Name || '').trim();
-            const localName = ((langData[i] && langData[i].Name) || enName).trim();
-            out.push({ ticker, displayName: currentLang === 'en' ? TAIWAN_ENGLISH_NAMES[ticker] || localName : window.Mandarin.name(ticker, localName), enName });
+    // Exact ticker, ticker prefix, company prefix, then partial matches.
+    // Both the dropdown and the filtered views use the same matched tickers.
+    function matchingStocks(query, englishRows) {
+        const english = new Map(englishRows.map(r => [r.Ticker, r.Name]));
+        const matches = [];
+        for (const row of displayRows) {
+            const ticker = row.Ticker;
+            if (!ticker) continue;
+            const symbol = ticker.toLocaleLowerCase();
+            const name = listingName(row);
+            const names = [name, row.Name, english.get(ticker), TAIWAN_ENGLISH_NAMES[ticker]]
+                .filter(Boolean).map(v => v.toLocaleLowerCase());
+            let score;
+            if (symbol === query) score = 1000;
+            else if (symbol.startsWith(query)) score = 500 - symbol.length;
+            else if (names.some(n => n.startsWith(query))) score = 300;
+            else if (symbol.includes(query)) score = 200;
+            else if (names.some(n => n.includes(query))) score = 100;
+            else continue;
+            matches.push({ticker, name, score});
         }
-        return out;
+        return matches.sort((a, b) => b.score - a.score);
     }
 
-    // Score a row against a query. Higher = better match.
-    // Priority: exact ticker > ticker startswith > name startswith > anywhere.
-    function searchScore(row, qLower) {
-        const t = row.ticker.toLowerCase();
-        const n = row.displayName.toLowerCase();
-        const e = row.enName.toLowerCase();
-        if (t === qLower) return 1000;
-        if (t.startsWith(qLower)) return 500 - t.length;   // shorter ticker wins ties
-        if (n.startsWith(qLower) || e.startsWith(qLower)) return 300;
-        if (t.includes(qLower)) return 200;
-        if (n.includes(qLower) || e.includes(qLower)) return 100;
-        return 0;
-    }
-
-    function renderSearchResults(query) {
-        const q = query.trim();
-        if (!q) {
+    function renderSearchResults() {
+        if (!companyQuery) {
             searchResults.classList.add('hidden');
-            searchReports.replaceChildren();
+            searchStocks.replaceChildren();
             return;
         }
-        const qLower = q.toLowerCase();
-        const index = buildSearchIndex();
-        const matches = index
-            .map(row => ({ row, score: searchScore(row, qLower) }))
-            .filter(x => x.score > 0)
-            .sort((a, b) => b.score - a.score)
-            .slice(0, SEARCH_MAX_RESULTS);
-
-        // Results may be below the highlights or have no published PDF.
-        searchReports.innerHTML = matches.map(({ row }) => {
-            const safeTicker = row.ticker.replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
-            const safeName = (row.displayName || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
-            return `<button type="button" class="sc-search-result" data-ticker="${safeTicker}">` +
-                       `<span class="sc-search-result-ticker">${safeTicker}</span>` +
-                       (safeName ? `<span class="sc-search-result-name">${safeName}</span>` : '') +
-                   `<span class="lookup-report">${tr('cards_report')}</span></button>`;
+        const {escape, logo} = window.CompanyCards;
+        searchStocks.innerHTML = searchMatches.slice(0, SEARCH_MAX_RESULTS).map(({ticker, name}) => {
+            const symbol = escape(ticker);
+            const report = deepDiveAvailable.has(ticker)
+                ? `<button type="button" class="lookup-report" data-search-report="${symbol}" aria-label="${escape(tr('cards_report') + ' · ' + ticker)}">${escape(tr('cards_report'))}</button>`
+                : '';
+            return `<div class="stock-suggestion">
+                <button type="button" class="sc-search-result" data-ticker="${symbol}" aria-haspopup="dialog" aria-controls="company-overview" title="${escape(name)}">
+                    ${logo({name, logo: companyLogoSrc(ticker)})}
+                    <span class="sc-search-result-ticker">${symbol}</span>
+                    <span class="sc-search-result-name">${escape(name)}</span>
+                </button>${report}
+            </div>`;
         }).join('');
+        searchResults.scrollTop = 0;
         searchResults.classList.remove('hidden');
     }
 
@@ -1566,8 +1551,7 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.value = '';
         companyQuery = '';
         renderData();
-        searchResults.classList.add('hidden');
-        searchReports.replaceChildren();
+        renderSearchResults();
     }
 
     if (searchInput && searchResults) {
@@ -1597,48 +1581,45 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.addEventListener('input', (e) => {
             companyQuery = e.target.value.trim().toLocaleLowerCase();
             renderData();
-            renderSearchResults(e.target.value);
+            renderSearchResults();
         });
         // Re-open dropdown if the user clicks back into a non-empty input.
-        searchInput.addEventListener('focus', (e) => {
-            if (e.target.value.trim()) renderSearchResults(e.target.value);
+        searchInput.addEventListener('focus', () => {
+            if (companyQuery && searchResults.classList.contains('hidden')) renderSearchResults();
         });
         // Safari can blur the input before a result receives its click.
         searchResults.addEventListener('mousedown', e => e.preventDefault());
-        // Click a result -> open deep-dive, clear the input.
-        searchResults.addEventListener('click', (e) => {
-            const row = e.target.closest('.sc-search-result');
-            if (!row) return;
-            const ticker = row.getAttribute('data-ticker');
-            if (ticker) {
-                clearSearch();
-                searchInput.focus({preventScroll:true});
-                openDeepDive(ticker);
-            }
+        searchStocks.addEventListener('click', e => {
+            const button = e.target.closest('button');
+            if (!button) return;
+            const {ticker, searchReport} = button.dataset;
+            clearSearch();
+            searchInput.focus({preventScroll: true});
+            if (ticker) cardBrowser.openCompany(ticker, searchInput);
+            else if (deepDiveAvailable.has(searchReport)) openDeepDive(searchReport);
         });
-        // Escape clears + closes; Enter activates the first result if any.
-        searchInput.addEventListener('keydown', (e) => {
+        // Enter selects a company. Tab also reaches each separate report button.
+        const searchBox = document.getElementById('sc-search');
+        searchBox.addEventListener('keydown', e => {
+            if (e.isComposing) return;
             if (e.key === 'Escape') {
+                e.preventDefault();
                 clearSearch();
                 searchInput.blur();
-            } else if (e.key === 'Enter' && !e.isComposing && companyQuery) {
-                const first = searchResults.querySelector('.sc-search-result');
-                if (first) {
-                    e.preventDefault();
-                    const ticker = first.getAttribute('data-ticker');
-                    if (ticker) {
-                        clearSearch();
-                        openDeepDive(ticker);
-                    }
-                } else if (!searchJump.disabled) {
-                    e.preventDefault();
-                    searchJump.click();
-                }
+            } else if (e.key === 'Enter' && e.target === searchInput && companyQuery) {
+                e.preventDefault();
+                searchStocks.querySelector('.sc-search-result')?.click();
+            } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !searchResults.classList.contains('hidden')) {
+                const choices = [searchInput, ...searchStocks.querySelectorAll('.sc-search-result')];
+                const current = choices.indexOf(e.target);
+                if (current < 0) return;
+                e.preventDefault();
+                const step = e.key === 'ArrowDown' ? 1 : -1;
+                choices[(current + step + choices.length) % choices.length].focus();
             }
         });
         // Click outside the search container closes the dropdown (keeps the
         // query so the user can re-focus to continue refining).
-        const searchBox = document.getElementById('sc-search');
         searchBox.addEventListener('focusout', e => {
             if (!searchBox.contains(e.relatedTarget)) searchResults.classList.add('hidden');
         });
@@ -2488,9 +2469,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            const shown = companyQuery ? validData.filter(row => [row.Ticker, row.Name, TAIWAN_ENGLISH_NAMES[row.Ticker],
-                window.PORTFOLIO_DATA.en.find(r => r.Ticker === row.Ticker)?.Name
-            ].some(value => String(value || '').toLocaleLowerCase().includes(companyQuery))) : validData;
+            searchMatches = companyQuery ? matchingStocks(companyQuery, enData) : [];
+            const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
+            const shown = matched ? validData.filter(r => matched.has(r.Ticker)) : validData;
             buildTable(shown);
             buildCompanyCards(shown);
             researchTools.refresh();
@@ -2512,6 +2493,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function buildCompanyCards(shown) {
         if (!cardBrowser) return;
+        searchJump.hidden = !shown.length && searchMatches.length > 0;
         searchJump.disabled = !shown.length;
         searchJump.textContent = shown.length ? tr('search_jump', {n: shown.length}) : tr('no_rows');
         const count = document.getElementById('company-count');
@@ -2547,12 +2529,16 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
         const cards = shown.map(asCard);
-        // The additions list follows the full published roster even during a search.
+        // Search and Stocks added can open any listing without resetting the visitor's filters.
         const visible = new Map(cards.map(card => [card.ticker, card]));
         const listings = new Map(displayRows.map(row => [row.Ticker, row]));
-        const latest = (window.LISTING_ORDER || []).filter(t => listings.has(t)).slice(0, 10)
-            .map(t => visible.get(t) || {...asCard(listings.get(t)), outsideFilters:true});
-        cardBrowser.render(cards, labels, latest);
+        function resolveCard(ticker) {
+            if (visible.has(ticker)) return visible.get(ticker);
+            const row = listings.get(ticker);
+            return row && {...asCard(row), outsideFilters: true};
+        }
+        const latest = (window.LISTING_ORDER || []).filter(t => listings.has(t)).slice(0, 10).map(resolveCard);
+        cardBrowser.render(cards, labels, latest, resolveCard);
     }
     function buildTable(data) {
         const thead = document.getElementById('table-head-row');
@@ -3183,6 +3169,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderData();
     loadDeepDiveManifest().then(() => {
         renderData();
+        if (companyQuery && document.activeElement === searchInput) renderSearchResults();
         reportManifestReady = true;
         openLinkedReport();
     });

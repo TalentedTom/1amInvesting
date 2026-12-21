@@ -265,7 +265,10 @@ payload partial. Checks: `python -m unittest discover -s tests -p 'test_live_quo
   in native listing units. It is NOT the unweighted quarterly target. Both
   update with live quotes, the active horizon and Base/Bull/Bull+ scenarios,
   including DRAM's independently weighted EV. Do not change source valuations.
-- Both views share a company/ticker search with direct public report results.
+- Both views share a company/ticker search. The dropdown searches the full
+  roster and opens the company overview on click or Enter, even outside the
+  current filters. Only listings with a public PDF show Read research.
+  View results jumps to the filtered cards or table.
   The Filters panel holds region, USD market cap, valuation scenario and card sort.
   Card and overview research links open the existing public report reader. Company
   details show the selected quarter forecast × effective Base alongside the displayed
@@ -365,7 +368,7 @@ don't rebind it per render.
   wrapper and exchange aliases. Newest matching PDF wins, with deterministic
   tie-breaking. Original PDFs are copied unchanged, never rewritten or flattened.
 - deep-dives/index.json maps tickers to {format, version, updated}, using a content hash
-  for cache busting. Stock links/search accept PDF entries only; old Markdown
+  for cache busting. Report links accept PDF entries only; old Markdown
   manifests cannot restore private reports. Stock table data is NOT filtered.
   updated records source-file modification time; the reader labels it Report
   saved in America/Toronto, not as an analysis/research-review date.

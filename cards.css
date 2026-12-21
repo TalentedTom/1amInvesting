@@ -219,12 +219,13 @@ body.light-mode .company-lookup { --search-blue: #2563eb; }
 .stock-search-field input:not(:placeholder-shown) + kbd,
 .stock-search-field input:focus + kbd { display: none; }
 .company-lookup .sc-search-results {
-    max-height: min(40dvh, 340px); overscroll-behavior: contain;
+    max-height: min(40dvh, 340px); overscroll-behavior: contain; scroll-padding-bottom: 44px;
     box-shadow: 0 12px 30px #0f172a29;
 }
-#search-jump {
+#search-jump:not([hidden]) {
+    position: sticky; bottom: 0;
     display: flex; align-items: center; justify-content: space-between; width: 100%;
-    min-height: 44px; padding: 8px 12px; border: 0; background: var(--sticky-bg);
+    min-height: 44px; padding: 8px 12px; border: 0; border-top: 1px solid var(--border); background: var(--sticky-bg);
     color: var(--search-blue); font: 600 .86rem var(--font-body); text-align: left; cursor: pointer;
 }
 #search-jump:enabled::after { content: '↓'; font-size: 1.1rem; }
@@ -244,10 +245,29 @@ body.light-mode .company-lookup { --search-blue: #2563eb; }
 }
 @container lookup (max-width: 380px) { .stock-search-field kbd { display: none; } }
 @media (pointer: coarse) { .stock-search-field kbd { display: none; } }
-.company-lookup .sc-search-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; width: 100%; background: var(--bg-panel); color: var(--text-primary); font: inherit; text-align: left; border: 0; min-height: 44px; }
-.company-lookup .sc-search-result:hover, #search-jump:enabled:hover { background: var(--row-hover); }
-.company-lookup .sc-search-result-ticker, .lookup-report { color: var(--search-blue); }
-.lookup-report { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-left: auto; font-size: .72rem; }
+.stock-suggestion {
+    display: flex; align-items: stretch; background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+}
+.stock-suggestion:last-child { border-bottom: 0; }
+.stock-suggestion .sc-search-result {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 10px;
+    flex: 1; align-items: center; min-width: 0; min-height: 52px;
+    color: var(--text-primary); font: inherit; text-align: left; border: 0; background: transparent;
+}
+.stock-suggestion .sc-search-result::after {
+    content: ''; grid-area: 1 / 3 / span 2; width: 6px; height: 6px; margin-right: 3px;
+    border-top: 1.5px solid; border-right: 1.5px solid; transform: rotate(45deg); color: var(--text-secondary);
+}
+.stock-suggestion .company-logo { grid-row: 1 / span 2; width: 32px; height: 32px; border-radius: 8px; }
+.stock-suggestion .company-monogram { font-size: .72rem; }
+.stock-suggestion .sc-search-result-ticker { color: var(--text-primary); }
+.stock-suggestion button:hover, .stock-suggestion button:focus-visible,
+#search-jump:enabled:hover { background-color: color-mix(in srgb, var(--accent) 10%, var(--bg-panel)); }
+.lookup-report {
+    border: 0; border-left: 1px solid var(--border); padding: 0 12px; background: transparent; color: var(--search-blue);
+    font: 600 .74rem var(--font-body); cursor: pointer; white-space: nowrap;
+}
 .discovery-tools > button { padding: 0 12px; }
 .discovery-tools .market-cap-filter { position: static; width: auto; margin: 0; border: 0; }
 .discovery-tools summary { padding: 0 12px; gap: 6px; }

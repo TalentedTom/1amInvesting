@@ -30,7 +30,7 @@
             `<span class="card-target-value">${escape(row.priceTarget)} <small>${escape(row.quoteCurrency)}</small></span></span>`;
     }
     function create({grid, dialog, additions, onStar, onChart, onReport, onEtf, onTable, onResearchTool}) {
-        let rows = [], labels = {}, opener = null, selected = null, lastHtml = '', lastAdditions = '', followUpAction = false;
+        let resolveCard, labels = {}, opener = null, selected = null, lastHtml = '', lastAdditions = '', followUpAction = false;
         const content = dialog.querySelector('[data-overview-content]');
         const close = () => dialog.close();
         function historyButton(row) {
@@ -38,7 +38,7 @@
                 '" aria-label="' + escape(row.historyAction + ' · ' + row.name + ' · ' + row.historyLabel) + '">' + escape(row.historyLabel) + ' ›</button>';
         }
         function renderDetails() {
-            const row = rows.find(r => r.ticker === selected);
+            const row = resolveCard(selected);
             if (!row) { if (dialog.open) close(); return; }
             const scrollTop = dialog.scrollTop;
             content.innerHTML = `<div class="overview-identity">${logo(row)}<div><p class="company-symbol">${escape(row.ticker)}</p>` +
@@ -129,8 +129,10 @@
             (opener?.isConnected ? opener : replacement)?.focus({preventScroll: true});
         });
         return {
-            render(nextRows, nextLabels, latest = []) {
-                rows = nextRows.concat(latest.filter(row => row.outsideFilters)); labels = nextLabels;
+            openCompany,
+            render(nextRows, nextLabels, latest, lookup) {
+                resolveCard = lookup;
+                labels = nextLabels;
                 recent = latest;
                 if (detailLabel) {
                     const words = root.ResearchTools.copy[labels.language];

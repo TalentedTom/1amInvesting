@@ -50,7 +50,10 @@ const server = http.createServer((req, res) => {
                             await page.keyboard.press('Control+k');
                             assert(await search.evaluate(el => document.activeElement === el));
                         }
+                        const suggestions = page.locator('#search-stocks .sc-search-result');
+                        const overview = page.locator('#company-overview');
                         await search.fill('Micron');
+                        assert.equal(await suggestions.first().getAttribute('data-ticker'),'MU');
                         assert.match(await jump.innerText(), zh ? /查看结果/ : /View results/);
                         await jump.click();
                         assert(await page.locator('#sc-search-results').isHidden());
@@ -58,10 +61,26 @@ const server = http.createServer((req, res) => {
                         assert(card.y > bar.y + bar.height && card.y < 850, 'results visible below search');
                         await page.locator('#clear-search').click();
                         assert.equal(await search.inputValue(), '');
+                        await search.fill('dra');
+                        assert(await page.locator('.sc-search-result[data-ticker="DRAM"]').isVisible());
                         await search.fill('DRAM');
                         assert(await jump.isEnabled(), 'companies without PDFs still have a results link');
-                        await search.press('Escape');
+                        assert.equal(await suggestions.first().getAttribute('data-ticker'),'DRAM');
+                        assert.equal(await page.locator('[data-search-report="DRAM"]').count(),0);
+                        if (width < 1000) await suggestions.first().tap();
+                        else await suggestions.first().click();
+                        assert.equal(await overview.locator('.company-symbol').innerText(),'DRAM');
+                        assert.equal(await overview.locator('[data-overview-action="report"]').count(),0);
+                        await page.keyboard.press('Escape');
                         assert.equal(await search.inputValue(), '');
+                        await search.fill('mu');
+                        assert.equal(await suggestions.first().getAttribute('data-ticker'),'MU');
+                        await page.locator('[data-search-report="MU"]').waitFor();
+                        await search.press('ArrowDown');
+                        await page.keyboard.press('Enter');
+                        assert.equal(await overview.locator('.company-symbol').innerText(),'MU');
+                        assert(await overview.locator('[data-overview-action="report"]').isVisible());
+                        await page.keyboard.press('Escape');
                         await page.evaluate(() => scrollTo(0, 0));
                         const dlg = page.locator('#research-tools');
                         const latest = page.locator('#latest-stock-list [data-latest-ticker]');
