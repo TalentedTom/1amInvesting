@@ -1,0 +1,1048 @@
+// Third portfolio view. Prices, targets and signals always come from the same dated scan.
+window.MarketOpportunities = (() => {
+    'use strict';
+    const local = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+    const base = local ? '/opportunities/' :
+        'https://raw.githubusercontent.com/TalentedTom/1amInvesting/refs/heads/market-opportunities/';
+    const focus = ['Oversold', 'Early exit', 'Rebound', 'Rich extension', 'Short review'];
+    const groups = ['Current quarter', 'Active horizon', 'One per issuer', 'US listings', 'Mega caps'];
+    const venue = /^[A-Z0-9.-]+:[A-Z0-9.-]+$/;
+    const session = /^\d{4}-\d\d-\d\d$/;
+    const quarterPattern = /^Q[1-4] \d{4}$/;
+    const number = Number.isFinite;
+
+    function valid(d) {
+        if (!d || d.version !== 1 || (d.preview && !local) || !session.test(d.date) || !session.test(d.usClose) ||
+            !quarterPattern.test(d.active) || !quarterPattern.test(d.near) || !number(Date.parse(d.run)) ||
+            d.usClose > d.date || !d.market?.enough || !d.stocks?.length || !d.mega?.length || !d.thresholds)
+        return false;
+        const {
+            market: m
+        } = d;
+        const current = m.groups?.[groups[0]];
+        if (!current || !m.possible || current.n < .85 * m.possible || d.mega.length !== m.mega_n || m.etfs !== 3)
+            return false;
+        return groups.every(key => ['n', 'long', 'short', 'bounce', 'roll'].every(k => Number.isInteger(m.groups[key]
+                ?.[k]))) && [m.up, m.above, d.thresholds.near, d.thresholds.short, d.thresholds.long].every(number) &&
+            [...d.mega, 'SPY', 'QQQ', 'IWM'].every(k => /^[A-Z]{1,8}$/.test(k) && number(d.indices?.[k]?.[0]) &&
+                typeof d.indices[k][1] === 'boolean') &&
+            d.stocks.every(x => /^[A-Z0-9.-]+$/.test(x.ticker) && venue.test(x.tv) && /^[A-Z]{3}$/.test(x.unit) &&
+                session.test(x.date) && x.date <= d.date && x.close > 0 && [x.close, x.ema, x.fast, x.signed, x.depth]
+                .every(number) &&
+                (!x.touch || (session.test(x.touch.date) && Number.isInteger(x.touch.age) && number(x.touch.price) &&
+                    number(x.touch.close))) &&
+                (!x.moveDate || session.test(x.moveDate)));
+    }
+    async function read(path) {
+        const r = await fetch(base + path, {
+            cache: 'no-store',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            signal: AbortSignal.timeout(14000)
+        });
+        if (!r.ok) throw Error('Unavailable');
+        return r.json();
+    }
+
+    function create(host, site) {
+        const root = host.attachShadow({
+            mode: 'open'
+        });
+        root.innerHTML =
+            '<link rel="stylesheet" href="market-opportunities.css"><div id="app"></div><dialog id="modal" aria-labelledby="dialogTitle"></dialog>';
+        const $ = id => root.getElementById(id),
+            all = sel => Array.from(root.querySelectorAll(sel));
+        let selected, data, options, stocks = [],
+            saved, zh = false,
+            dark = false,
+            period = 3,
+            scenario = 0;
+        let wanted = site.ticker,
+            filter = 'focus',
+            expanded = false,
+            sortBy = '',
+            ascending = false,
+            pending = false,
+            failed = false;
+        let chartList = [],
+            lastRefresh = 0,
+            signature = '',
+            active = false,
+            dialogType = '';
+        const chartsByTicker = new Map(),
+            inFlight = new Set(),
+            failedCharts = new Set();
+        if (!wanted) try {
+            wanted = localStorage.getItem('marketSelection_v1')
+        } catch {}
+        const layers = {
+                price: true,
+                fair: true,
+                ema: true,
+                cold: true,
+                hot: true
+            },
+            factors = [1, 1.25, 1.5];
+        const paths = {
+            bars: 'M4 19V9m5 10V4m6 15v-7m5 7V7',
+            date: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18',
+            down: 'm6 9 6 6 6-6',
+            right: 'm9 6 6 6-6 6',
+            arrow: 'M4 12h16m-6-6 6 6-6 6',
+            star: 'm12 2 3.1 6.45 7.04 1.04-5.1 4.97 1.2 7-6.24-3.32-6.25 3.32 1.19-7-5.06-4.97L8.9 8.45Z',
+            trend: 'm3 17 6-6 4 4 8-9m-6 0h6v6',
+            rise: 'M5 18 18 5M7 5h11v11',
+            fall: 'M5 5l13 13M7 18h11V7',
+            close: 'M6 6l12 12M6 18 18 6',
+            expand: 'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
+            target: 'M21 12a9 9 0 1 1-9-9m5 9a5 5 0 1 1-5-5m0 5 9-9m-4 4V3m0 4h4',
+            sort: 'M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4',
+            mark: 'M3 17h4l4-8 3 5 3-5h4',
+            rebound: 'm3 8 6 10L21 5m-7 0h7v7',
+            back: 'm8 5-5 7 5 7m-5-7h18',
+            info: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 11v5m0-9v.4'
+        };
+        const icon = k => '<svg aria-hidden="true" viewBox="0 0 24 24" class="ii"><path d="' + paths[k] + '"/></svg>';
+        const t = (a, b) => zh ? b : a;
+        const esc = s => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;');
+        const tag = (act, key, txt, cls = '', attr = '') => '<button type="button" data-act="' + act +
+            '" data-key="' + esc(key) + '" class="' + cls + '" ' + attr + '>' + txt + '</button>';
+        const pressed = v => 'aria-pressed="' + Boolean(v) + '"';
+        const label = s => 'title="' + esc(s) + '" aria-label="' + esc(s) + '"';
+        const sb = (act, key, svg, title, cls = '', att = '') => tag(act, key, icon(svg), 'sq ' + cls, label(title) +
+            ' ' + att);
+        const usd = {
+            USD: '$',
+            CAD: 'C$',
+            AUD: 'A$',
+            HKD: 'HK$',
+            CNY: '¥',
+            TWD: 'NT$',
+            JPY: '¥',
+            KRW: '₩',
+            EUR: '€',
+            GBX: '',
+            CHF: 'CHF ',
+            SEK: ''
+        };
+        const money = (v, x = selected) => !(v > 0) ? '—' : (usd[x.unit] ?? '') + fmt(v, x) + (x.unit === 'GBX' ?
+            'p' : x.unit === 'SEK' ? ' kr' : '');
+
+        function fmt(v, x = selected) {
+            if (!Number.isFinite(v)) return '—';
+            let n = ['KRW', 'JPY'].includes(x.unit) && v > 100 ? 0 : v < 1 ? 3 : 2;
+            return v.toLocaleString('en-US', {
+                minimumFractionDigits: n,
+                maximumFractionDigits: n
+            })
+        }
+        const pct = (v, n = 1) => !Number.isFinite(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(
+            n) + '%';
+        const tone = v => v > 0 ? 'positive' : v < 0 ? 'negative' : '';
+        const metric = (v, d = 1) => '<b class="' + tone(v) + '">' + pct(v, d) + '</b>';
+        const date = (s, year = false) => zh ? ((year ? s.slice(0, 4) + '年' : '') + (+s.slice(5, 7)) + '月' + (+s
+            .slice(-2)) + '日') : new Date(s + 'T12:00:00Z').toLocaleDateString(t('en-US', 'zh-CN'), {
+            year: year ? 'numeric' : undefined,
+            month: zh ? 'numeric' : 'short',
+            day: 'numeric',
+            timeZone: 'UTC'
+        });
+        const factor = () => factors[scenario],
+            fv = x => x.fair > 0 ? x.fair * factor() : null,
+            far = x => x.target > 0 ? x.target * factor() : null;
+        const rel = (x, value = fv(x)) => value > 0 ? 100 * (value / x.close - 1) : null;
+
+        const name = x => esc(x.name);
+        const quarter = q => zh ? window.Mandarin.quarter(q) : q;
+        const fairTitle = () => quarter(data.near) + t(' fair value', '公允价值');
+        const targetTitle = () => quarter(data.active) + t(' target', '目标价');
+        const multiple = n => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2) + '×';
+        const logo = (x, sm = false) => '<span aria-hidden="true" class="logo' + (sm ? ' sm' : '') + '">' + (x.pic ?
+            '<img alt="" src="' + esc(x.pic) + '">' : esc(x.ticker.slice(0, 2))) + '</span>';
+        const star = x => sb('save', x.ticker, 'star', saved.has(x.ticker) ? t('Remove from watchlist', '移出自选股') : t(
+            'Add to watchlist', '加入自选股'), 'star', pressed(saved.has(x.ticker)));
+        const ticker = x => esc(x.ticker);
+
+        function signal(x) {
+            const defs = {
+                'Rebound': ['rebound', t('Oversold rebound', '超卖反弹')],
+                'Blue exit': ['rise', t('Early exit', '刚脱离超卖区')],
+                'Oversold': ['down', t('Oversold', '超卖')],
+                'Overbought': ['trend', t('Overbought', '超买')],
+                'Upper exit': ['fall', t('Upper exit', '脱离超买区')],
+                'Rollover': ['fall', t('Rollover', '冲高回落')],
+                'Neutral': ['mark', t('Neutral', '中性')]
+            };
+            const [ic, word] = defs[x.state] || defs.Neutral;
+            return '<span class="sign ' + (x.state === 'Neutral' ? 'neutral' : ['Overbought', 'Upper exit',
+                'Rollover'].includes(x.state) ? 'hot' : '') + '">' + icon(ic) + word + '</span>'
+        }
+        const marketText = {
+            'Mixed breadth': '市场分化',
+            'Coverage incomplete': '数据覆盖不足',
+            'Broad oversold value': '市场普遍超卖且估值偏低',
+            'Broad overbought premium': '市场普遍超买且估值偏高',
+            'Mega caps oversold': '超大盘股超卖',
+            'Mega caps overbought': '超大盘股超买',
+            'Broad tech rollover': '科技股普遍冲高回落',
+            'Broad tech recovery': '科技股普遍反弹',
+            'Mixed trend': '市场趋势分化',
+            'Hold directional rankings for data review': '数据待核实，暂缓方向性排名',
+            'Stretched and weakening. Flag all longs for review': '涨幅过大且趋势转弱，所有做多信号均需复核',
+            'Weak tape. Treat longs as watch-only': '市场偏弱，做多信号仅供观察',
+            'Stretched upside. Review long exposure and wait for weakness': '涨幅过大，请复核多头敞口并等待转弱信号',
+            'Firm tape. Treat shorts as watch-only': '市场偏强，做空信号仅供观察',
+            'Stretched downside. Look for recovery confirmation': '跌幅过大，等待反弹确认'
+        };
+
+        function meta() {
+            const fmt = new Intl.DateTimeFormat(zh ? 'zh-CN' : 'en-US', {
+                timeZone: 'America/Toronto',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hourCycle: 'h23'
+            });
+            const old = failed || Date.now() - Date.parse(data.run) > 3 * 86400000;
+            return '<div class="row meta" data-scan="' + esc(data.run) + '" data-close="' + data.usClose + '">' +
+                icon('date') + '<time>' + t('US close · ', '美股收盘 · ') + date(data.usClose, true) +
+                '</time><i class="sep"></i>' + data.stocks.length + t(' listings', ' 只股票') +
+                (data.preview ? '<span class="preview">' + t('Local preview', '本地预览') + '</span>' : '') +
+                '<span class="scantime">' + t('Scanned ', '扫描时间 ') + fmt.format(new Date(data.run)) + t(' Toronto',
+                    '（多伦多）') + '</span>' +
+                (old ? '<span class="risk">' + t('Showing the last available scan', '显示上次可用的扫描结果') + '</span>' : '') +
+                (failed ? tag('retry', '', t('Retry', '重试'), 'retry') : '') + '</div>'
+        }
+
+        function breadth() {
+            const m = data.market,
+                current = m.groups[groups[0]];
+            const {
+                n,
+                long: cold,
+                short: hot
+            } = current, mega = m.up;
+            const b = (cap, count, total, c = '') => '<span><small>' + cap + '</small><b class="' + c + '">' + count +
+                ' / ' + total + '</b></span>';
+            const items = '<span><i class="tagicon">' + icon('bars') + '</i>' + esc(t(m.label, marketText[m.label] ||
+                '市场概况')) + '</span>' + b(t('Oversold & below fair value', '超卖且低于公允价值'), cold, n, 'blue') + b(t(
+                'Overbought & above fair value', '超买且高于公允价值'), hot, n, 'warm') + b(t('Mega caps above EMA 9',
+                '站上9日均线的科技巨头'), mega, m.mega_n) + icon('down');
+            const symbols = ['SPY', 'QQQ', 'IWM', ...data.mega];
+
+            const labels = [quarter(data.near), quarter(data.active), t('One per issuer', '每家公司一次'), t('US listings',
+                '美国上市'), t('Mega caps', '超大盘股')];
+            const heads = [t('Base scenario', '基准情景'), t('Eligible', '符合条件'), t('Oversold + below fair', '超卖且低估'), t(
+                'Overbought + above fair', '超买且高估'), t('Rebounds', '反弹'), t('Rollovers', '冲高回落')];
+            const table = '<div class="scroller"><table><thead><tr>' + heads.map(h => '<th scope="col">' + h +
+                '</th>').join('') + '</tr></thead><tbody>' + groups.map((key, i) => {
+                const g = m.groups[key];
+                return '<tr><td>' + labels[i] + '</td><td>' + g.n + '</td>' + ['long', 'short', 'bounce',
+                    'roll'
+                ].map(k => '<td>' + g[k] + '<span>' + (g.n ? (100 * g[k] / g.n).toFixed(1) + '%' : '—') +
+                    '</span></td>').join('') + '</tr>';
+            }).join('') + '</tbody></table></div>';
+            const notes = t(mega + ' of ' + m.mega_n + ' mega caps and ' + m.above + ' of ' + m.etfs +
+                ' ETFs closed above their 9-day EMA. ' + n + ' of ' + m.possible +
+                ' listings have a current fair value.', m.mega_n + ' 只超大盘股中有 ' + mega + ' 只、' + m.etfs +
+                ' 只 ETF 中有 ' + m.above + ' 只收于9日指数均线上方。' + m.possible + ' 只股票中有 ' + n + ' 只具备当季公允价值。');
+            const trend = symbols.map(k => {
+                const [change, up] = data.indices[k];
+                return '<span><b>' + esc(k) + '</b>' + metric(change, 2) + '<small class="trend">' + (up ? t(
+                    'Above', '高于') : t('At/below', '不高于')) + ' EMA9</small></span>'
+            }).join('');
+            return '<section class="panel market">' + tag('breadth', '', items, 'marketline', 'aria-expanded="' +
+                    expanded + '" aria-controls="breadth"') + '<div class="breadth" id="breadth" ' + (expanded ? '' :
+                    'hidden') + '><p>' + notes + ' <b>' + esc(t(m.guard, marketText[m.guard] || '')) + '</b></p>' +
+                table + '<div class="quotes">' + trend + '</div></div></section>';
+        }
+
+        function company(x) {
+            return logo(x) + '<div class="grow"><div class="row" style="gap:5px"><h2 class="titleName" title="' +
+                name(x) + '">' + name(x) + '</h2>' + star(x) + '</div><div class="symbol">' + ticker(x) + ' · ' + esc(
+                    x.tv.split(':')[0]) + '</div></div>' + ('<div class="quote"><strong>' + money(x.close, x) +
+                    '</strong> <small>' + x.unit + '</small>' + metric(x.change, 2) + '</div>')
+        }
+
+        function modes() {
+            return '<div class="picker scenario" role="group" aria-label="' + t('Valuation scenario', '估值情景') + '">' +
+                [t('Base', '基准'), t('Bull', '乐观'), t('Bull+', '更乐观')].map((v, i) => tag('scenario', i, v, '', pressed(
+                    i === scenario) + ' ' + label(t('Target multiplier ', '目标价系数 ') + factors[i] + '×'))).join('') +
+                '</div>'
+        }
+
+        function explanation(x) {
+            const a = x.touch,
+                day = date(x.date);
+            const ema = (price, k) => t((x.close > price ? 'above' : x.close === price ? 'at' : 'below') + ' the ' +
+                k + '-day EMA', (x.close > price ? '高于' : x.close === price ? '等于' : '低于') + k + '日指数均线');
+            const how = t('The ' + day + ' close was ' + ema(x.fast, 9) + ' and ' + ema(x.ema, 50) + '.', day +
+                '收盘价' + ema(x.fast, 9) + '，' + ema(x.ema, 50) + '。');
+            if (!a) return how;
+            const side = a.side === 'high',
+                at = '<b>' + money(a.price, x) + '</b>',
+                close = money(a.close, x);
+            const first = t('On ' + date(a.date) + ', ' + ticker(x) + ' touched the ' + (side ? 'overbought' :
+                'oversold') + ' band at ' + at + ' and closed at ' + close + '.', date(a.date) + (side ?
+                '最高价' : '最低价') + at + '触及' + (side ? '超买' : '超卖') + '区，当日收于' + close + '。');
+            if (!a.age) return first + t(' ', '') + how;
+            const age = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'][a.age] ||
+                String(a.age);
+            return first + t(' ' + age[0].toUpperCase() + age.slice(1) + (a.age === 1 ? ' session' : ' sessions') +
+                ' later, on ' + day + ', it closed ' + ema(x.fast, 9) + ' and ' + ema(x.ema, 50) + '.', a.age +
+                ' 个交易日后，' + how)
+        }
+
+        function movement(x) {
+            if (x.move == null || !x.moveDate) return row(t('9-day EMA', '9日指数均线'), money(x.fast, x));
+            const d = date(x.moveDate);
+            return row(x.touch.side === 'low' ? t('Rebound from ' + d + ' low', '自' + d + '低点反弹') : t('Change from ' +
+                d + ' high', '自' + d + '高点变化'), metric(x.move));
+        }
+
+        function row(key, val) {
+            return '<div class="spread"><span class="dim">' + key + '</span><b>' + val + '</b></div>'
+        }
+
+        function insight(x) {
+            const gap = rel(x),
+                end = far(x),
+                s = gap != null ? '<span class="chip ' + tone(gap) + '">' + icon(gap >= 0 ? 'rise' : 'fall') + pct(
+                    gap) + '</span>' : '';
+            return '<aside class="panel insight"><h2>' + icon('target') + t('ASTRA valuation', 'ASTRA 估值') + '</h2>' +
+                modes() + '<div><div class="dim">' + fairTitle() + '</div><div class="bigval"><strong>' + money(fv(x),
+                    x) + '</strong>' + s + '</div><div class="spread subval"><span class="dim">' + targetTitle() +
+                '</span><div class="row"><b>' + money(end, x) + '</b><em class="' + tone(rel(x, end)) + '">' + pct(
+                    rel(x, end)) + '</em></div></div></div><div class="signal">' + signal(x) + '<p>' + explanation(
+                x) + '</p><div class="metrics">' + movement(x) + row(t('50-day EMA', '50日指数均线'), money(x.ema, x)) +
+                row('<span ' + label(t('Average daily range over the last 14 sessions', '近14个交易日的平均日内振幅')) + '>' + t(
+                    'ADR multiple', 'ADR 倍数') + '</span>', multiple(x.signed)) + row(t('Mirrored depth', '镜像深度'),
+                    multiple(x.depth)) + '</div></div>' + tag('notes', '', t('How to read this setup', '如何解读当前信号') +
+                    icon('arrow'), 'footbtn') + '</aside>'
+        }
+
+        function keys() {
+            return [
+                ['price', t('Close', '收盘价')],
+                ['fair', t('Fair value', '公允价值')],
+                ['ema', t('50-day EMA', '50日均线')],
+                ['cold', t('Oversold', '超卖区')],
+                ['hot', t('Overbought', '超买区')]
+            ]
+        }
+
+        function chartBody(x, large = false) {
+            const periods = [1, 3, 6, 12].map(n => tag('period', n, zh ? (n === 12 ? '近1年' : n === 6 ? '近半年' : '近' +
+                n + '月') : (n === 12 ? '1Y' : n + 'M'), 'mini', pressed(n === period))).join('');
+
+            const tv =
+                '<a class="tv" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/chart/?symbol=' +
+                encodeURIComponent(x.tv) + '">' + icon('rise') + 'TradingView</a>';
+            return '<div class="chartTools spread"><div class="row ranges">' + periods +
+                '</div><div class="row right">' + tv + (!large ? '<i class="sep"></i>' + sb('expand', '', 'expand', t(
+                    'Expand chart', '放大图表')) : '') +
+                '</div></div><div class="frame"><div class="plot" role="img" aria-label="' + ticker(x) + ' ' + t(
+                    'Daily closing prices and ADR bands. Use the left and right arrow keys to explore.',
+                    '每日收盘价与 ADR 区间。使用左右方向键查看历史数据。') +
+                '" tabindex="0"></div><div class="pop" aria-live="polite"></div></div><div class="row legends">' +
+                keys().map(([k, v]) => tag('layer', k, '<i class="key ' + k + '"></i>' + v, '', pressed(layers[k]) + (
+                    k === 'fair' && !fv(x) ? ' disabled' : ''))).join('') + '</div>'
+        }
+
+        function spotlight(x) {
+            return '<section class="focus" id="spotlight"><div class="panel chartPanel"><div class="row charthead">' +
+                company(x) + '</div><div class="closeline"><span>' + esc(x.description) + '</span><time>' + t(
+                    'Close · ', '收盘 · ') + date(x.date, true) + '</time></div><div class="spread phoneSignal">' +
+                signal(x) + '<div class="row"><span class="dim">' + t('Fair value', '公允价值') + '</span><b>' + money(fv(
+                    x), x) + '</b>' + metric(rel(x)) + '</div></div>' + chartBody(x) + '</div>' + insight(x) +
+                '</section>'
+        }
+
+        // Only request a series after the listing becomes the active chart. Pin the
+        // date and final price to the summary so a partial cache refresh cannot mix scans.
+        async function loadChart(x) {
+            const key = x.ticker,
+                source = data;
+            if (inFlight.has(key) || failedCharts.has(key) || chartsByTicker.has(key)) return;
+            inFlight.add(key);
+            try {
+                const bars = await read('charts/' + source.date + '/' + encodeURIComponent(key) + '.json');
+                const last = bars.at(-1);
+                if (bars.length < 2 || bars.length > 254 || last[0] !== x.date || Math.abs(last[3] - x.close) >
+                    1e-5 ||
+                    !bars.every((a, i) => a.length === 7 && session.test(a[0]) && (!i || bars[i - 1][0] < a[0]) &&
+                        a.slice(3).every(number) && a[3] > 0 && a[4] > 0 && a[5] >= 0)) throw Error(
+                    'Inconsistent chart');
+                if (source === data) chartsByTicker.set(key, bars);
+            } catch {
+                if (source === data) failedCharts.add(key)
+            } finally {
+                if (source === data) {
+                    inFlight.delete(key);
+                    if (active && selected?.ticker === key) charts();
+                }
+            }
+        }
+        // The chart geometry follows the scanner's mirrored cloud. State, touch,
+        // EMA, daily ranges and valuation inputs are supplied by the morning scan.
+        function paint(el) {
+            const x = selected,
+                w = Math.round(el.clientWidth),
+                h = Math.round(el.clientHeight);
+            if (!active || !x || !w || !h || !el.isConnected) return;
+            const series = chartsByTicker.get(x.ticker);
+            el.nextElementSibling.classList.remove('on');
+            if (!series) {
+                const problem = failedCharts.has(x.ticker);
+                el.className = 'plot ' + (problem ? 'failed' : 'loading');
+                el.innerHTML = problem ? t('Chart unavailable for this close.', '本次收盘暂无图表。') + tag('reload', '', t(
+                    'Retry chart', '重新加载图表')) : t('Loading chart…', '正在加载图表…');
+                loadChart(x);
+                return;
+            }
+            el.className = 'plot';
+            el._size = w + 'x' + h;
+            const small = w < 500,
+                right = w - (small ? 53 : 70),
+                top = 18,
+                bot = h - 30,
+                left = 7,
+                span = right - left,
+                hh = bot - top;
+            const d0 = new Date(x.date + 'T00:00:00Z');
+            d0.setUTCMonth(d0.getUTCMonth() - period);
+            const cutoff = d0.toISOString().slice(0, 10),
+                b = series.slice(Math.max(0, Math.min(series.length - 2, series.findIndex(r => r[0] >= cutoff)))),
+                n = b.length;
+            const cx = i => left + span * i / (n - 1),
+                range = (a, i, side) => {
+                    let m = a[4],
+                        u = (m + Math.sqrt(m * m + 4 * i * m * a[5])) / 2,
+                        down = 2 * m - u;
+                    return side === 'hot' ? u : down > 0 && down >= a[6] ? down : null
+                };
+            let lo = Infinity,
+                hi = -Infinity;
+
+            function accept(v) {
+                if (v > 0) {
+                    lo = Math.min(lo, v);
+                    hi = Math.max(hi, v)
+                }
+            }
+            b.forEach(a => {
+                accept(a[3]);
+                accept(a[2]);
+                accept(a[1]);
+                if (layers.ema) accept(a[4]);
+                for (let side of ['cold', 'hot'])
+                    if (layers[side])
+                        for (let k = 7; k <= 13; k++) accept(range(a, k, side))
+            });
+            if (x.touch) accept(x.touch.price);
+            const fair = layers.fair && fv(x);
+            if (fair) accept(fair);
+            const pad = Math.max((hi - lo) * .07, hi * .006);
+            lo = Math.max(0, lo - pad);
+            hi += pad;
+            const cy = p => bot - (p - lo) / (hi - lo) * hh;
+            const pos = (x, y) => x.toFixed(2) + ',' + y.toFixed(2);
+            const path = (d, stroke, sw, fill = "none", more = '') => '<path d="' + d + '" fill="' + fill +
+                '" stroke="' + stroke + '" stroke-width="' + sw +
+                '" stroke-linecap="round" stroke-linejoin="round" ' + more + '/>';
+            const line = (x1, y1, x2, y2, c, sw = 1, dash = '') => path('M' + pos(x1, y1) + 'L' + pos(x2, y2), c, sw,
+                'none', dash ? 'stroke-dasharray="' + dash + '"' : '');
+            const text = (x, y, v, c = 'var(--faint)', sz = 11, anchor = 'start', wt = dark ? 450 : 560) =>
+                '<text x="' + x + '" y="' + y + '" font-size="' + sz + '" font-weight="' + wt + '" fill="' + c +
+                '" text-anchor="' + anchor + '">' + esc(v) + '</text>';
+            const circle = (a, p, r, c, s = 'none', sw = 0) => '<circle cx="' + a + '" cy="' + p + '" r="' + r +
+                '" fill="' + c + '" stroke="' + s + '" stroke-width="' + sw + '"/>';
+            const rect = (x, y, w, h, c, r) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h +
+                '" fill="' + c + '" rx="' + r + '"/>';
+            let svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" aria-hidden="true">';
+            const fvY = fair ? cy(fair) : -1000,
+                closeY = cy(x.close);
+            let amount = (hi - lo) / (hh / 54),
+                base = 10 ** Math.floor(Math.log10(amount)),
+                step = base * ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(a => a >= amount / base) || 10);
+            const axv = v => (v > 9999 ? (v / 1000).toFixed(1) + 'k' : Number(v.toFixed(step >= 1 ? 1 : step >= .1 ?
+                2 : 3)).toLocaleString('en-US', {
+                maximumFractionDigits: 3
+            }));
+            for (let p = Math.ceil(lo / step) * step; p < hi; p += step) {
+                let y = cy(p);
+                svg += line(left, y, right, y, 'var(--grid)', 1, '3 4');
+                if ((!layers.price || Math.abs(y - closeY) > 19) && (!fair || Math.abs(y - fvY) > 18)) svg += text(
+                    right + 10, y + 4, axv(p), 'var(--muted)', small ? 10.3 : 11.7);
+            }
+            const tickgap = small ? 72 : 99,
+                count = Math.max(2, Math.floor(span / tickgap) + 1);
+            for (let j = 0; j < count; j++) {
+                let i = Math.round((n - 1) * j / (count - 1)),
+                    a = cx(i);
+                if (j && j !== count - 1) svg += line(a, top, a, bot, 'var(--grid)', .8, '3 5');
+                svg += text(a, h - 7, date(b[i][0]), 'var(--muted)', small ? 10.3 : 11.7, j === 0 ? 'start' :
+                    'middle');
+            }
+
+            function stroke(get, c, sw, extras = '') {
+                let p = '',
+                    lift = true;
+                b.forEach((bar, i) => {
+                    let v = get(bar);
+                    if (v == null) {
+                        lift = true;
+                        return
+                    }
+                    p += (lift ? 'M' : 'L') + pos(cx(i), cy(v));
+                    lift = false
+                });
+                if (p) svg += path(p, c, sw, 'none', extras);
+            }
+            for (let side of ['hot', 'cold']) {
+                if (!layers[side]) continue;
+                let hot = side === 'hot';
+                let colors = hot ? ['#ffbb62', '#ffa252', '#fa8651', '#fa7151', '#ef5954', '#e54451'] : ['#75cdfc',
+                    '#50b5ff', '#409afe', '#307ff6', '#3e67ed', '#4855dc'
+                ];
+                if (!dark) colors = hot ? ['#ffb11a', '#ff8b17', '#ff671a', '#ff4524', '#f42b32', '#e0163d'] : [
+                    '#41c4ff', '#18aaff', '#158bff', '#116bff', '#2148f2', '#392ad8'
+                ];
+                const contours = hot ? ['#a84d00', '#c65d00', '#c04405', '#be310c', '#b72018', '#b71727', '#a80b2b'] :
+                    ['#0068a0', '#006cc9', '#0058cc', '#0048c2', '#193ac9', '#2926b7', '#2616a7'];
+                for (let k = 7; k < 13; k++) {
+                    let up = [],
+                        dn = [];
+
+                    function shade() {
+                        if (up.length > 1) svg += path('M' + up.concat(dn.reverse()).join('L') + 'Z', 'none', 0,
+                            colors[k - 7], 'opacity="' + (dark ? .28 : .54) + '"');
+                        up = [];
+                        dn = []
+                    }
+                    b.forEach((bar, i) => {
+                        let v = range(bar, k, side),
+                            v2 = range(bar, k + 1, side);
+                        if (v == null || v2 == null) {
+                            shade();
+                            return
+                        }
+                        up.push(pos(cx(i), cy(v)));
+                        dn.push(pos(cx(i), cy(v2)))
+                    });
+                    shade()
+                }
+                for (let k = 7; k <= 13; k++) {
+                    let edge = k === 7 || k === 13;
+                    if (!dark) stroke(bar => range(bar, k, side), contours[k - 7], edge ? 2.05 : .95, edge ? '' :
+                        'stroke-dasharray="4 4" opacity=".84"');
+                    else stroke(bar => range(bar, k, side), k === 7 ? (hot ? '#ee8929' : '#269ef3') : colors[k - 8],
+                        edge ? 1.55 : .7, edge ? 'opacity=".93"' : 'stroke-dasharray="3 4" opacity=".7"')
+                }
+            }
+            if (layers.ema) stroke(a => a[4], 'var(--ema)', dark ? 1.6 : 2.2, dark ? 'opacity=".92"' : '');
+            if (fair) {
+                if (!dark) svg += line(left, fvY, right, fvY, 'white', 4.2, '7 5');
+                svg += line(left, fvY, right, fvY, 'var(--fv)', dark ? 1.65 : 2.35, dark ? '6 5' : '7 5')
+            }
+            if (layers.price) {
+                stroke(a => a[3], 'var(--card)', dark ? 4.6 : 5.7, dark ? 'opacity=".73"' : '');
+                stroke(a => a[3], 'var(--price)', dark ? 2.65 : 3.1);
+                svg += circle(right, closeY, 4.6, 'var(--price)', 'var(--card)', 1.6)
+            }
+
+            function axisTag(v, y, c) {
+                let value = fmt(v, x),
+                    sz = small ? 10.5 : 11.6;
+                if (value.length > (small ? 6 : 9)) sz = 9;
+                if (value.length > 9) value = axv(v);
+                return rect(right + 5, y - 10.8, w - right - 6, 21.6, c, 5) + text((w + right + 4) / 2, y + 4, value,
+                    'white', sz, 'middle', 650)
+            }
+            if (layers.price) svg += axisTag(x.close, closeY, dark ? '#193b64' : '#0b1a30');
+            if (fair) {
+                let tagY = fvY;
+                if (layers.price && Math.abs(tagY - closeY) < 24) tagY = closeY + (fvY < closeY ? -24 : 24);
+                tagY = Math.min(bot, Math.max(12, tagY));
+                if (tagY !== fvY) svg += line(right, fvY, right + 6, tagY, 'var(--fv)', 1.25);
+                svg += axisTag(fair, tagY, dark ? '#087e75' : '#00634d');
+                let cap = t('Fair value', '公允价值'),
+                    cw = dark ? (zh ? 57 : 65) : (zh ? 61 : 72);
+                let ly = fvY - 6;
+                if (ly < 19) ly = fvY + 16;
+                svg += rect(left, ly - 13, cw, 17, 'var(--card)', 4) + text(left + 4, ly, cap, 'var(--fv)', dark ?
+                    11 : 12, 'start', 650)
+            }
+            const touch = x.touch,
+                upper = touch?.side === 'high';
+            const a = touch ? b.findIndex(p => p[0] === touch.date) : -1;
+            if (a >= 0 && layers[upper ? 'hot' : 'cold']) {
+                const px = cx(a),
+                    py = cy(touch.price),
+                    cap = (upper ? t('Upper touch', '触及超买区') : t('Cloud touch', '触及超卖区')) + ' · ' + money(touch.price,
+                        x);
+                const len = Math.min(right - left - 12, (zh ? 78 : 85) + money(touch.price, x).length * 6.5);
+                const color = upper ? 'var(--red)' : 'var(--blue)';
+                let y = py + (upper ? -27 : 27);
+                if (Math.abs(y - fvY) < 15) y = py + (upper ? 27 : -27);
+                y = Math.max(top, Math.min(bot - 4, y));
+                const end = Math.max(len + left, Math.min(px - 17, right - 10));
+                svg += line(px, cy(b[a][3]), px, py, color, 1.2, '3 3') + circle(px, py, 4, color, 'var(--card)',
+                1.6);
+                svg += path('M' + pos(px, py) + 'L' + pos(end, y), color, dark ? 1.15 : 1.7);
+                svg += rect(end - len, y - 11, len, 22, upper ? (dark ? '#632610' : '#a5340b') : (dark ? '#17365e' :
+                    '#143f96'), 5) + text(end - len / 2, y + 3.8, cap, dark ? color : 'white', dark ? 10.8 : 11.2,
+                    'middle', dark ? 630 : 650)
+            }
+            svg += '<g class="cursor" style="display:none"><path d="M0 ' + top + ' V' + bot +
+                '" stroke="var(--muted)" stroke-dasharray="4 3"/><circle r="4" fill="var(--ink)" stroke="var(--card)" stroke-width="2"/></g></svg>';
+            el.innerHTML = svg;
+            let idx = n - 1,
+                cursor = el.querySelector('.cursor'),
+                pop = el.nextElementSibling;
+
+            function show(i) {
+                idx = Math.max(0, Math.min(i, n - 1));
+                let a = b[idx],
+                    xpos = cx(idx);
+                cursor.style.display = '';
+                cursor.setAttribute('transform', 'translate(' + xpos + ' 0)');
+                cursor.querySelector('circle').setAttribute('cy', cy(a[3]));
+                pop.classList.add('on');
+                pop.innerHTML = '<b>' + date(a[0], true) + '</b>' + [
+                    [t('Close', '收盘价'), a[3]],
+                    [t('High', '最高价'), a[1]],
+                    [t('Low', '最低价'), a[2]],
+                    [t('EMA 50', '50日均线'), a[4]],
+                    [t('Blue edge', '超卖区上沿'), range(a, 7, 'cold')],
+                    [t('Upper edge', '超买区下沿'), range(a, 7, 'hot')]
+                ].filter(([, v]) => number(v)).map(([label, val]) => '<div>' + label + '<b>' + money(val, x) +
+                    '</b></div>').join('');
+                let width = pop.offsetWidth;
+                pop.style.left = Math.max(0, Math.min(w - width, xpos + width + 16 > w ? xpos - width - 12 : xpos +
+                    12)) + 'px';
+                pop.style.top = '8px'
+            }
+
+            function clear() {
+                cursor.style.display = 'none';
+                pop.classList.remove('on')
+            }
+            el.onpointermove = el.onpointerdown = e => show(Math.round((e.clientX - el.getBoundingClientRect().left -
+                left) / span * (n - 1)));
+            el.onpointerleave = e => {
+                if (e.pointerType !== 'touch') clear()
+            };
+            el.onblur = clear;
+            el.onkeydown = e => {
+                if (e.key === 'Escape' && pop.classList.contains('on')) {
+                    e.preventDefault();
+                    clear()
+                } else if (e.key === 'Home' || e.key === 'End') {
+                    e.preventDefault();
+                    show(e.key === 'Home' ? 0 : n - 1)
+                } else if (['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                    e.preventDefault();
+                    show(idx + (e.key === 'ArrowLeft' ? -1 : 1))
+                }
+            }
+        }
+        const resize = new ResizeObserver(items => items.forEach(({
+            target
+        }) => {
+            if (target._size !== target.clientWidth + 'x' + target.clientHeight) paint(target)
+        }));
+
+        function charts() {
+            resize.disconnect();
+            chartList = all('.plot');
+            for (let el of chartList) {
+                paint(el);
+                resize.observe(el)
+            }
+        }
+
+        function entries(key) {
+            const xs = stocks.filter(x => {
+                if (key === 'focus') return focus.includes(x.group);
+                if (key === 'saved') return saved.has(x.ticker);
+                if (key === 'over') return x.warm;
+                if (key === 'roll') return x.fading;
+                if (key === 'watch') return ['Blue watch', 'Upper watch'].includes(x.group);
+                return key === 'all' || key === x.group;
+            });
+            if (sortBy) {
+                let value = x => ({
+                    nm: x.ticker,
+                    state: x.state,
+                    p: x.close,
+                    c: x.change,
+                    f: fv(x),
+                    r: rel(x),
+                    a: far(x)
+                } [sortBy]);
+                xs.sort((a, b) => {
+                    let p = value(a),
+                        q = value(b);
+                    return p == null ? (q == null ? 0 : 1) : q == null ? -1 : (typeof p === 'string' ? p
+                        .localeCompare(q) : p - q) * (ascending ? 1 : -1)
+                })
+            }
+
+            return xs;
+        }
+
+        function filters() {
+            const tabs = [
+                ['focus', t('Focus', '重点')],
+                ['Oversold', t('Oversold', '超卖')],
+                ['Early exit', t('Early exits', '刚脱离超卖区')],
+                ['Rebound', t('Rebounds', '反弹')],
+                ['over', t('Overbought', '超买')],
+                ['roll', t('Rollovers', '冲高回落')],
+                ['watch', t('Watch signals', '观察信号')],
+                ['saved', t('Watchlist', '自选股')],
+                ['all', t('All', '全部')]
+            ];
+            return '<nav class="filters" aria-label="' + t('Filter stocks', '筛选股票') + '">' + tabs.map(([key, s]) =>
+                tag('filter', key, s + ' <b>' + entries(key).length + '</b>', '', pressed(filter === key))).join(
+                '') + '</nav>'
+        }
+
+        function grid(xs) {
+            const heads = [
+                ['nm', t('Company', '公司')],
+                ['state', t('Signal', '信号')],
+                ['p', t('Close', '收盘价')],
+                ['f', fairTitle()],
+                ['r', t('To fair value', '至公允价值')],
+                ['a', targetTitle()],
+                ['c', t('Day change', '当日涨跌幅')]
+            ];
+            const sort = t('Sort by', '排序方式');
+            const mobile = '<div class="mobileSort"><label for="sort">' + sort +
+                '</label><select id="sort"><option value="">' + t('Scan order', '扫描顺序') + '</option>' + heads.map(([k,
+                    h
+                ]) => '<option value="' + k + '" ' + (k === sortBy ? 'selected' : '') + '>' + h + '</option>').join(
+                    '') + '</select>' + tag('reverse', '', ascending ? '↑' : '↓', '', label(t('Reverse order',
+                    '反向排序')) + (sortBy ? '' : ' disabled')) + '</div>';
+            const hdr = '<div class="spread filterbar"><h2>' + t('Stock screen', '个股筛选') + '</h2>' + filters() +
+                mobile + '</div>';
+            let inside;
+            if (!xs.length) inside = '<p role="status" class="empty">' + (filter === 'saved' ? t(
+                'Star a stock to see it here.', '添加自选股后即可在这里查看。') : t(
+                'No matching signals. Try All or adjust the filters.', '没有匹配信号，请查看全部股票或调整筛选条件。')) + '</p>';
+            else {
+                let th = heads.map(([k, title]) => '<th scope="col" aria-sort="' + (sortBy === k ? (ascending ?
+                    'ascending' : 'descending') : 'none') + '">' + tag('sort', k, title + (sortBy === k ?
+                    ascending ? ' ↑' : ' ↓' : icon('sort'))) + '</th>').join('');
+                inside = '<div class="scroller"><table><thead><tr>' + th + '<th></th></tr></thead><tbody>' + xs.map(
+                        x => '<tr data-act="stock" data-key="' + ticker(x) + '" aria-current="' + (x === selected) +
+                        '"><td>' + tag('stock', x.ticker, logo(x, true) + '<b>' + ticker(x) + '<small>' + date(x
+                            .date) + '</small></b><span>' + name(x) + '</span>', 'stockopen', label(t(
+                                'Show chart for ', '查看图表 ') + x.ticker)) + '</td><td>' + signal(x) + '</td><td>' +
+                        money(x.close, x) + '</td><td data-label="' + t('Fair value', '公允价值') + '">' + money(fv(x),
+                        x) + '</td><td data-label="' + t('Gap', '空间') + '">' + metric(rel(x)) + '</td><td>' + money(
+                            far(x), x) + '</td><td>' + metric(x.change, 2) + '</td><td>' + star(x) + '</td></tr>')
+                    .join('') + '</tbody></table></div>';
+            }
+
+            return '<section class="screen panel">' + hdr + inside + '</section>';
+        }
+
+        function notes() {
+            const x = selected,
+                a = data.thresholds;
+            const txt = [
+                [ticker(x) + ' · ' + name(x), esc(x.description)],
+                [t('How the targets work', '目标价的计算方式'), t(
+                    'ASTRA has already weighted both targets by the company’s Base score. Bull and Bull+ multiply them by 1.25 and 1.5. Each gap uses the ' +
+                    date(x.date, true) + ' close in ' + x.unit + '. The dashed line shows the latest ' +
+                    quarter(data.near) + ' fair value across the chart.',
+                    'ASTRA 已按公司基准评分加权两个季度的目标价。乐观和更乐观情景分别按 1.25 和 1.5 倍计算。各项空间均以' + date(x.date, true) +
+                    '的收盘价（' + x.unit + '）为基准。水平虚线是最新的' + quarter(data.near) + '公允价值。')],
+                [t('What the clouds measure', '超买区与超卖区'), t(
+                    'The bands track 7× to 13× the 14-day average daily range (ADR) as a percentage of price. The lower band mirrors the upper band around the 50-day EMA. A low can touch the blue cloud even when the stock closes above it. The displayed ADR multiple uses the closing price.',
+                    '云带根据14日平均日内振幅（ADR）占股价的比例，绘出 7 至 13 倍的延伸区间。下方蓝色云带以50日指数移动平均线为中轴，与上方云带对称。即使收盘价高于蓝色云带，盘中低点也可能触及该区域。页面显示的 ADR 倍数按收盘价计算。'
+                    )],
+                [t('Reading ' + ticker(x), ticker(x) + ' 的信号依据'), explanation(x) + ' ' + t(
+                    'At the last close, the oversold edge was ' + money(x.lower, x) +
+                    ' and the overbought edge was ' + money(x.upper, x) + '.', '最近一个交易日的超卖区上沿为 ' + money(x
+                        .lower, x) + '，超买区下沿为 ' + money(x.upper, x) + '。')],
+
+                [t('Screening criteria', '筛选规则'), t(
+                    'Breadth counts closes in or beyond a band and on the corresponding side of fair value. The focus list requires at least ' +
+                    a.near + '% to fair value and ' + a.long + '% to the ' + quarter(data.active) +
+                    ' target on the lower side. Upper setups require ' + pct(-a.near, 0) + ' and ' + pct(a
+                        .short, 0) + ' or lower. Groups always use Base.',
+                    '市场广度统计收于云带内或越过云带，同时低于或高于公允价值的股票。下方重点信号要求距公允价值至少 ' + a.near + '%，距' + quarter(data
+                    .active) + '目标价至少 ' + a.long + '%。上方重点信号的两项空间须分别为 ' + pct(-a.near, 0) + ' 和 ' + pct(a
+                        .short, 0) + ' 或更低。分组始终使用基准情景。')],
+                [t('Daily signals', '日线信号'), t(
+                    'A rebound follows a lower touch within ten sessions, with the close above EMA9 and closes below EMA50 since the touch. A rollover follows an upper touch and a retreat below EMA9 while still above EMA50. The mirrored depth measures the lower cloud. Personal Base edits and live prices stay separate.',
+                    '近十个交易日内触及下轨，随后收盘站上9日均线且触及后收盘始终低于50日均线，属于超卖反弹。触及上轨后回落至9日均线下方且仍高于50日均线，属于冲高回落。镜像深度用于衡量下方云带。日线信号独立于自定义基准评分和实时股价。'
+                    )]
+            ];
+            return '<div class="notes">' + txt.map(([a, b]) => '<h3>' + a + '</h3><p>' + b + '</p>').join('') +
+                '</div>'
+        }
+
+        function openDialog(type) {
+            const box = $('modal');
+            dialogType = type;
+            const title = type === 'expand' ? ticker(selected) + ' · ' + t('Daily chart', '日线图') : t(
+                'Reading the screen', '如何解读筛选结果');
+            const content = type === 'expand' ? chartBody(selected, true) : notes();
+            box.className = type === 'expand' ? 'large' : '';
+            box.innerHTML = '<div class="spread dialoghead"><h2 id="dialogTitle">' + title + '</h2>' + sb('close', '',
+                'close', t('Close', '关闭'), 'close') + '</div>' + content;
+            host.toggleAttribute('data-modal', true);
+            if (!box.open) box.showModal();
+            box.querySelector('.close').focus();
+            charts()
+        }
+
+        function setDark(value) {
+            dark = value;
+            host.classList.toggle('dark', dark);
+            if (active && selected) charts()
+        }
+
+        function choose(xs) {
+            selected = xs.find(x => x.ticker === wanted) || xs.find(x => x.ticker === selected?.ticker) || xs[0];
+            if (selected && !layers.price && !layers.ema && !layers.hot && (!layers.cold || !selected.lower) && (!
+                    layers.fair || !fv(selected))) layers.price = true;
+        }
+
+        function render() {
+            if (!active) return;
+            const app = $('app');
+            if (!data) {
+                const day = new Date().toLocaleDateString(zh ? 'zh-CN' : 'en-CA', {
+                    timeZone: 'America/Toronto'
+                });
+                app.innerHTML = '<p class="empty" role="status">' + (failed ? esc(day) + ' · ' + t(
+                    'No verified scan available. ', '暂无已验证的扫描结果。') + tag('retry', '', t('Retry', '重试'),
+                    'retry') : t('Loading the latest scan…', '正在读取最新扫描结果…')) + '</p>';
+                return;
+            }
+            const companies = new Map(options.companies.map(x => [x.ticker, x]));
+            stocks = data.stocks.filter(x => companies.has(x.ticker) && (!options.matches || options.matches.has(x
+                .ticker))).map(x => {
+                const c = companies.get(x.ticker);
+                return {
+                    ...x,
+                    name: c.name,
+                    description: c.description,
+                    pic: c.logo
+                }
+            });
+            site.resultCount(stocks.length);
+            if (filter === 'focus' && !entries(filter).length && stocks.length && options.watchlistOnly) filter =
+                'all';
+            const xs = entries(filter);
+            choose(xs);
+            app.innerHTML = meta() + breadth() + (selected ? spotlight(selected) : '') + grid(xs) +
+                '<p class="bottom-note">' + t(
+                    'Signals use daily closes. Breadth and focus groups use Base. Live quotes and personal Base scores are available in cards and the table.',
+                    '信号以日线收盘价为准，市场广度和重点分组采用基准情景。公司卡片和详细表格可查看实时行情及个人基准评分。') + '</p>';
+            if ($('modal').open && !selected) $('modal').close();
+            if ($('modal').open) openDialog(dialogType);
+            charts();
+        }
+
+        function open(ticker) {
+            const found = stocks.find(x => x.ticker === ticker);
+            if (!found) return false;
+            wanted = ticker;
+            const link = new URL(location.href);
+            if (link.searchParams.has('market')) {
+                link.searchParams.set('market', ticker);
+                history.replaceState(history.state, '', link);
+            }
+            try {
+                localStorage.setItem('marketSelection_v1', wanted)
+            } catch {}
+            if (!entries(filter).includes(found)) filter = 'all';
+            render();
+            const top = $('spotlight');
+            top.tabIndex = -1;
+            top.focus({
+                preventScroll: true
+            });
+            top.scrollIntoView({
+                block: 'start'
+            });
+            return true;
+        }
+        root.addEventListener('change', e => {
+            if (e.target.id === 'sort') {
+                sortBy = e.target.value;
+                ascending = ['nm', 'state'].includes(sortBy);
+                render();
+                $('sort')?.focus({
+                    preventScroll: true
+                })
+            }
+        });
+        root.addEventListener('click', e => {
+            if (e.target === $('modal')) {
+                const r = e.target.getBoundingClientRect();
+                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e
+                    .target.close()
+            }
+            let el = e.target.closest('[data-act]');
+            if (!el) return;
+            let {
+                act,
+                key: k
+            } = el.dataset, scope = el.closest('dialog') ? '#modal ' : '#app ';
+            switch (act) {
+                case 'retry':
+                    load();
+                    break;
+                case 'reload':
+                    failedCharts.delete(selected.ticker);
+                    charts();
+                    break;
+                case 'breadth':
+                    expanded = !expanded;
+                    $('breadth').hidden = !expanded;
+                    el.setAttribute('aria-expanded', expanded);
+                    break;
+                case 'save':
+                    site.toggleWatchlist(k);
+                    break;
+                case 'stock':
+                    open(k);
+                    return;
+                case 'filter': {
+                    const before = el.getBoundingClientRect().top;
+                    filter = k;
+                    render();
+                    const after = root.querySelector('.filters [aria-pressed=true]');
+                    if (after) window.scrollBy(0, after.getBoundingClientRect().top - before);
+                    break;
+                }
+                case 'reverse':
+                    ascending = !ascending;
+                    render();
+                    break;
+                case 'sort':
+                    ascending = sortBy === k ? !ascending : k === 'nm' || k === 'state';
+                    sortBy = k;
+                    render();
+                    break;
+                case 'scenario':
+                    site.applyMultiple([20, 25, 30][+k]);
+                    break;
+                case 'notes':
+                case 'expand':
+                    openDialog(act);
+                    return;
+                case 'close':
+                    $('modal').close();
+                    return;
+                case 'layer':
+                    layers[k] = !layers[k];
+                    if (!layers.price && !layers.ema && !layers.hot && (!layers.cold || !selected.lower) && (!
+                            layers.fair || !fv(selected))) layers.price = true;
+                    chartUpdate();
+                    break;
+                case 'period':
+                    period = +k;
+                    chartUpdate();
+                    break;
+            }
+            if (el.tagName === 'BUTTON' && !el.isConnected) {
+                const match = all(scope + '[data-act="' + act + '"]').find(y => y.dataset.key === k);
+                if (match) match.focus({
+                    preventScroll: true
+                })
+            }
+        });
+
+        function chartUpdate() {
+            all('[data-act="period"]').forEach(button => button.setAttribute('aria-pressed', +button.dataset.key ===
+                period));
+            all('[data-act="layer"]').forEach(button => button.setAttribute('aria-pressed', layers[button.dataset
+                .key]));
+            charts()
+        }
+        $('modal').addEventListener('close', () => {
+            host.removeAttribute('data-modal');
+            $('modal').replaceChildren();
+            dialogType = '';
+            charts()
+        });
+        async function load() {
+            if (pending) return;
+            pending = true;
+            try {
+                const next = await read('index.json');
+                if (!valid(next) || (data && Date.parse(next.run) < Date.parse(data.run))) throw Error(
+                    'Ineligible snapshot');
+                if (!data || JSON.stringify(next) !== JSON.stringify(data)) {
+                    data = next;
+                    chartsByTicker.clear();
+                    inFlight.clear();
+                    failedCharts.clear();
+                    if (wanted && data.stocks.some(x => x.ticker === wanted && !focus.includes(x.group))) filter =
+                        'all';
+                    if (!data.stocks.some(x => focus.includes(x.group))) filter = 'all';
+                }
+                failed = false;
+            } catch {
+                failed = true
+            } finally {
+                pending = false;
+                lastRefresh = Date.now();
+                render()
+            }
+        }
+
+        function refresh(next) {
+            const entering = !active;
+            active = true;
+            const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, [...next.starred], next
+                .matches && [...next.matches], next.companies.map(x => x.ticker)
+            ]);
+            if (!entering && signature === version) {
+                if (Date.now() - lastRefresh > 300000) load();
+                return;
+            }
+            if (next.matches || (next.watchlistOnly && !options?.watchlistOnly)) filter = 'all';
+            options = next;
+            signature = version;
+            saved = next.starred;
+            scenario = factors.indexOf(next.factor);
+            zh = next.language === 'zh-CN';
+            host.lang = next.language;
+            dark = !document.body.classList.contains('light-mode');
+            host.classList.toggle('dark', dark);
+            render();
+            if ((!data && !failed) || Date.now() - lastRefresh > 300000) load();
+        }
+
+        function hide() {
+            active = false;
+            resize.disconnect();
+            if ($('modal').open) $('modal').close()
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (active && !document.hidden && Date.now() - lastRefresh > 300000) load();
+        });
+        return {
+            refresh,
+            hide,
+            setDark,
+            open,
+            modalOpen: () => $('modal').open
+        };
+    }
+    return {
+        create
+    };
+})();

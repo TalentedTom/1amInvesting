@@ -527,3 +527,23 @@ details[open] > summary .valuation-arrow { transform:translateY(2px) rotate(225d
     .valuation-fold { width:26px; }
     .valuation-header { padding-left:6px; }
 }
+
+/* The market view shares the main toolbar. Its chart styles live in a shadow root. */
+body.market-view .app-container { max-width:1480px; margin-inline:auto }
+body.market-view :is(.portfolio-highlights, .company-browser, .table-container, .dropdown-container,
+    #deep-dive-hint, .discovery-options .company-sort-label) { display:none }
+body.market-view:has(#market-browser[data-modal]) { overflow:hidden }
+#market-browser { width:calc(100% - 64px); margin:0 auto 32px; min-width:0 }
+#market-browser[hidden] { display:none }
+@media (max-width: 1100px) {
+    .view-switch button { padding-inline:10px }
+}
+@media (max-width: 850px) {
+    #market-browser { width:calc(100% - 28px) }
+    .explore-toolbar .view-switch { flex:1 0 100%; display:grid; grid-template-columns:1fr 1fr 1.32fr; width:100% }
+    .explore-toolbar .view-switch button { white-space:normal; line-height:1.2; padding:5px 3px; min-width:0; text-wrap:balance }
+    .explore-toolbar .discovery-tools { flex:1 1 auto }
+}
+@media (max-width: 440px) {
+    .explore-toolbar .view-switch button { font-size:clamp(10px,2.95vw,12px) }
+}

@@ -141,7 +141,7 @@
                         <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>
                     </svg>
                     <input type="search" id="company-search" autocomplete="off" spellcheck="false" autocapitalize="off"
-                        aria-controls="company-grid table-body sc-search-results" aria-keyshortcuts="Control+k Meta+k"
+                        aria-controls="company-grid table-body market-browser sc-search-results" aria-keyshortcuts="Control+k Meta+k"
                         data-i18n-attr="placeholder:cards_search,aria-label:cards_search"
                         placeholder="Search by company or ticker" aria-label="Search by company or ticker">
                     <kbd aria-hidden="true">Ctrl K</kbd>
@@ -149,7 +149,7 @@
                 <button type="button" id="clear-search" data-i18n-attr="aria-label:clear_search" aria-label="Clear search">×</button>
                 <div id="sc-search-results" class="sc-search-results hidden">
                     <div id="search-stocks"></div>
-                    <button type="button" id="search-jump" aria-controls="company-browser table-browser"></button>
+                    <button type="button" id="search-jump" aria-controls="company-browser table-browser market-browser"></button>
                 </div>
             </div>
         </header>
@@ -1743,6 +1743,7 @@
             <div class="view-switch" role="group" data-i18n-attr="aria-label:cards_view_label" aria-label="Choose your view">
                 <button type="button" data-portfolio-view="cards" aria-controls="company-browser" aria-pressed="true" data-i18n="cards_view">Company cards</button>
                 <button type="button" data-portfolio-view="table" aria-controls="table-browser" aria-pressed="false" data-i18n="table_view">Detailed table</button>
+                <button type="button" data-portfolio-view="market" aria-controls="market-browser" aria-pressed="false" data-i18n="market_view">Market opportunities</button>
             </div>
             <div class="discovery-tools" role="group" aria-label="Company controls" data-i18n-attr="aria-label:controls_label">
                 <button class="sc-pill watchlist-btn" id="watchlist-btn" type="button" aria-pressed="false">
@@ -1776,6 +1777,7 @@
             <button class="hint-dismiss" data-i18n-attr="aria-label:hint_dismiss_label" aria-label="Dismiss tip">×</button>
         </div>
 
+        <main id="market-browser" hidden data-i18n-attr="aria-label:market_view" aria-label="Market opportunities"></main>
         <main class="company-browser" id="company-browser" aria-label="Companies" data-i18n-attr="aria-label:cards_title">
             <div class="company-list-caption"><span id="company-count" role="status" aria-live="polite"></span><span data-i18n="cards_disclaimer">Model estimates, not guaranteed returns.</span></div>
             <div class="company-grid" id="company-grid"><p class="company-empty" data-i18n="companies_loading">Loading companies…</p></div>
@@ -1898,6 +1900,7 @@
     <script src="accounts-client.js"></script>
     <script src="watchlist-account.js"></script>
     <script src="/account/account.js"></script>
+    <script src="market-opportunities.js"></script>
     <script src="script.js"></script>
     <!-- Retire old dilution push subscriptions; no signup UI or alert API calls. -->
     <script src="alerts.js"></script>

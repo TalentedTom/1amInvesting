@@ -622,7 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.assign(I18N.en, {
         latest_stocks: 'Stocks added', latest_order: 'Newest first',
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
-        cards_view_label: 'Choose your view', cards_view: 'Company cards', table_view: 'Detailed table',
+        cards_view_label: 'Choose your view', cards_view: 'Company cards', table_view: 'Detailed table', market_view: 'Market opportunities',
         cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
         cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
         cards_sort_ev_low: 'Upside: lowest first', cards_sort_upside: 'Unweighted upside: highest first', cards_sort_growth: 'Growth share: highest first',
@@ -640,7 +640,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.assign(I18N['zh-CN'], {
         latest_stocks: '新增股票', latest_order: '按加入时间倒序',
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
-        cards_view_label: '选择浏览方式', cards_view: '公司卡片', table_view: '详细表格',
+        cards_view_label: '选择浏览方式', cards_view: '公司卡片', table_view: '详细表格', market_view: '市场机会',
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
         cards_sort_growth: '增长占比：从高到低', cards_sort_name: '公司名称：A–Z', cards_sort_table: '当前表格排序', cards_disclaimer: '模型估计，并非保证回报。',
@@ -757,12 +757,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     let companyQuery = '';
     const VIEW_STORAGE_KEY = 'portfolioView_v1';
+    const marketHost = document.getElementById('market-browser');
+    const marketTicker = new URLSearchParams(location.search).get('market');
+    const normalizeView = view => view === 'market' && marketHost && window.MarketOpportunities
+        ? 'market' : view === 'table' ? 'table' : 'cards';
+    let opportunities;
     let portfolioView = (() => {
-        try { return localStorage.getItem(VIEW_STORAGE_KEY) === 'table' ? 'table' : 'cards'; }
+        if (marketTicker !== null) return normalizeView('market');
+        try { return normalizeView(localStorage.getItem(VIEW_STORAGE_KEY)); }
         catch (_) { return 'cards'; }
     })();
     function setPortfolioView(view, refresh = true) {
-        portfolioView = view === 'table' ? 'table' : 'cards';
+        portfolioView = normalizeView(view);
+        const market = portfolioView === 'market';
+        document.body.classList.toggle('market-view', market);
+        if (marketHost) marketHost.hidden = !market;
+        if (!market) opportunities?.hide();
+        const title = document.querySelector('.explore-title');
+        title.dataset.i18n = market ? 'market_view' : 'cards_title';
+        title.textContent = tr(title.dataset.i18n);
+        if (refresh && location.search.includes('market=')) {
+            const url = new URL(location.href);
+            url.searchParams.delete('market');
+            history.replaceState(history.state, '', url);
+        }
         document.body.classList.toggle('cards-view', portfolioView === 'cards');
         document.body.classList.toggle('table-view', portfolioView === 'table');
         document.querySelectorAll('[data-portfolio-view]').forEach(button => {
@@ -1248,6 +1266,7 @@ document.addEventListener('DOMContentLoaded', () => {
             b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === theme));
         });
         try { localStorage.setItem('theme', theme); } catch (_) {}
+        opportunities?.setDark(theme === 'dark');
     };
     themeBtns.forEach(btn => {
         btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme')));
@@ -1561,7 +1580,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('keydown', e => {
             if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k' ||
                 e.defaultPrevented || e.isComposing) return;
-            if (document.querySelector('dialog[open]') || !deepDiveModal.classList.contains('hidden')) return;
+            if (opportunities?.modalOpen() || document.querySelector('dialog[open]') || !deepDiveModal.classList.contains('hidden')) return;
             const active = document.activeElement;
             if (active && active !== searchInput && (active.isContentEditable || active.matches('input, textarea, select'))) return;
             e.preventDefault();
@@ -1595,6 +1614,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const {ticker, searchReport} = button.dataset;
             clearSearch();
             searchInput.focus({preventScroll: true});
+            if (ticker && portfolioView === 'market' && opportunities?.open(ticker)) return;
             if (ticker) cardBrowser.openCompany(ticker, searchInput);
             else if (deepDiveAvailable.has(searchReport)) openDeepDive(searchReport);
         });
@@ -2474,6 +2494,20 @@ document.addEventListener('DOMContentLoaded', () => {
             const shown = matched ? validData.filter(r => matched.has(r.Ticker)) : validData;
             buildTable(shown);
             buildCompanyCards(shown);
+            if (portfolioView === 'market') {
+                // Signals use completed sessions. Only metadata and shared filters cross this boundary.
+                const eligible = data.filter(r => !r._synthetic && marketCapFilter.matches(r.Ticker, false)
+                    && (!watchlistOnly || watchlist.has(r.Ticker)));
+                opportunities.refresh({
+                    language: currentLang, factor: multipleFactor(), starred: watchlist,
+                    watchlistOnly, matches: matched,
+                    companies: eligible.map(r => ({
+                        ticker: r.Ticker, name: listingName(r),
+                        logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
+                        description: window.COMPANY_DESCRIPTIONS[r.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0]
+                    }))
+                });
+            }
             researchTools.refresh();
         } catch (err) {
             console.error("Failed to load data:", err);
@@ -3165,6 +3199,17 @@ document.addEventListener('DOMContentLoaded', () => {
     fetch('market-caps.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(snapshot => {
         if (marketCapFilter.setSnapshot(snapshot)) renderData();
     }).catch(() => { /* Keep the table available; a future live snapshot can recover. */ });
+    if (marketHost && window.MarketOpportunities) {
+        opportunities = window.MarketOpportunities.create(marketHost, {
+            ticker: marketTicker, toggleWatchlist, applyMultiple,
+            resultCount(n) {
+                if (portfolioView !== 'market') return;
+                searchJump.hidden = !n && searchMatches.length > 0;
+                searchJump.disabled = !n;
+                searchJump.textContent = n ? tr('search_jump', {n}) : tr('no_rows');
+            }
+        });
+    }
     setPortfolioView(portfolioView, false);
     renderData();
     loadDeepDiveManifest().then(() => {

@@ -96,3 +96,9 @@
 
 /watch-updates.json
   Cache-Control: no-store
+
+/market-opportunities.js
+  Cache-Control: no-store
+
+/market-opportunities.css
+  Cache-Control: no-store
