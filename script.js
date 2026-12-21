@@ -623,7 +623,8 @@ document.addEventListener('DOMContentLoaded', () => {
         latest_stocks: 'Stocks added', latest_order: 'Newest first',
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
         cards_view_label: 'Choose your view', cards_view: 'Company cards', table_view: 'Detailed table',
-        cards_search: 'Search company or ticker', cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
+        cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
+        cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
         cards_sort_ev_low: 'Upside: lowest first', cards_sort_upside: 'Unweighted upside: highest first', cards_sort_growth: 'Growth share: highest first',
         cards_sort_name: 'Company name: A–Z', cards_sort_table: 'Current table order', cards_disclaimer: 'Model estimates, not guaranteed returns.',
         cards_count: '{n} companies', cards_horizon: 'Model horizon: {quarter}', cards_driver: 'Main upside driver', cards_open: 'View company',
@@ -639,7 +640,8 @@ document.addEventListener('DOMContentLoaded', () => {
     Object.assign(I18N['zh-CN'], {
         latest_stocks: '新增股票', latest_order: '按加入时间倒序',
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
-        cards_view_label: '选择浏览方式', cards_view: '公司卡片', table_view: '详细表格', cards_search: '搜索公司名称或股票代码',
+        cards_view_label: '选择浏览方式', cards_view: '公司卡片', table_view: '详细表格',
+        cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
         cards_sort_growth: '增长占比：从高到低', cards_sort_name: '公司名称：A–Z', cards_sort_table: '当前表格排序', cards_disclaimer: '模型估计，并非保证回报。',
         cards_count: '{n} 家公司', cards_horizon: '模型目标期：{quarter}', cards_driver: '主要上涨驱动', cards_open: '查看公司', cards_close: '返回公司列表 ×',
@@ -1492,6 +1494,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // One field filters both stock views and offers matching public reports.
     const searchInput = document.getElementById('company-search');
     const searchResults = document.getElementById('sc-search-results');
+    const searchJump = document.getElementById('search-jump');
+    const searchReports = document.getElementById('search-reports');
     const SEARCH_MAX_RESULTS = 8;
 
     // Walk the loaded data once on demand to build the searchable index.
@@ -1535,7 +1539,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const q = query.trim();
         if (!q) {
             searchResults.classList.add('hidden');
-            searchResults.innerHTML = '';
+            searchReports.replaceChildren();
             return;
         }
         const qLower = q.toLowerCase();
@@ -1546,13 +1550,8 @@ document.addEventListener('DOMContentLoaded', () => {
             .sort((a, b) => b.score - a.score)
             .slice(0, SEARCH_MAX_RESULTS);
 
-        if (!matches.length) {
-            searchResults.classList.add('hidden');
-            searchResults.replaceChildren();
-            return;
-        }
-
-        searchResults.innerHTML = matches.map(({ row }) => {
+        // Results may be below the highlights or have no published PDF.
+        searchReports.innerHTML = matches.map(({ row }) => {
             const safeTicker = row.ticker.replace(/[<>&"]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
             const safeName = (row.displayName || '').replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
             return `<button type="button" class="sc-search-result" data-ticker="${safeTicker}">` +
@@ -1568,10 +1567,33 @@ document.addEventListener('DOMContentLoaded', () => {
         companyQuery = '';
         renderData();
         searchResults.classList.add('hidden');
-        searchResults.innerHTML = '';
+        searchReports.replaceChildren();
     }
 
     if (searchInput && searchResults) {
+        if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+            document.querySelector('#sc-search kbd').textContent = '⌘ K';
+        }
+        document.addEventListener('keydown', e => {
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k' ||
+                e.defaultPrevented || e.isComposing) return;
+            if (document.querySelector('dialog[open]') || !deepDiveModal.classList.contains('hidden')) return;
+            const active = document.activeElement;
+            if (active && active !== searchInput && (active.isContentEditable || active.matches('input, textarea, select'))) return;
+            e.preventDefault();
+            searchInput.focus({preventScroll: true});
+            searchInput.select();
+        });
+        document.getElementById('clear-search').addEventListener('click', () => {
+            clearSearch();
+            searchInput.focus({preventScroll: true});
+        });
+        searchJump.addEventListener('click', () => {
+            searchResults.classList.add('hidden');
+            const title = document.querySelector('.explore-title');
+            title.focus({preventScroll: true});
+            title.closest('.explore-toolbar').scrollIntoView({block: 'start'});
+        });
         searchInput.addEventListener('input', (e) => {
             companyQuery = e.target.value.trim().toLocaleLowerCase();
             renderData();
@@ -1581,6 +1603,8 @@ document.addEventListener('DOMContentLoaded', () => {
         searchInput.addEventListener('focus', (e) => {
             if (e.target.value.trim()) renderSearchResults(e.target.value);
         });
+        // Safari can blur the input before a result receives its click.
+        searchResults.addEventListener('mousedown', e => e.preventDefault());
         // Click a result -> open deep-dive, clear the input.
         searchResults.addEventListener('click', (e) => {
             const row = e.target.closest('.sc-search-result');
@@ -1597,7 +1621,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (e.key === 'Escape') {
                 clearSearch();
                 searchInput.blur();
-            } else if (e.key === 'Enter') {
+            } else if (e.key === 'Enter' && !e.isComposing && companyQuery) {
                 const first = searchResults.querySelector('.sc-search-result');
                 if (first) {
                     e.preventDefault();
@@ -1606,6 +1630,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         clearSearch();
                         openDeepDive(ticker);
                     }
+                } else if (!searchJump.disabled) {
+                    e.preventDefault();
+                    searchJump.click();
                 }
             }
         });
@@ -2485,6 +2512,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function buildCompanyCards(shown) {
         if (!cardBrowser) return;
+        searchJump.disabled = !shown.length;
+        searchJump.textContent = shown.length ? tr('search_jump', {n: shown.length}) : tr('no_rows');
         const count = document.getElementById('company-count');
         const countText = tr('cards_count', {n: String(shown.length)});
         if (count.textContent !== countText) count.textContent = countText;

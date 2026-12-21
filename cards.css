@@ -8,6 +8,7 @@ body.cards-view .lang-selector { background: var(--bg-panel); border-color: var(
 .explore-toolbar, .company-browser { width: calc(100% - 64px); margin-inline: auto; }
 body.cards-view .filter-bar { width: calc(100% - 64px); margin-inline: auto; }
 .explore-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 30px auto 22px; }
+.explore-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 .explore-title { font: 600 clamp(1.6rem, 3vw, 2rem)/1.2 var(--font-heading); letter-spacing: -.035em; }
 .explore-subtitle { color: var(--text-secondary); font-size: .88rem; margin-top: 8px; line-height: 1.6; max-width: 650px; }
 .view-switch { display: flex; gap: 4px; flex-shrink: 0; padding: 4px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 12px; }
@@ -107,7 +108,6 @@ body.light-mode .card-ev .ev-badge { color: #087a55 !important; }
 body.light-mode .card-ev .badge.ev-badge.ev-neg { color: #b91c1c !important; }
 body.light-mode .card-ev .badge.ev-badge.ev-0 { color: var(--text-primary) !important; }
 @media (min-width: 1440px) { .company-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .company-card-main { padding: 22px 20px 0; } .card-bottom { width: calc(100% + 40px); margin-left: -20px; padding-inline: 20px; } }
-@media (min-width: 700px) { body.cards-view .header-content { grid-template-columns: 1fr auto; } body.cards-view .header-content .logo-area { grid-column: 1; } body.cards-view .header-content .controls-area { grid-column: 2; } }
 @media (max-width: 1050px) { .company-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .explore-toolbar { align-items: flex-start; flex-direction: column; gap: 18px; } }
 @media (max-width: 600px) {
     .explore-toolbar, .company-browser, body.cards-view .filter-bar { width: calc(100% - 28px); }
@@ -169,18 +169,85 @@ body.light-mode .card-ev .badge.ev-badge.ev-0 { color: var(--text-primary) !impo
 .card-base-control .base-edit { min-width: 64px; min-height: 44px; }
 
 /* The same discovery controls serve both stock views. */
-.discovery-tools, .explore-toolbar { width: calc(100% - 64px); margin-inline: auto; }
-.explore-toolbar { flex-direction: row; align-items: center; margin-block: 12px 8px; gap: 8px; }
-.discovery-tools { position: relative; z-index: 5; display: flex; align-items: flex-start; gap: 8px; margin-bottom: 10px; flex-shrink: 0; }
-.company-lookup { position: relative; flex: 1; min-width: 0; }
-.company-lookup input, .discovery-tools > button, .discovery-tools summary {
+.explore-toolbar {
+    position: relative; z-index: 5; flex-direction: row; align-items: center; flex-wrap: wrap;
+    margin-block: 12px 8px; gap: 8px; scroll-margin-top: 8px;
+}
+.company-heading { margin-right: auto; }
+.discovery-tools { display: flex; align-items: flex-start; gap: 8px; flex-shrink: 0; }
+@media (max-width: 850px) { .company-heading { flex-basis: 100%; } }
+.discovery-tools > button, .discovery-tools summary {
     min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-panel);
     color: var(--text-primary); font: 600 .82rem var(--font-body);
 }
-.company-lookup input { width: 100%; padding: 0 12px; font-weight: 400; }
-.company-lookup .sc-search-results { left: 0; right: auto; width: min(440px, calc(100vw - 32px)); max-height: min(45vh, 320px); z-index: 2; }
+.company-lookup {
+    --search-blue: #78b4ff; --search-inset: 0px; container: lookup / inline-size;
+    position: relative; grid-area: 1 / 2; justify-self: center;
+    width: min(100%, 500px); min-width: 0;
+}
+body.light-mode .company-lookup { --search-blue: #2563eb; }
+.stock-search-field {
+    display: flex; align-items: center; gap: 11px; min-height: 48px;
+    padding: 0 13px; border: 2px solid var(--accent); border-radius: 12px;
+    background: var(--bg-panel); color: var(--search-blue); cursor: text;
+    box-shadow: 0 2px 6px #2563eb12;
+}
+.stock-search-field:focus-within {
+    border-color: var(--search-blue); box-shadow: 0 0 0 4px #3b82f630;
+}
+.stock-search-field input {
+    flex: 1; min-width: 0; height: 44px; padding: 0; border: 0;
+    outline: none; background: transparent; color: var(--text-primary);
+    font: 500 1rem var(--font-body); appearance: none;
+}
+.stock-search-field input::-webkit-search-cancel-button { appearance: none; }
+.stock-search-field:has(input:not(:placeholder-shown)) { padding-right: 44px; }
+#clear-search {
+    position: absolute; right: calc(var(--search-inset) + 2px); top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--text-secondary); cursor: pointer;
+    font: 500 1.4rem var(--font-body);
+}
+.stock-search-field:has(input:placeholder-shown) + #clear-search { display: none; }
+#clear-search:hover { color: var(--search-blue); }
+.stock-search-field input::placeholder { color: var(--text-secondary); opacity: 1; }
+.stock-search-field kbd {
+    padding: 4px 7px; border: 1px solid var(--border); border-radius: 5px;
+    background: var(--bg-dark); color: var(--text-secondary);
+    font: 600 .73rem var(--font-body); white-space: nowrap;
+}
+.stock-search-field input:not(:placeholder-shown) + kbd,
+.stock-search-field input:focus + kbd { display: none; }
+.company-lookup .sc-search-results {
+    max-height: min(40dvh, 340px); overscroll-behavior: contain;
+    box-shadow: 0 12px 30px #0f172a29;
+}
+#search-jump {
+    display: flex; align-items: center; justify-content: space-between; width: 100%;
+    min-height: 44px; padding: 8px 12px; border: 0; background: var(--sticky-bg);
+    color: var(--search-blue); font: 600 .86rem var(--font-body); text-align: left; cursor: pointer;
+}
+#search-jump:enabled::after { content: '↓'; font-size: 1.1rem; }
+#search-jump:disabled { color: var(--text-secondary); cursor: default; }
+.company-lookup button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media (max-width: 1199px) {
+    .company-lookup {
+        position: sticky; top: 0; z-index: 90; width: 100%; flex: none;
+        --search-inset: 20px; padding: 8px var(--search-inset);
+        background: var(--bg-panel); border-bottom: 1px solid var(--border);
+    }
+    .company-lookup .sc-search-results { inset: calc(100% - 4px) var(--search-inset) auto; }
+    .header-content .controls-area:has(.dropdown-content:not(.hidden)) { position: relative; z-index: 100; }
+}
+@media (max-width: 700px) {
+    .company-lookup { --search-inset: 8px; }
+}
+@container lookup (max-width: 380px) { .stock-search-field kbd { display: none; } }
+@media (pointer: coarse) { .stock-search-field kbd { display: none; } }
 .company-lookup .sc-search-result { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; width: 100%; background: var(--bg-panel); color: var(--text-primary); font: inherit; text-align: left; border: 0; min-height: 44px; }
-.lookup-report { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-left: auto; font-size: .7rem; color: var(--accent); }
+.company-lookup .sc-search-result:hover, #search-jump:enabled:hover { background: var(--row-hover); }
+.company-lookup .sc-search-result-ticker, .lookup-report { color: var(--search-blue); }
+.lookup-report { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-left: auto; font-size: .72rem; }
 .discovery-tools > button { padding: 0 12px; }
 .discovery-tools .market-cap-filter { position: static; width: auto; margin: 0; border: 0; }
 .discovery-tools summary { padding: 0 12px; gap: 6px; }
@@ -198,15 +265,17 @@ body.table-view .discovery-options .company-sort-label { display: none; }
 .target-calculation { grid-column: 1/-1; color: var(--text-primary); font-size: .86rem; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .overview-metrics { row-gap: 12px; }
 @media (max-width: 700px) {
-    .explore-toolbar, .discovery-tools { width: calc(100% - 28px); }
+    .explore-toolbar { width: calc(100% - 28px); }
+    .view-switch button { white-space: nowrap; }
+    .view-switch, .discovery-tools { flex-grow: 1; }
+    .discovery-tools > button, .discovery-tools .market-cap-filter { flex: 1; justify-content: center; }
+    .discovery-tools summary { justify-content: center; white-space: nowrap; }
     .explore-title { font-size: 1.05rem; }
-    .explore-toolbar { flex-wrap: wrap; }
     .view-switch { width: auto; max-width: 100%; }
     .view-switch button { padding-inline: 9px; font-size: .72rem; }
     .explore-toolbar { margin-block: 8px; }
     .discovery-tools { gap: 5px; }
     .discovery-tools > button, .discovery-tools summary { padding-inline: 8px; font-size: .76rem; }
-    .company-lookup input { font-size: 16px; padding-inline: 8px; }
     .company-list-caption { flex-direction: row; flex-wrap: wrap; gap: 2px 10px; }
     .overview-identity { flex-wrap: wrap; gap: 10px; }
     .card-quote { margin-top: 10px; }
@@ -269,7 +338,7 @@ body.table-view .discovery-options .company-sort-label { display: none; }
     text-decoration:none;
     white-space:nowrap;
 }
-body.cards-view #account-link { grid-column:3; }
+@media (max-width:1199px) { #account-link { grid-column:3; } }
 #account-link:hover { color:var(--accent); border-color:var(--accent); }
 #account-link:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .account-avatar { position:relative; display:grid; place-items:center; width:26px; height:26px; color:var(--text-secondary); }
@@ -278,7 +347,7 @@ body.cards-view #account-link { grid-column:3; }
     .header-content:has(#account-link:not([hidden])) { grid-template-columns:minmax(0,1fr) auto; }
     .header-content:has(#account-link:not([hidden])) .logo-area { grid-area:1 / 1; justify-self:start; }
     .header-content:has(#account-link:not([hidden])) .controls-area { grid-area:2 / 1 / auto / -1; justify-self:end; flex-wrap:wrap; justify-content:flex-end; }
-    .header-content #account-link, body.cards-view #account-link { grid-area:1 / 2; }
+    .header-content #account-link { grid-area:1 / 2; }
 }
 #account-feedback { border:0; background:transparent; cursor:pointer; }
 .company-heading { display:flex; align-items:center; gap:0 12px; flex-wrap:wrap; }

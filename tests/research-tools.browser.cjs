@@ -40,6 +40,29 @@ const server = http.createServer((req, res) => {
                         if (width < 1000) assert(await page.evaluate(()=>innerWidth<=document.documentElement.clientWidth+1),'mobile viewport overflow');
                         const cardProfile = await mu.locator('.business-profile').innerText();
                         assert.match(cardProfile,zh ? /内存/ : /memory/i);
+                        const search = page.locator('#company-search');
+                        const jump = page.locator('#search-jump');
+                        assert((await search.boundingBox()).y < (await page.locator('#news-carousel').boundingBox()).y);
+                        await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+                        const bar = await search.boundingBox();
+                        assert(bar.y >= 0 && bar.y < 100, 'stock search stays visible on scroll');
+                        if (width >= 1000) {
+                            await page.keyboard.press('Control+k');
+                            assert(await search.evaluate(el => document.activeElement === el));
+                        }
+                        await search.fill('Micron');
+                        assert.match(await jump.innerText(), zh ? /查看结果/ : /View results/);
+                        await jump.click();
+                        assert(await page.locator('#sc-search-results').isHidden());
+                        const card = await mu.boundingBox();
+                        assert(card.y > bar.y + bar.height && card.y < 850, 'results visible below search');
+                        await page.locator('#clear-search').click();
+                        assert.equal(await search.inputValue(), '');
+                        await search.fill('DRAM');
+                        assert(await jump.isEnabled(), 'companies without PDFs still have a results link');
+                        await search.press('Escape');
+                        assert.equal(await search.inputValue(), '');
+                        await page.evaluate(() => scrollTo(0, 0));
                         const dlg = page.locator('#research-tools');
                         const latest = page.locator('#latest-stock-list [data-latest-ticker]');
                         const expected = await page.evaluate(() => window.LISTING_ORDER.slice(0,10));
@@ -64,7 +87,8 @@ const server = http.createServer((req, res) => {
                         assert(await addedDetails.isHidden());
                         await added.locator('summary').click();
                         assert(await addedDetails.isChecked());
-                        await page.locator('#company-search').fill('no-match-for-this-query');
+                        await search.fill('no-match-for-this-query');
+                        assert(await jump.isDisabled());
                         assert.equal(await addedProfile.innerText(),expectedProfile);
                         await latest.first().click();
                         assert.equal(await page.locator('#company-overview .company-symbol').innerText(),expected[0]);
