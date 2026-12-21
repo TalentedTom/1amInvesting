@@ -44,7 +44,8 @@ const server = http.createServer((req, res) => {
                         const board = page.locator('#valuation-board');
                         const preview = board.locator('[data-top-ticker="MU"]');
                         assert(await page.locator('#valuation-grid').isVisible());
-                        assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'48');
+                        assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'168');
+                        assert.deepEqual(await board.locator('[data-hours]').allTextContents(),zh ? ['1周','1个月'] : ['1 week','1 month']);
                         assert.equal(await page.locator('.news-ticker-lane').count(),1);
                         const ticker = dlg.locator('[data-valuation="MU"]');
                         // Keep the rolling window deterministic even on days without updates.
@@ -57,13 +58,12 @@ const server = http.createServer((req, res) => {
                         });
                         await top.click();
                         assert.equal(await dlg.locator('[data-valuation]').count(),1);
-                        assert.equal(await ticker.locator('strong').innerText(),'+25.00%');
+                        assert.equal(await ticker.locator('strong').innerText(),'+150.00%');
                         await ticker.locator('summary').press('Enter');
-                        assert.match(await ticker.locator('.valuation-why').innerText(),/USD 100\.00 → 125\.00/);
+                        assert.match(await ticker.locator('.valuation-why').innerText(),/USD 50\.00 → 125\.00/);
                         assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'ranking overflows at '+width);
                         await page.keyboard.press('Escape');
                         await page.waitForFunction(()=>document.activeElement.id==='valuation-top');
-                        await board.locator('[data-hours="168"]').click();
                         assert.equal(await preview.locator('strong').innerText(),'+150.00%');
                         await preview.click();
                         assert(await ticker.locator('.valuation-why').isVisible());
@@ -73,15 +73,29 @@ const server = http.createServer((req, res) => {
                         assert.match(await ticker.innerText(),/USD 200\.00 → 125\.00/);
                         await dlg.locator('[data-tool-close]').click();
                         assert.equal(await preview.locator('strong').innerText(),'−37.50%');
+                        await board.locator('[data-hours="168"]').click();
+                        assert.equal(await preview.locator('strong').innerText(),'+150.00%');
                         await board.locator('.valuation-fold').click();
                         assert(await preview.isHidden());
                         await board.locator('.valuation-fold').click();
                         assert(await preview.isVisible());
+                        await page.evaluate(() => {
+                            const baseline = window.MODEL_SNAPSHOTS.MU[0];
+                            window.MODEL_SNAPSHOTS = Object.fromEntries(Array.from({length:10},(_,i)=>['T'+i,[
+                                baseline, {at:new Date(Date.now()-3600000).toISOString(),inputs:{...baseline.inputs,target:210+i}}
+                            ]]));
+                        });
+                        await board.locator('[data-hours="720"]').click();
+                        const positions = await board.locator('[data-top-ticker]').evaluateAll(buttons =>
+                            buttons.map(button=>button.getBoundingClientRect().toJSON()));
+                        assert.equal(positions.length,10);
+                        assert(positions.every((pos,i)=>pos.x===positions[0].x && (!i || pos.top>=positions[i-1].bottom)));
                         await page.evaluate(()=>{window.MODEL_SNAPSHOTS={};});
                         await top.click();
                         assert.match(await dlg.innerText(),zh ? /暂无可比/ : /No comparable/);
                         await dlg.locator('[data-tool-close]').click();
                         await page.reload({waitUntil:'domcontentloaded'});
+                        assert.equal(await board.locator('[aria-pressed="true"]').getAttribute('data-hours'),'168');
                         if (zh) await page.waitForSelector('article.news-research[lang="zh-CN"]',{state:'attached'});
                         await page.locator('#news-updates').click();
                         assert.match(await dlg.innerText(),zh ? /加星/ : /Star a company/);

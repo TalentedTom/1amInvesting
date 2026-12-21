@@ -1,10 +1,11 @@
 /* Published research and visit state. Market quotes and personal settings never enter the history. */
 (function (root) {
     'use strict';
+    const weekHours = 7 * 24, monthHours = 30 * 24;
     const copy = {
         en: {
             top:'Top 10 rescores',
-            period:'Time period', periods:{48:'48h',168:'7d',720:'30d'}, fold:'Show or hide rescores',
+            period:'Time period', periods:{[weekHours]:'1 week',[monthHours]:'1 month'}, fold:'Show or hide rescores',
             basis:'model targets', order:'Ranked by size of net change. Select a ticker for details.',
             noMoves:'No comparable model targets changed in this period.',
             noReason:'The published forecast changed without a separate explanation.',
@@ -22,7 +23,7 @@
         },
         'zh-CN': {
             top:'估值重评前十',
-            period:'统计区间', periods:{48:'48小时',168:'7天',720:'30天'}, fold:'展开或收起估值重评榜',
+            period:'统计区间', periods:{[weekHours]:'1周',[monthHours]:'1个月'}, fold:'展开或收起估值重评榜',
             basis:'模型目标价', order:'按净调整幅度从大到小排序，点选股票代码查看原因。',
             noMoves:'所选时段内暂无可比的模型目标价调整。',
             noReason:'模型目标价已调整，暂无单独发布的原因说明。',
@@ -90,7 +91,7 @@
     }
     // Compare published targets across the window, using the first comparable
     // snapshot as a baseline after a listing, currency or quarter change.
-    function topRevisions(history, quarter, now = Date.now(), hours = 48) {
+    function topRevisions(history, quarter, now = Date.now(), hours = weekHours) {
         const windowMs = hours * 3600000;
         const moves = [];
         let expires = Infinity;
@@ -145,7 +146,7 @@
         const grid = document.getElementById('valuation-grid');
         const fold = board.querySelector('.valuation-fold');
         const drivers = new Map();
-        let expiryTimer, hours = 48, rows = [];
+        let expiryTimer, hours = weekHours, rows = [];
         const local = type => { try { return root[type]; } catch (_) { return null; } };
         let byTicker = new Map(), updates = [], visits, view = '', ticker = '', peer = '', origin;
         const c = () => copy[language()];
@@ -257,6 +258,11 @@
                 Object.entries(c().periods).map(([value,label]) => '<button type="button" data-hours="' + value +
                     '" aria-pressed="' + (Number(value) === hours) + '">' + esc(label) + '</button>').join('') + '</div>';
         }
+        function revisionMove(r) {
+            const bar = (50 * Math.abs(r.change / rows[0].change)).toFixed(2);
+            return '<span aria-hidden="true" class="valuation-bar quote-' + (r.change > 0 ? 'positive' : 'negative') +
+                '"><i style="width:' + bar + '%"></i></span>' + move(revisionPercent(r.change));
+        }
         function renderBoard() {
             topButton.querySelector('[data-top-label]').textContent = c().top;
             topButton.querySelector('[data-top-quarter]').textContent = basis();
@@ -267,23 +273,20 @@
                 const symbol = esc(r.ticker);
                 return '<li><button type="button" data-top-ticker="' + symbol + '" aria-haspopup="dialog" ' +
                     'aria-controls="research-tools" title="' + esc(r.name) + '"><span class="valuation-rank">' +
-                    (index + 1) + '</span>' + (r.logo ? root.CompanyCards.logo(r) : '') + '<b>' + symbol + '</b>' +
-                    move(revisionPercent(r.change)) + '</button></li>';
+                    (index + 1) + '</span>' + (r.logo ? root.CompanyCards.logo(r) : '<span></span>') +
+                    '<span class="valuation-label"><b>' + symbol + '</b><small>' + esc(r.name) + '</small></span>' +
+                    '<span class="valuation-levels">' + esc(r.levels) + '</span>' + revisionMove(r) +
+                    '<span class="valuation-arrow" aria-hidden="true"></span></button></li>';
             }).join('') + '</ol>' : '<p class="research-note">' + esc(c().noMoves) + '</p>';
         }
         function ranking() {
             const lang = language(), words = c();
             const header = '<div class="valuation-caption"><b>' + esc(basis()) + '</b>' + periods() + '</div>';
             if (!rows.length) return header + '<p class="research-note">' + esc(words.noMoves) + '</p>';
-            const price = new Intl.NumberFormat(lang, {minimumFractionDigits:2, maximumFractionDigits:2});
-            const precise = new Intl.NumberFormat(lang, {maximumSignificantDigits:8});
             return header + '<p class="research-note">' + esc(words.order) +
                 '</p><ol class="valuation-list">' + rows.map((r, index) => {
                     const symbol = esc(r.ticker), name = r.name;
                     const driver = matchingDriver(drivers.get(r.ticker) || [], r);
-                    const bar = (50 * Math.abs(r.change / rows[0].change)).toFixed(2);
-                    const format = price.format(r.before) === price.format(r.after) || Math.abs(r.before) < 1 ? precise : price;
-                    const levels = r.currency + ' ' + format.format(r.before) + ' → ' + format.format(r.after);
                     const reason = driver ? (r.count > 1 ? words.lastDriver + ' · ' : '') + driver.brief : words.noReason;
                     const link = driver ? '<a href="#' + esc(driver.id) + '" data-source-id="' + esc(driver.id) +
                         '" data-source-index="' + driver.entryIndex + '" data-source-ticker="' + symbol + '">' + esc(words.full) + ' ↗</a>' : '';
@@ -291,17 +294,22 @@
                         '<span class="valuation-rank">' + (index + 1) + '</span>' +
                         (r.logo ? root.CompanyCards.logo(r) : '<span></span>') +
                         '<span class="valuation-label"><b>' + symbol + '</b><small title="' + esc(name) + '">' + esc(name) + '</small></span>' +
-                        '<span aria-hidden="true" class="valuation-bar quote-' + (r.change > 0 ? 'positive' : 'negative') +
-                        '"><i style="width:' + bar + '%"></i></span>' + move(revisionPercent(r.change)) +
+                        revisionMove(r) +
                         '<span class="valuation-arrow" aria-hidden="true"></span></summary>' +
-                        '<div class="valuation-why"><b>' + esc(levels) + '</b> · ' + esc(date(r.at,lang,true)) +
+                        '<div class="valuation-why"><b>' + esc(r.levels) + '</b> · ' + esc(date(r.at,lang,true)) +
                         '<p>' + esc(reason) + '</p>' + link + '</div></details></li>';
                 }).join('') + '</ol>';
         }
         function refreshRanking() {
             const result = topRevisions(root.MODEL_SNAPSHOTS || {}, quarter, Date.now(), hours);
             const names = new Map(roster().map(r => [r.ticker, r.name]));
-            rows = result.rows.map(r => ({...r, name:names.get(r.ticker) || r.ticker, logo:root.COMPANY_LOGOS?.[r.ticker]?.src}));
+            const price = new Intl.NumberFormat(language(), {minimumFractionDigits:2, maximumFractionDigits:2});
+            const precise = new Intl.NumberFormat(language(), {maximumSignificantDigits:8});
+            rows = result.rows.map(r => {
+                const format = price.format(r.before) === price.format(r.after) || Math.abs(r.before) < 1 ? precise : price;
+                const levels = r.currency + ' ' + format.format(r.before) + ' → ' + format.format(r.after);
+                return {...r, levels, name:names.get(r.ticker) || r.ticker, logo:root.COMPANY_LOGOS?.[r.ticker]?.src};
+            });
             clearTimeout(expiryTimer);
             // A 30-day window can exceed the browser's signed 32-bit timer limit.
             if (Number.isFinite(result.expires)) expiryTimer = setTimeout(refreshRanking,

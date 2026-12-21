@@ -11,12 +11,12 @@ function snapshot(hoursAgo, target, fields = {}) {
     return {at:new Date(now - hoursAgo * hour).toISOString(), inputs:{quarter, currency:'USD', base:80, target, ...fields}};
 }
 
-test('48-hour ranking uses the prior published target, nets changes and expires on a rolling clock', () => {
+test('weekly ranking uses the prior published target, nets changes and expires on a rolling clock', () => {
     const history = {
-        A:[snapshot(90,20),snapshot(48,50),snapshot(47,80),snapshot(3,60),snapshot(1,60,{base:40})],
-        B:[snapshot(60,100),snapshot(24,72),snapshot(-1,999)],
-        C:[snapshot(50,90),snapshot(48,95)],
-        D:[snapshot(60,10),snapshot(8,15),snapshot(2,10)]
+        A:[snapshot(190,20),snapshot(168,50),snapshot(167,80),snapshot(3,60),snapshot(1,60,{base:40})],
+        B:[snapshot(180,100),snapshot(24,72),snapshot(-1,999)],
+        C:[snapshot(170,90),snapshot(168,95)],
+        D:[snapshot(180,10),snapshot(8,15),snapshot(2,10)]
     };
     const {rows,expires} = topRevisions(history,quarter,now);
     assert.deepEqual(rows.map(r=>[r.ticker,r.before,r.after,r.count]), [['B',100,72,1],['A',50,60,2]]);
@@ -26,7 +26,7 @@ test('48-hour ranking uses the prior published target, nets changes and expires 
     assert.equal(rows[1].direction,'negative');
     assert.equal(expires,now+hour);
     assert.equal(topRevisions(history,quarter,expires).rows[1].change,-25);
-    assert.deepEqual(topRevisions(history,quarter,now+50*hour).rows,[]);
+    assert.deepEqual(topRevisions(history,quarter,now+170*hour).rows,[]);
 });
 
 test('week and month windows count a listing once and use the target at the exact cutoff', () => {
@@ -37,7 +37,7 @@ test('week and month windows count a listing once and use the target at the exac
     };
     const week = topRevisions(history,quarter,now,168);
     const month = topRevisions(history,quarter,now,720);
-    assert.equal(topRevisions(history,quarter,now).rows[0].change,-25);
+    assert.deepEqual(topRevisions(history,quarter,now),week);
     assert.deepEqual(week.rows.map(r=>[r.ticker,r.change,r.count]),[['X',50,2]]);
     assert.deepEqual(month.rows.map(r=>[r.ticker,r.change,r.count]),[['X',200,3],['Y',50,1]]);
     assert.equal(week.expires,now+120*hour);
