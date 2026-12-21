@@ -620,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
         report_unavailable: '此链接未指向可用的公开报告。请返回公司列表浏览已发布的报告。'
     });
     Object.assign(I18N.en, {
+        latest_stocks: 'Stocks added', latest_order: 'Newest first',
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
         cards_view_label: 'Choose your view', cards_view: 'Company cards', table_view: 'Detailed table',
         cards_search: 'Search company or ticker', cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
@@ -636,6 +637,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_driver_explanation: 'Growth (green) compares the first displayed quarterly target with the active target. Re-Rate (purple) compares today’s share price with the first target. The bar shows the relative size of those two percentage moves; it is not a causal attribution or an EV calculation.'
     });
     Object.assign(I18N['zh-CN'], {
+        latest_stocks: '新增股票', latest_order: '按加入时间倒序',
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
         cards_view_label: '选择浏览方式', cards_view: '公司卡片', table_view: '详细表格', cards_search: '搜索公司名称或股票代码',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
@@ -2497,7 +2499,7 @@ document.addEventListener('DOMContentLoaded', () => {
             evExplanation: tr('cards_ev_explanation'), driverExplanation: tr('cards_driver_explanation'), disclaimer: tr('cards_disclaimer'), marketCap: tr('cap_title'),
             empty: watchlistOnly ? tr('watchlist_no_match') : tr('no_rows')
         };
-        const cards = shown.map(row => {
+        function asCard(row) {
             const priceTarget = cardPriceTarget(row);
             const cap = window.MarketCaps.shortUsd(row[MARKET_CAP]);
             const quoteCurrency = listingUnit(row);
@@ -2514,8 +2516,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 starred: watchlist.has(row.Ticker), archived: row._displayRank === '—', hasReport: deepDiveAvailable.has(row.Ticker), isEtf: !!row._synthetic,
                 quarters: QUARTER_COLS.map(q => ({label: currentLang === 'zh-CN' ? window.Mandarin.quarter(q) : displayNames[q], html: formatCell(q, row[q], row), active: q === TARGET_QUARTER}))
             };
-        });
-        cardBrowser.render(cards, labels);
+        }
+        const cards = shown.map(asCard);
+        // The additions list follows the full published roster even during a search.
+        const visible = new Map(cards.map(card => [card.ticker, card]));
+        const listings = new Map(displayRows.map(row => [row.Ticker, row]));
+        const latest = (window.LISTING_ORDER || []).filter(t => listings.has(t)).slice(0, 10)
+            .map(t => visible.get(t) || {...asCard(listings.get(t)), outsideFilters:true});
+        cardBrowser.render(cards, labels, latest);
     }
     function buildTable(data) {
         const thead = document.getElementById('table-head-row');
@@ -3127,6 +3135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // then re-render after the deep-dive manifest arrives so the
     // .has-deep-dive class lands on the right tickers.
     cardBrowser = window.CompanyCards.create({
+        additions: document.getElementById('latest-stock-list'),
         grid: document.getElementById('company-grid'), dialog: document.getElementById('company-overview'),
         onResearchTool: (mode, ticker, opener) => researchTools.open(mode, ticker, opener),
         onStar: toggleWatchlist, onChart: openChart, onReport: openDeepDive, onEtf: openEtfInfo,

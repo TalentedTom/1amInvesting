@@ -40,6 +40,16 @@ const server = http.createServer((req, res) => {
                         if (width < 1000) assert(await page.evaluate(()=>innerWidth<=document.documentElement.clientWidth+1),'mobile viewport overflow');
                         assert.match(await mu.locator('.business-profile').innerText(),zh ? /内存/ : /memory/i);
                         const dlg = page.locator('#research-tools');
+                        const latest = page.locator('#latest-stock-list [data-latest-ticker]');
+                        const expected = await page.evaluate(() => window.LISTING_ORDER.slice(0,10));
+                        assert.equal(expected.length,10);
+                        assert.deepEqual(await latest.evaluateAll(els=>els.map(el=>el.dataset.latestTicker)),expected);
+                        assert.equal(await page.locator('#latest-stocks time').count(),0);
+                        await page.locator('#company-search').fill('no-match-for-this-query');
+                        await latest.first().click();
+                        assert.equal(await page.locator('#company-overview .company-symbol').innerText(),expected[0]);
+                        await page.keyboard.press('Escape');
+                        await page.locator('#company-search').fill('');
                         const top = page.locator('#valuation-top');
                         const board = page.locator('#valuation-board');
                         const preview = board.locator('[data-top-ticker="MU"]');
@@ -86,6 +96,7 @@ const server = http.createServer((req, res) => {
                             ]]));
                         });
                         await board.locator('[data-hours="720"]').click();
+                        assert.deepEqual(await latest.evaluateAll(els=>els.map(el=>el.dataset.latestTicker)),expected);
                         const positions = await board.locator('[data-top-ticker]').evaluateAll(buttons =>
                             buttons.map(button=>button.getBoundingClientRect().toJSON()));
                         assert.equal(positions.length,10);

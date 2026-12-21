@@ -29,8 +29,8 @@
         return `<span class="card-target-metric" id="${escape(prefix)}-target-${escape(row.ticker)}"><span class="card-label">${escape(labels.priceTarget)}</span>` +
             `<span class="card-target-value">${escape(row.priceTarget)} <small>${escape(row.quoteCurrency)}</small></span></span>`;
     }
-    function create({grid, dialog, onStar, onChart, onReport, onEtf, onTable, onResearchTool}) {
-        let rows = [], labels = {}, opener = null, selected = null, lastHtml = '', followUpAction = false;
+    function create({grid, dialog, additions, onStar, onChart, onReport, onEtf, onTable, onResearchTool}) {
+        let rows = [], labels = {}, opener = null, selected = null, lastHtml = '', lastAdditions = '', followUpAction = false;
         const content = dialog.querySelector('[data-overview-content]');
         const close = () => dialog.close();
         function historyButton(row) {
@@ -57,10 +57,31 @@
                 `<h3 class="overview-heading">${escape(labels.driver)}</h3><p class="overview-explanation">${escape(labels.driverExplanation)}</p>` +
                 `<div class="overview-actions"><button type="button" data-overview-action="compare" aria-haspopup="dialog">${escape(row.compareLabel)}</button>` +
                 `${row.isEtf ? `<button type="button" class="overview-primary" data-overview-action="etf">${escape(labels.etf)}</button>` : ''}` +
-                `<button type="button" data-overview-action="chart">${escape(labels.chart)}</button><button type="button" data-overview-action="table">${escape(labels.table)}</button></div>` +
+                `<button type="button" data-overview-action="chart">${escape(labels.chart)}</button>` +
+                (row.outsideFilters ? '' : `<button type="button" data-overview-action="table">${escape(labels.table)}</button>`) + '</div>' +
                 `<p class="overview-currency">${escape(labels.disclaimer)}</p>`;
             dialog.scrollTop = scrollTop;
         }
+        function openCompany(ticker, button) {
+            opener = button; selected = ticker; followUpAction = false;
+            renderDetails(); dialog.showModal(); dialog.scrollTop = 0;
+        }
+        function renderAdditions(latest) {
+            if (!additions) return;
+            additions.parentElement.hidden = !latest.length;
+            const html = latest.map((row, i) =>
+                '<li><button type="button" data-latest-ticker="' + escape(row.ticker) +
+                '" aria-haspopup="dialog" aria-controls="company-overview" title="' + escape(row.name) + '">' +
+                '<span class="valuation-rank">' + (i + 1) + '</span>' + logo(row) +
+                '<span class="valuation-label"><b>' + escape(row.ticker) + '</b><small>' + escape(row.name) + '</small></span>' +
+                '<span class="valuation-arrow" aria-hidden="true"></span></button></li>'
+            ).join('');
+            if (html !== lastAdditions) { additions.innerHTML = html; lastAdditions = html; }
+        }
+        additions?.addEventListener('click', event => {
+            const button = event.target.closest('[data-latest-ticker]');
+            if (button) openCompany(button.dataset.latestTicker, button);
+        });
         grid.addEventListener('click', event => {
             const history = event.target.closest('[data-model-history]');
             if (history) { onResearchTool('history', history.dataset.modelHistory, history); return; }
@@ -76,8 +97,7 @@
             const button = event.target.closest('[data-company-open]') ||
                 event.target.closest('.company-cap')?.closest('.company-card-main')?.querySelector('[data-company-open]');
             if (!button) return;
-            opener = button; selected = button.dataset.companyOpen; followUpAction = false;
-            renderDetails(); dialog.showModal(); dialog.scrollTop = 0;
+            openCompany(button.dataset.companyOpen, button);
         });
         dialog.querySelector('[data-overview-close]').addEventListener('click', close);
         dialog.addEventListener('click', event => {
@@ -103,12 +123,13 @@
             (opener?.isConnected ? opener : replacement)?.focus({preventScroll: true});
         });
         return {
-            render(nextRows, nextLabels) {
-                rows = nextRows; labels = nextLabels;
+            render(nextRows, nextLabels, latest = []) {
+                rows = nextRows.concat(latest.filter(row => row.outsideFilters)); labels = nextLabels;
+                renderAdditions(latest);
                 const focused = grid.contains(document.activeElement) ? document.activeElement : null;
                 const focusTicker = focused?.dataset.modelHistory || focused?.dataset.cardReport || focused?.dataset.cardStar || focused?.dataset.baseTicker || focused?.dataset.companyOpen;
                 const focusKind = focused?.dataset.modelHistory ? 'data-model-history' : focused?.dataset.cardReport ? 'data-card-report' : focused?.dataset.cardStar ? 'data-card-star' : focused?.dataset.baseTicker ? 'data-base-ticker' : 'data-company-open';
-                const html = rows.map(row => {
+                const html = nextRows.map(row => {
                     const starLabel = (row.starred ? labels.unstar : labels.star) + ': ' + row.name;
                     return `<article class="company-card${row.starred ? ' company-starred' : ''}${row.archived ? ' company-archived' : ''}" data-card-ticker="${escape(row.ticker)}">` +
                         `<div class="company-card-main"><button type="button" class="company-card-hit" data-company-open="${escape(row.ticker)}" aria-haspopup="dialog" aria-controls="company-overview" aria-describedby="profile-${escape(row.ticker)} card-quote-${escape(row.ticker)} card-ev-${escape(row.ticker)} card-target-${escape(row.ticker)} card-driver-${escape(row.ticker)}" aria-label="${escape(labels.open + ': ' + row.name)}"></button>` +

@@ -284,10 +284,25 @@ body.cards-view #account-link { grid-column:3; }
 .company-heading { display:flex; align-items:center; gap:0 12px; flex-wrap:wrap; }
 
 /* Published target revisions, available in both company views. */
-.valuation-board {
+.portfolio-highlights {
     flex-shrink:0; width:calc(100% - 2.5rem); max-width:1400px; margin:10px auto 0;
+    display:grid; gap:10px; grid-template-columns:minmax(0,1fr);
+}
+@media (min-width:1024px) {
+    .portfolio-highlights:has(#valuation-grid:not([hidden]) li):has(.latest-stocks[open]:not([hidden])) {
+        grid-template-columns:minmax(0,2.15fr) minmax(325px,1fr);
+    }
+}
+.valuation-board {
+    min-width:0; container-type:inline-size;
     border:1px solid var(--border); border-radius:10px; background:var(--bg-panel); overflow:hidden;
 }
+.latest-stocks summary { min-height:46px; padding-right:18px; cursor:pointer; list-style:none; font:700 .94rem var(--font-body); }
+.latest-stocks summary::-webkit-details-marker { display:none; }
+.latest-stocks summary small { margin-left:6px; font-size:.75rem; font-weight:500; color:var(--text-secondary); }
+.latest-stocks summary .valuation-arrow { margin-left:auto; }
+.latest-stocks summary:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.latest-stocks summary:hover { background:var(--row-hover); }
 .valuation-header, .valuation-caption { display:flex; align-items:center; gap:6px; }
 .valuation-header { padding:2px 4px 2px 14px; }
 .valuation-caption { justify-content:space-between; flex-wrap:wrap; margin-top:8px; font-size:.82rem; }
@@ -301,7 +316,7 @@ body.cards-view #account-link { grid-column:3; }
     display:flex; align-items:center; gap:6px; min-height:42px; margin-right:auto;
     font:700 .94rem var(--font-body); text-align:left;
 }
-.valuation-top:hover [data-top-label], #valuation-grid button:hover b { text-decoration:underline; text-underline-offset:3px; }
+.valuation-top:hover [data-top-label], .valuation-board li button:hover b { text-decoration:underline; text-underline-offset:3px; }
 .valuation-top svg { color:var(--accent); }
 .valuation-top small { color:var(--text-secondary); margin-left:6px; font-size:.75rem; font-weight:500; }
 .valuation-fold { display:grid; place-items:center; width:36px; min-height:38px; flex-shrink:0; }
@@ -311,31 +326,44 @@ body.cards-view #account-link { grid-column:3; }
     font:650 .78rem var(--font-body); white-space:nowrap;
 }
 .valuation-periods button { min-height:30px; padding:0 13px; color:var(--text-secondary); }
-.valuation-fold:hover, .valuation-periods button:hover, #valuation-grid button:hover { background:var(--row-hover); }
+.valuation-fold:hover, .valuation-periods button:hover, .valuation-board li button:hover { background:var(--row-hover); }
 .valuation-periods button[aria-pressed="true"] { background:var(--text-primary); color:var(--bg-dark); }
-#valuation-grid { border-top:1px solid var(--border); }
+#valuation-grid, #latest-stock-list { border-top:1px solid var(--border); }
 /* Let the expanded list scroll past while keeping the stock table usable. */
-.valuation-board:has(#valuation-grid:not([hidden]) ol) ~ .table-container { min-height:max(220px,60svh); }
+.portfolio-highlights:has(#valuation-grid:not([hidden]) ol, .latest-stocks[open]) ~ .table-container { min-height:max(220px,60svh); }
 #valuation-grid .research-note { margin:12px 14px; }
-#valuation-grid ol {
+.valuation-board ol {
     list-style:none; margin:0; padding:2px 6px;
     font:650 .84rem var(--font-body); font-variant-numeric:tabular-nums;
 }
-#valuation-grid li + li { border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent); }
-#valuation-grid button {
+.valuation-board li + li { border-top:1px solid color-mix(in srgb,var(--border) 60%,transparent); }
+.valuation-board li button {
     display:grid; align-items:center; text-align:left; width:100%; min-height:35px; padding:4px 10px;
     grid-template-columns:1.25rem 24px minmax(0,1fr) minmax(15rem,24%) 25% 5.5rem 14px; gap:12px;
 }
-#valuation-grid .valuation-rank { font-weight:500; }
-#valuation-grid .company-logo { width:24px; height:24px; border-radius:6px; }
-#valuation-grid .company-monogram { font-size:.56rem; }
-#valuation-grid .valuation-label { display:grid; grid-template-columns:6.5rem minmax(0,1fr); align-items:center; gap:8px; }
-#valuation-grid .valuation-label small, .valuation-levels { margin:0; font-size:.81rem; font-weight:500; color:var(--text-secondary); }
+.valuation-board .valuation-rank { font-weight:500; }
+.valuation-board .company-logo { width:24px; height:24px; border-radius:6px; }
+.valuation-board .company-monogram { font-size:.56rem; }
+.valuation-board .valuation-label { display:grid; grid-template-columns:6.5rem minmax(0,1fr); align-items:center; gap:8px; }
+.valuation-board .valuation-label small, .valuation-levels { margin:0; font-size:.81rem; font-weight:500; color:var(--text-secondary); }
+#latest-stock-list button { grid-template-columns:1.25rem 24px minmax(0,1fr) 14px; gap:9px; }
+#latest-stock-list .valuation-label { grid-template-columns:5.3rem minmax(0,1fr); }
 #valuation-grid strong { text-align:right; white-space:nowrap; }
-#valuation-grid .valuation-arrow { transform:rotate(-45deg); }
-@media (max-width:980px) {
+.valuation-board li .valuation-arrow { transform:rotate(-45deg); }
+@container (min-width:810px) and (max-width:1100px) {
+    #valuation-grid button {
+        grid-template-columns:1.25rem 24px minmax(0,1fr) minmax(14rem,24%) 18% 5.1rem 14px; gap:8px;
+    }
+    #valuation-grid .valuation-label { grid-template-columns:5.4rem minmax(0,1fr); }
+}
+@container (max-width:809.99px) {
     #valuation-grid button { grid-template-columns:1.25rem 24px minmax(0,1fr) 25% 5.5rem 14px; gap:8px; }
     .valuation-levels { display:none; }
+}
+@container (max-width:390px) {
+    #latest-stock-list button { gap:6px; padding:2px 4px; }
+    #latest-stock-list .valuation-label { display:block; }
+    #latest-stock-list .valuation-label small { font-size:.72rem; }
 }
 @media (max-width:700px) {
     #valuation-grid button {
@@ -345,7 +373,11 @@ body.cards-view #account-link { grid-column:3; }
     #valuation-grid .valuation-label small { font-size:.73rem; margin-top:2px; }
 }
 @media (max-width:768px) {
-    .valuation-board { width:calc(100% - 1rem); margin-top:8px; }
+    .portfolio-highlights { width:calc(100% - 1rem); margin-top:8px; gap:8px; }
+    .latest-stocks summary { padding:4px 12px 4px 10px; font-size:.84rem; }
+    #latest-stock-list button { min-height:44px; padding-inline:4px; gap:8px; }
+    #latest-stock-list .valuation-label { display:block; }
+    #latest-stock-list .valuation-label small { font-size:.73rem; margin-top:2px; }
     .valuation-header { padding:4px 0 4px 10px; gap:3px; }
     .valuation-header .valuation-top { display:grid; grid-template-columns:auto 14px; gap:1px 4px; font-size:.84rem; }
     .valuation-top small { grid-column:1 / -1; font-size:.68rem; margin-left:0; }

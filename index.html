@@ -1683,6 +1683,7 @@
             <span class="news-announcement" id="news-announcement" role="status" aria-live="polite"></span>
         </section>
 
+        <div class="portfolio-highlights">
         <section class="valuation-board" id="valuation-board" aria-labelledby="valuation-top">
             <div class="valuation-header">
                 <button type="button" class="valuation-top" id="valuation-top" aria-haspopup="dialog" aria-controls="research-tools">
@@ -1697,6 +1698,15 @@
             </div>
             <div id="valuation-grid" aria-live="polite"></div>
         </section>
+        <details class="valuation-board latest-stocks" id="latest-stocks" open>
+            <summary class="valuation-header">
+                <span data-i18n="latest_stocks">Stocks added</span>
+                <small data-i18n="latest_order">Newest first</small>
+                <span class="valuation-arrow" aria-hidden="true"></span>
+            </summary>
+            <ol id="latest-stock-list"></ol>
+        </details>
+        </div>
 
         <section class="explore-toolbar" aria-label="Company browser" data-i18n-attr="aria-label:browser_label">
             <div class="company-heading">

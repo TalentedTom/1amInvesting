@@ -506,6 +506,17 @@ the public article ID. For later bulletins explicitly covering a past review,
 snapshotAt can link a verified note to that exact snapshot timestamp.
 Those notes leave the scrolling feed unchanged.
 
+### Stocks added
+
+The list shows the ten most recently added active stocks with no date cutoff.
+The initial order comes from changes to the published roster in Git history.
+`scripts/model_snapshots.py` preserves the full newest-first order in
+`window.LISTING_ORDER` in `model-snapshots.js`. Each refresh puts new stocks
+first, with the last new workbook row first for a batch. Removing a stock
+allows the next one to move up. A returning stock counts as a new addition.
+Exclude the synthetic ETF. Quotes, rescores, sorting, filters and translations
+leave the order intact. Keep this order when updating model history.
+
 ## NEW MACHINE SETUP
 
 1. `git clone https://github.com/TalentedTom/1amInvesting.git`
