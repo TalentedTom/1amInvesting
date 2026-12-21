@@ -66,18 +66,24 @@
             opener = button; selected = ticker; followUpAction = false;
             renderDetails(); dialog.showModal(); dialog.scrollTop = 0;
         }
-        function renderAdditions(latest) {
+        const detailLabel = additions?.parentElement.querySelector('.valuation-descriptions');
+        const showDescriptions = detailLabel?.querySelector('input');
+        let recent = [];
+        function renderAdditions() {
             if (!additions) return;
-            additions.parentElement.hidden = !latest.length;
-            const html = latest.map((row, i) =>
+            additions.parentElement.hidden = !recent.length;
+            const detailed = !!showDescriptions?.checked;
+            additions.classList.toggle('with-descriptions', detailed);
+            const html = recent.map(row =>
                 '<li><button type="button" data-latest-ticker="' + escape(row.ticker) +
                 '" aria-haspopup="dialog" aria-controls="company-overview" title="' + escape(row.name) + '">' +
-                '<span class="valuation-rank">' + (i + 1) + '</span>' + logo(row) +
-                '<span class="valuation-label"><b>' + escape(row.ticker) + '</b><small>' + escape(row.name) + '</small></span>' +
-                '<span class="valuation-arrow" aria-hidden="true"></span></button></li>'
+                '<b>' + escape(row.ticker) + '</b>' +
+                (detailed ? '<span class="valuation-description">' + escape(row.description || '—') + '</span>' : '') +
+                '</button></li>'
             ).join('');
             if (html !== lastAdditions) { additions.innerHTML = html; lastAdditions = html; }
         }
+        showDescriptions?.addEventListener('change', renderAdditions);
         additions?.addEventListener('click', event => {
             const button = event.target.closest('[data-latest-ticker]');
             if (button) openCompany(button.dataset.latestTicker, button);
@@ -125,7 +131,13 @@
         return {
             render(nextRows, nextLabels, latest = []) {
                 rows = nextRows.concat(latest.filter(row => row.outsideFilters)); labels = nextLabels;
-                renderAdditions(latest);
+                recent = latest;
+                if (detailLabel) {
+                    const words = root.ResearchTools.copy[labels.language];
+                    detailLabel.querySelector('span').textContent = words.details;
+                    detailLabel.title = words.descriptions;
+                }
+                renderAdditions();
                 const focused = grid.contains(document.activeElement) ? document.activeElement : null;
                 const focusTicker = focused?.dataset.modelHistory || focused?.dataset.cardReport || focused?.dataset.cardStar || focused?.dataset.baseTicker || focused?.dataset.companyOpen;
                 const focusKind = focused?.dataset.modelHistory ? 'data-model-history' : focused?.dataset.cardReport ? 'data-card-report' : focused?.dataset.cardStar ? 'data-card-star' : focused?.dataset.baseTicker ? 'data-base-ticker' : 'data-company-open';

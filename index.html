@@ -1704,10 +1704,16 @@
         </section>
         <details class="valuation-board latest-stocks" id="latest-stocks" open>
             <summary class="valuation-header">
-                <span data-i18n="latest_stocks">Stocks added</span>
-                <small data-i18n="latest_order">Newest first</small>
+                <span class="latest-heading">
+                    <span id="latest-title" data-i18n="latest_stocks">Stocks added</span>
+                    <small data-i18n="latest_order">Newest first</small>
+                </span>
                 <span class="valuation-arrow" aria-hidden="true"></span>
             </summary>
+            <label class="valuation-descriptions">
+                <input type="checkbox" aria-controls="latest-stock-list" aria-labelledby="latest-title latest-detail-label" autocomplete="off">
+                <span id="latest-detail-label">Details</span>
+            </label>
             <ol id="latest-stock-list"></ol>
         </details>
         </div>

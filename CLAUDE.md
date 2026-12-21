@@ -510,7 +510,10 @@ Those notes leave the scrolling feed unchanged.
 
 ### Stocks added
 
-The list shows the ten most recently added active stocks with no date cutoff.
+The list shows only the tickers of the ten most recently added active stocks
+by default, with no date cutoff. Its independent Details checkbox shows the
+same localized business descriptions as the cards. Selecting a ticker opens
+the company overview, including when filters exclude it from the main view.
 The initial order comes from changes to the published roster in Git history.
 `scripts/model_snapshots.py` preserves the full newest-first order in
 `window.LISTING_ORDER` in `model-snapshots.js`. Each refresh puts new stocks
