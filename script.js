@@ -621,7 +621,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N.en, {
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
-        cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Market Screener',
+        cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Daily Trade Ideas',
         cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
         cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
         cards_sort_ev_low: 'Upside: lowest first', cards_sort_upside: 'Unweighted upside: highest first', cards_sort_growth: 'Growth share: highest first',
@@ -638,7 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N['zh-CN'], {
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
-        cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '股票筛选器',
+        cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '每日交易思路',
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
         cards_sort_growth: '增长占比：从高到低', cards_sort_name: '公司名称：A–Z', cards_sort_table: '当前表格排序', cards_disclaimer: '模型估计，并非保证回报。',

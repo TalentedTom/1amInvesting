@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
                         if (zh) await page.waitForSelector('article.news-research[lang="zh-CN"]',{state:'attached'});
                         const views = page.locator('.view-switch');
                         const selected = views.locator('[aria-pressed="true"]');
-                        assert.equal(await selected.innerText(), zh ? '股票筛选器' : 'Market Screener');
+                        assert.equal(await selected.innerText(), zh ? '每日交易思路' : 'Daily Trade Ideas');
                         assert.equal(await selected.getAttribute('aria-controls'), 'market-browser');
                         if (!process.env.RESEARCH_TEST_ORIGIN) {
                             // The loopback checkout has no released daily feed.
@@ -49,8 +49,22 @@ const server = http.createServer((req, res) => {
                             const before = await symbol.innerText();
                             await screen.locator('.stock-nav .next').click();
                             assert.notEqual(await symbol.innerText(), before);
+                            const next = await symbol.innerText();
                             await screen.locator('.stock-nav .prev').click();
                             assert.equal(await symbol.innerText(), before);
+                            if (width >= 1000) {
+                                await selected.focus();
+                                for (const [key, expected] of [['ArrowDown', next], ['ArrowLeft', before],
+                                    ['ArrowRight', next], ['ArrowUp', before]]) {
+                                    await page.keyboard.press(key);
+                                    assert.equal(await symbol.innerText(), expected);
+                                }
+                                await page.keyboard.press('Shift+ArrowRight');
+                                assert.equal(await symbol.innerText(), before);
+                                await page.locator('#company-search').focus();
+                                await page.keyboard.press('ArrowRight');
+                                assert.equal(await symbol.innerText(), before);
+                            }
                             await screen.locator('.forecast-bars button').first().click();
                             assert.equal(await screen.locator('.forecast-bars [aria-pressed=true]').getAttribute('data-key'),'0');
                         }

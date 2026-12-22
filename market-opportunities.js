@@ -757,7 +757,8 @@ window.MarketOpportunities = (() => {
                 const text = (next ? t('Next stock', '下一只') : t('Previous stock', '上一只')) +
                     ' · ' + stock.ticker + ' · ' + section.name;
                 return tag('step', direction, icon('right') + '<span>' + ticker(stock) + '</span>',
-                    next ? 'next' : 'prev', label(text));
+                    next ? 'next' : 'prev', label(text + (next ? ' (→ / ↓)' : ' (← / ↑)')) +
+                    ' aria-keyshortcuts="' + (next ? 'ArrowRight ArrowDown' : 'ArrowLeft ArrowUp') + '"');
             };
             const position = selected ? (rows.indexOf(selected) + 1) + ' / ' + rows.length : '0';
             return '<nav class="stock-nav" aria-label="' + t('Browse stocks', '切换股票') + '">' +
@@ -1209,6 +1210,31 @@ window.MarketOpportunities = (() => {
             });
             return true;
         }
+        // Keep navigation in the same filtered and sorted order as buttons and swipes.
+        document.addEventListener('keydown', e => {
+            if (!active || !selected || stocks.length < 2 || e.defaultPrevented || e.isComposing ||
+                e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const direction = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 :
+                e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+            if (!direction) return;
+
+            // Only the page, this view and its launcher own chart shortcuts.
+            if (e.target !== host && e.target !== document.body && e.target !== document.documentElement &&
+                !e.target.closest('[data-portfolio-view="market"]')) return;
+            const target = e.composedPath()[0];
+            if (target.isContentEditable || target.closest('input, textarea, select, .plot, [role="slider"]') ||
+                $('modal').open || document.querySelector('dialog[open], #deep-dive-modal:not(.hidden)')) return;
+
+            e.preventDefault();
+            if (e.repeat) return;
+            const bounds = $('spotlight').getBoundingClientRect();
+            step(direction, bounds.bottom <= 0 || bounds.top >= innerHeight);
+            if (e.target === host) {
+                root.querySelector('#spotlight [data-act="step"][data-key="' + direction + '"]')
+                    ?.focus({preventScroll: true});
+            }
+        });
+
         // A tap or a held finger inspects the chart. A deliberate sideways swipe
         // advances exactly once on release. Native scrolling and zoom take priority.
         let gesture;
