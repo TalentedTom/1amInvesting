@@ -648,6 +648,7 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
 .snapshot-picker button{flex:1;min-width:0;min-height:40px;padding:6px 4px;color:var(--muted)}
 .snapshot-picker button[aria-pressed=true]{color:var(--blue);background:var(--card);box-shadow:0 1px 3px #0f172a18,0 0 0 1px var(--rule)}
 .snapshot{margin:0;padding:0 12px 4px}
+.snapshot-beta{display:table;margin:0 auto 7px;padding:2px 9px;border-radius:12px;color:var(--blue);background:var(--bluebg);font-size:12px;font-weight:650;line-height:1.5}
 .snapshot-image{display:block;width:100%;cursor:zoom-in}
 .snapshot img{display:block;width:100%;height:auto;object-fit:contain;user-select:none}
 .snapshot figcaption{font-size:13px;color:var(--muted);padding-inline:6px;gap:4px;flex-wrap:wrap}

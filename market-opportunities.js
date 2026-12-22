@@ -885,7 +885,7 @@ window.MarketOpportunities = (() => {
         }
 
         let snapshots = new Map(), snapshotDate = '', checkedAt = 0, checking = false;
-        let viewSnapshot = new URL(location.href).searchParams.get('daily') === '1';
+        let viewSnapshot = new URL(location.href).searchParams.get('daily') !== '0';
         async function refreshSnapshots() {
             if (checking || Date.now() - checkedAt < 300000) return;
             checking = true;
@@ -918,7 +918,9 @@ window.MarketOpportunities = (() => {
             const time = new Date(snap.at);
             const stamp = time.toLocaleString(t('en-US','zh-CN'), {timeZone:'America/Toronto',
                 month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-            return picker + '<figure class="snapshot">' +
+            const beta = snapshotDate === '2026-12-22' ?
+                '<span class="snapshot-beta">' + t('Public beta · Dec 22','公开测试 · 12月22日') + '</span>' : '';
+            return picker + '<figure class="snapshot">' + beta +
                 tag('chart-full', x.ticker, '<img draggable="false" alt="' +
                     esc(x.ticker + t(' daily chart · ', ' 日线图 · ') + stamp) + '" src="' +
                     snap.image + '">', 'snapshot-image', label(title)) +
