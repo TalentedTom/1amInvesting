@@ -33,8 +33,27 @@ window.MarketOpportunities = (() => {
                     number(x.touch.close))) &&
                 (!x.moveDate || session.test(x.moveDate)));
     }
-    async function read(path) {
-        const r = await fetch(base + path, {
+    const chartFeed = '/.netlify/functions/tradingview-charts';
+    function snapshotLinks(feed) {
+        const batch = Date.parse(feed?.date);
+        if (feed?.version !== 1 || !Array.isArray(feed.charts) || !feed.charts.length ||
+            feed.charts.length > 500 || !session.test(feed.date) || !Number.isFinite(batch) ||
+            batch > Date.now() || Date.now() - batch > 8 * 86400000) throw Error('Invalid chart batch');
+        const links = new Map();
+        const calendar = new Intl.DateTimeFormat('en-CA', {
+            timeZone:'America/Toronto', year:'numeric', month:'2-digit', day:'2-digit'
+        });
+        for (const {ticker, at, hash} of feed.charts) {
+            if (typeof ticker !== 'string' || !/^[A-Z0-9.-]{1,24}$/.test(ticker) || links.has(ticker) ||
+                typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash) ||
+                !Number.isSafeInteger(at) || calendar.format(at) !== feed.date) throw Error('Invalid chart');
+            links.set(ticker, {at, image:chartFeed + '?image=' + hash});
+        }
+        return links;
+    }
+
+    async function read(path, origin = base) {
+        const r = await fetch(origin + path, {
             cache: 'no-store',
             credentials: 'omit',
             referrerPolicy: 'no-referrer',
@@ -357,7 +376,7 @@ window.MarketOpportunities = (() => {
                 company(x) + '</div><div class="closeline"><span>' + esc(x.description) + '</span><time>' + t(
                     'Close · ', '收盘 · ') + date(x.date, true) + '</time></div><div class="spread phoneSignal">' +
                 signal(x) + '<div class="row"><span class="dim">' + t('Fair value', '公允价值') + '</span><b>' + money(fv(
-                    x), x) + '</b>' + metric(rel(x)) + '</div></div>' + chartBody(x) + '</div>' + insight(x) +
+                    x), x) + '</b>' + metric(rel(x)) + '</div></div>' + withSnapshot(x, chartBody(x), t('Price & ADR','股价与 ADR')) + '</div>' + insight(x) +
                 '</section>'
         }
 
@@ -865,6 +884,59 @@ window.MarketOpportunities = (() => {
                     layers.fair || !fv(selected))) layers.price = true;
         }
 
+        let snapshots = new Map(), snapshotDate = '', checkedAt = 0, checking = false;
+        let viewSnapshot = false;
+        async function refreshSnapshots() {
+            if (checking || Date.now() - checkedAt < 300000) return;
+            checking = true;
+            try {
+                const feed = await read(chartFeed, '');
+                if (feed.date > snapshotDate) {
+                    snapshots = snapshotLinks(feed);
+                    snapshotDate = feed.date;
+                    render();
+                }
+            } catch {
+                // Keep the existing view if the image service is unavailable.
+            } finally {
+                checkedAt = Date.now();
+                checking = false;
+            }
+        }
+
+        function withSnapshot(x, ordinary, heading) {
+            const snap = snapshots.get(x.ticker);
+            if (!snap) return ordinary;
+            const picker = '<div class="snapshot-picker picker" role="group" aria-label="' +
+                t('Chart view', '图表视图') + '">' +
+                tag('chart-view', 'original', heading, '', pressed(!viewSnapshot)) +
+                tag('chart-view', 'snapshot', icon('rise') + t('Daily chart','日线快照'), '', pressed(viewSnapshot)) + '</div>';
+            if (!viewSnapshot) return picker + ordinary;
+            const title = t('Open full-size chart', '查看原图');
+            const time = new Date(snap.at);
+            const stamp = time.toLocaleString(t('en-US','zh-CN'), {timeZone:'America/Toronto',
+                month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+            return picker + '<figure class="snapshot">' +
+                tag('chart-full', x.ticker, '<img draggable="false" alt="' +
+                    esc(x.ticker + t(' daily chart · ', ' 日线图 · ') + stamp) + '" src="' +
+                    snap.image + '">', 'snapshot-image', label(title)) +
+                '<figcaption class="spread"><a href="https://www.tradingview.com/" target="_blank" ' +
+                'rel="noopener noreferrer">TradingView ' + icon('rise') +
+                '</a><time datetime="' + time.toISOString() + '">' + esc(stamp) +
+                t(' ET',' 美东时间') + '</time>' + sb('chart-full', x.ticker, 'expand', title) +
+                '</figcaption></figure>';
+        }
+
+        // Ignore errors from a previously selected listing after a swipe.
+        root.addEventListener('error', e => {
+            const image = e.target;
+            if (image.matches?.('.snapshot img') && image.isConnected &&
+                image.getAttribute('src') === snapshots.get(selected?.ticker)?.image) {
+                snapshots.delete(selected.ticker);
+                render();
+            }
+        }, true);
+
         // Until the first verified close, use the same published, unweighted
         // per-share forecasts as Table View. Never infer a signal from a forecast.
         let modelQuarter, modelOrder = 'portfolio';
@@ -908,11 +980,12 @@ window.MarketOpportunities = (() => {
                 '<div class="row charthead">' + logo(x) + '<div class="grow">' + title +
                 '<div class="symbol">' + ticker(x) + ' · ' + esc(x.unit) + '</div></div>' + star(x) + '</div>' +
                 '<p class="model-description">' + esc(x.description) + '</p>' +
-                '<div class="spread model-quote"><div><small>' + quarter(quarters[index]) + t(' target','目标价') +
+                withSnapshot(x, '<div class="spread model-quote"><div><small>' + quarter(quarters[index]) + t(' target','目标价') +
                 '</small><div class="titleName" aria-live="polite">' + amount(x,index) + ' <small>' + esc(x.unit) +
                 '</small></div></div>' + modes() + '</div>' +
-                '<div class="forecast-bars" role="group" aria-label="' + heading + '">' + bars + '</div>' +
-                '<div class="spread model-foot"><span>' + t('Unweighted model targets','未加权模型目标价') + '</span>' +
+                '<div class="forecast-bars" role="group" aria-label="' + heading + '">' + bars + '</div>', heading) +
+                '<div class="spread model-foot"><span>' + (viewSnapshot && snapshots.has(x.ticker)
+                    ? t('Daily snapshot','日线快照') : t('Unweighted model targets','未加权模型目标价')) + '</span>' +
                 tag('overview',x.ticker,t('Company overview','公司概览') + icon('arrow'),'blue') + '</div></section>';
             const rows = stocks.map(r => '<div class="model-row" aria-current="' + (x === r) + '">' +
                 tag('stock', r.ticker, logo(r,true) + '<span class="model-company"><b>' + ticker(r) +
@@ -1081,6 +1154,14 @@ window.MarketOpportunities = (() => {
                 case 'overview':
                     site.overview(k, el);
                     return;
+                case 'chart-full':
+                    if (selected?.ticker === k && snapshots.has(k))
+                        window.open(snapshots.get(k).image, '_blank', 'noopener,noreferrer');
+                    return;
+                case 'chart-view':
+                    viewSnapshot = k === 'snapshot';
+                    render();
+                    break;
                 case 'quarter':
                     modelQuarter = Number(k);
                     render();
@@ -1195,6 +1276,7 @@ window.MarketOpportunities = (() => {
         function refresh(next) {
             const entering = !active;
             active = true;
+            refreshSnapshots();
             const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, [...next.starred], next
                 .matches && [...next.matches], next.companies.map(x => x.ticker)
             ]);
@@ -1222,7 +1304,10 @@ window.MarketOpportunities = (() => {
             if ($('modal').open) $('modal').close()
         }
         document.addEventListener('visibilitychange', () => {
-            if (active && !document.hidden && Date.now() - lastRefresh > 300000) load();
+            if (active && !document.hidden) {
+                refreshSnapshots();
+                if (Date.now() - lastRefresh > 300000) load();
+            }
         });
         return {
             refresh,

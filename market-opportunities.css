@@ -567,3 +567,23 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
  .model-open .logo{width:25px;height:25px}
  .model-open,.model-cols{padding-left:10px}
 }
+
+/* Only present for stocks with a dated TradingView snapshot. */
+.snapshot-picker{display:flex;gap:3px;background:var(--soft);margin:14px 20px 10px;border:0}
+.snapshot-picker button{flex:1;min-width:0;min-height:40px;padding:6px 4px;color:var(--muted)}
+.snapshot-picker button[aria-pressed=true]{color:var(--blue);background:var(--card);box-shadow:0 1px 3px #0f172a18,0 0 0 1px var(--rule)}
+.snapshot{margin:0;padding:0 12px 4px}
+.snapshot-image{display:block;width:100%;cursor:zoom-in}
+.snapshot img{display:block;width:100%;height:auto;object-fit:contain;user-select:none}
+.snapshot figcaption{font-size:13px;color:var(--muted);padding-inline:6px;gap:4px;flex-wrap:wrap}
+.snapshot a{display:inline-flex;gap:4px;align-items:center;min-height:44px;font-weight:600;color:var(--blue);text-decoration:none}
+.snapshot a:hover{text-decoration:underline}
+.snapshot time{margin-left:auto}
+.snapshot+.model-foot{margin-top:0}
+@media(max-width:600px){
+ .snapshot-picker{margin:10px 10px 8px}
+ .snapshot-picker button{min-height:44px;font-size:12px;gap:4px}
+ .snapshot{padding:0}
+ .snapshot figcaption{padding-inline:10px 2px;font-size:12px}
+ .snapshot time{font-size:11px}
+}
