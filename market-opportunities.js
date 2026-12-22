@@ -178,7 +178,8 @@ window.MarketOpportunities = (() => {
         const targetTitle = () => quarter(data.active) + t(' target', '目标价');
         const multiple = n => (n < 0 ? '−' : '') + Math.abs(n).toFixed(2) + '×';
         const logo = (x, sm = false) => '<span aria-hidden="true" class="logo' + (sm ? ' sm' : '') + '">' + (x.pic ?
-            '<img alt="" src="' + esc(x.pic) + '">' : esc(x.ticker.slice(0, 2))) + '</span>';
+            '<img alt=""' + (sm ? ' loading="lazy" decoding="async" fetchpriority="low"' : '') +
+            ' src="' + esc(x.pic) + '">' : esc(x.ticker.slice(0, 2))) + '</span>';
         const star = x => sb('save', x.ticker, 'star', saved.has(x.ticker) ? t('Remove from watchlist', '移出自选股') : t(
             'Add to watchlist', '加入自选股'), 'star', pressed(saved.has(x.ticker)));
         const ticker = x => esc(x.ticker);
@@ -921,7 +922,7 @@ window.MarketOpportunities = (() => {
             const beta = snapshotDate === '2026-12-22' ?
                 '<span class="snapshot-beta">' + t('Public beta · Dec 22','公开测试 · 12月22日') + '</span>' : '';
             return picker + '<figure class="snapshot">' + beta +
-                tag('chart-full', x.ticker, '<img draggable="false" alt="' +
+                tag('chart-full', x.ticker, '<img fetchpriority="high" draggable="false" alt="' +
                     esc(x.ticker + t(' daily chart · ', ' 日线图 · ') + stamp) + '" src="' +
                     snap.image + '">', 'snapshot-image', label(title)) +
                 '<figcaption class="spread"><a href="https://www.tradingview.com/" target="_blank" ' +
