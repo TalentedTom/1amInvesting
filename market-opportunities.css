@@ -649,8 +649,30 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
 .snapshot-picker button[aria-pressed=true]{color:var(--blue);background:var(--card);box-shadow:0 1px 3px #0f172a18,0 0 0 1px var(--rule)}
 .snapshot{margin:0;padding:0 12px 4px}
 .snapshot-beta{display:table;margin:0 auto 7px;padding:2px 9px;border-radius:12px;color:var(--blue);background:var(--bluebg);font-size:12px;font-weight:650;line-height:1.5}
-.snapshot-image{display:block;width:100%;cursor:zoom-in}
-.snapshot img{display:block;width:100%;height:auto;object-fit:contain;user-select:none}
+.snapshot-image{display:block;width:100%;cursor:zoom-in;overflow:hidden}
+.snapshot img{display:block;width:100%;height:auto;aspect-ratio:auto 3 / 2;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.snapshot-image,.forecast-bars,.chart-viewer{touch-action:pan-y pinch-zoom}
+dialog.chart-viewer{
+    width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border:0;border-radius:0;overflow-x:hidden
+}
+.chart-viewer[open]{display:flex;flex-direction:column}
+.chart-viewer .dialoghead{padding:4px 12px}
+.chart-viewer .close{width:44px;height:44px}
+.chart-viewer .stock-nav{padding-inline:10px}
+.chart-viewer .snapshot{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden;padding:0}
+.chart-viewer .snapshot img{flex:1;min-height:0;aspect-ratio:auto;background:#0c0d0f}
+.chart-viewer .snapshot-beta{margin-block:5px}
+.chart-viewer .snapshot time{margin-inline:auto}
+.chart-viewer .snapshot figcaption{padding:0 12px}
+.chart-viewer .forecast-bars{margin-block:auto}
+@media (orientation:landscape) and (max-height:540px){
+    .chart-viewer .dialoghead{padding-block:0}
+    .chart-viewer .dialoghead h2{font-size:15px}
+    .chart-viewer .stock-nav{position:absolute;top:env(safe-area-inset-top);left:28%;width:55%;z-index:4}
+    .chart-viewer .snapshot-beta{position:absolute;left:8px;bottom:46px;margin:0}
+}
 .snapshot figcaption{font-size:13px;color:var(--muted);padding-inline:6px;gap:4px;flex-wrap:wrap}
 .snapshot a{display:inline-flex;gap:4px;align-items:center;min-height:44px;font-weight:600;color:var(--blue);text-decoration:none}
 .snapshot a:hover{text-decoration:underline}

@@ -64,6 +64,27 @@ const server = http.createServer((req, res) => {
                                 await page.locator('#company-search').focus();
                                 await page.keyboard.press('ArrowRight');
                                 assert.equal(await symbol.innerText(), before);
+                            } else {
+                                const swipe = (dx, dy = 0) => screen.locator('.forecast-bars').evaluate((bars, [dx, dy]) => {
+                                    for (const type of ['touchstart', 'touchmove', 'touchend']) {
+                                        const point = {identifier: 1, clientX: 150, clientY: 150};
+                                        if (type !== 'touchstart') {
+                                            point.clientX += dx;
+                                            point.clientY += dy;
+                                        }
+                                        const event = new Event(type, {bubbles: true, cancelable: true});
+                                        bars.dispatchEvent(Object.assign(event, {
+                                            touches: type === 'touchend' ? [] : [point], changedTouches: [point]
+                                        }));
+                                    }
+                                }, [dx, dy]);
+                                await swipe(-40);
+                                assert.equal(await symbol.innerText(), next);
+                                await swipe(40);
+                                assert.equal(await symbol.innerText(), before);
+                                await swipe(-12);
+                                await swipe(-50, 90);
+                                assert.equal(await symbol.innerText(), before);
                             }
                             await screen.locator('.forecast-bars button').first().click();
                             assert.equal(await screen.locator('.forecast-bars [aria-pressed=true]').getAttribute('data-key'),'0');

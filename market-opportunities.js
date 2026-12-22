@@ -933,6 +933,34 @@ window.MarketOpportunities = (() => {
                 '</figcaption></figure>';
         }
 
+        // Keep touch navigation in the site when a phone expands the daily image.
+        // Reuse the current chart, timestamp and attribution, including the quarterly fallback.
+        function showChartViewer() {
+            const box = $('modal');
+            const source = $('spotlight')?.querySelector('.snapshot, .forecast-bars');
+            if (!source) return box.close();
+            const chart = source.cloneNode(true);
+            const image = chart.querySelector('img');
+            if (image) {
+                chart.querySelector('.snapshot-image').replaceWith(image);
+                const original = document.createElement('a');
+                original.href = image.src;
+                original.target = '_blank';
+                original.rel = 'noopener noreferrer';
+                original.textContent = t('Original ↗', '原图 ↗');
+                chart.querySelector('[data-act="chart-full"]').replaceWith(original);
+            }
+            dialogType = 'snapshot';
+            box.className = 'chart-viewer';
+            box.innerHTML = '<div class="spread dialoghead"><h2 id="dialogTitle">' +
+                ticker(selected) + ' · ' + (image ? t('Daily chart', '日线图') : t('Quarterly targets', '季度目标价')) +
+                '</h2>' + sb('close', '', 'close', t('Close','关闭'), 'close') + '</div>' + stockNav();
+            box.append(chart);
+            host.toggleAttribute('data-modal', true);
+            if (!box.open) box.showModal();
+            box.querySelector('.close').focus({preventScroll:true});
+        }
+
         // Ignore errors from a previously selected listing after a swipe.
         root.addEventListener('error', e => {
             const image = e.target;
@@ -1113,7 +1141,9 @@ window.MarketOpportunities = (() => {
                 '</small></div></div>' + modes() + '</div>' +
                 '<div class="forecast-bars" role="group" aria-label="' + heading + '">' + bars + '</div>', heading) +
                 '<div class="spread model-foot"><span>' + (viewSnapshot && snapshots.has(x.ticker)
-                    ? t('Daily snapshot','日线快照') : t('Unweighted model targets','未加权模型目标价')) + '</span>' +
+                    ? (stocks.length > 1 && matchMedia('(pointer: coarse)').matches
+                        ? t('↔ Swipe charts','↔ 左右滑动切换') : t('Daily snapshot','日线快照'))
+                    : t('Unweighted model targets','未加权模型目标价')) + '</span>' +
                 tag('overview',x.ticker,t('Company overview','公司概览') + icon('arrow'),'blue') + '</div></section>';
             };
             const ranked = haveAdr && modelOrder === 'adr';
@@ -1145,6 +1175,7 @@ window.MarketOpportunities = (() => {
             if (!signalScreen()) {
                 const y = app.querySelector('.model-rows')?.scrollTop;
                 app.innerHTML = rankNavigation() + modelScreen();
+                if ($('modal').open && dialogType === 'snapshot') showChartViewer();
                 const list = app.querySelector('.model-rows');
                 if (list && list.scrollHeight > list.clientHeight) {
                     const row = list.querySelector('[aria-current=true]');
@@ -1174,7 +1205,10 @@ window.MarketOpportunities = (() => {
                     'Signals use daily closes. Breadth and focus groups use Base. Live quotes and personal Base scores are available in Card View and Table View.',
                     '信号以日线收盘价为准，市场广度和重点分组采用基准情景。可在卡片视图和表格视图中查看实时行情及个人基准评分。') + '</p>';
             if ($('modal').open && !selected) $('modal').close();
-            if ($('modal').open) openDialog(dialogType);
+            if ($('modal').open) {
+                if (dialogType === 'snapshot') showChartViewer();
+                else openDialog(dialogType);
+            }
             charts();
         }
 
@@ -1240,19 +1274,22 @@ window.MarketOpportunities = (() => {
         let gesture;
         function cancelGesture() {
             clearTimeout(gesture?.timer);
+            gesture?.image?.style.removeProperty('transform');
             gesture = null;
         }
 
         root.addEventListener('touchstart', e => {
             cancelGesture();
-            if (!active || !stocks.length || e.touches.length !== 1) return;
-            const area = e.target.closest('#spotlight, .screen, dialog.large');
+            if (!active || !stocks.length || e.touches.length !== 1 || window.visualViewport?.scale > 1.02) return;
+            const area = e.target.closest('#spotlight, .screen, dialog.large, dialog.chart-viewer');
             if (!area || e.target.closest('a, select, input, textarea')) return;
             const scroll = e.target.closest('.scroller');
             if (scroll && scroll.scrollWidth > scroll.clientWidth + 1) return;
             const {clientX: x, clientY: y, identifier} = e.touches[0];
             const plot = e.target.closest('.plot');
-            const g = gesture = {x, y, identifier, area, plot, start: e.timeStamp};
+            const chart = e.target.closest('.snapshot, .forecast-bars, .chart-viewer');
+            const image = chart?.querySelector('img');
+            const g = gesture = {x, y, identifier, area, plot, chart, image, start: e.timeStamp};
             if (plot) {
                 g.timer = setTimeout(() => {
                     g.inspect = true;
@@ -1265,15 +1302,23 @@ window.MarketOpportunities = (() => {
             const g = gesture;
             if (!g) return;
             if (e.touches.length !== 1 || !g.area.isConnected) return cancelGesture();
-            const {clientX: x, clientY: y} = e.touches[0];
+            const {clientX: x, clientY: y, identifier} = e.touches[0];
             const dx = Math.abs(x - g.x), dy = Math.abs(y - g.y);
-            if (dy > 10 && dy > dx) return cancelGesture();
+            if (identifier !== g.identifier || (!g.drag && dy > 10 && dy > dx)) return cancelGesture();
             if (dx > 10) clearTimeout(g.timer);
+            if (g.chart && stocks.length > 1 && (g.drag || (dx > 10 && dx > 1.3 * dy))) {
+                if (e.cancelable) e.preventDefault();
+                g.drag = true;
+                if (g.image && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    const offset = Math.max(-72, Math.min(72, (x - g.x) * 0.5));
+                    g.image.style.transform = 'translateX(' + offset + 'px)';
+                }
+            }
             if (g.plot && (g.inspect || e.timeStamp - g.start > 550)) {
                 g.inspect = true;
                 g.plot.inspectPrice?.(x);
             }
-        }, {passive: true});
+        }, {passive: false});
 
         root.addEventListener('touchend', e => {
             const g = gesture;
@@ -1282,8 +1327,12 @@ window.MarketOpportunities = (() => {
             const {clientX: x, clientY: y, identifier} = e.changedTouches[0];
             if (identifier !== g.identifier || g.inspect) return;
             const dx = x - g.x, dy = Math.abs(y - g.y);
-            if (Math.abs(dx) >= 48 && Math.abs(dx) > 1.6 * dy && e.timeStamp - g.start <= 550) {
-                if (e.cancelable) e.preventDefault();
+            // A slow drag across an image is still a swipe. Suppress the tap
+            // after a short drag too, so it cannot accidentally open a chart.
+            const swipe = g.chart ? Math.abs(dx) >= 32 && Math.abs(dx) > 1.3 * dy :
+                Math.abs(dx) >= 48 && Math.abs(dx) > 1.6 * dy && e.timeStamp - g.start <= 550;
+            if ((swipe || g.drag) && e.cancelable) e.preventDefault();
+            if (swipe) {
                 step(dx < 0 ? 1 : -1, g.area.matches('.screen'));
             } else if (g.plot && dy < 12) {
                 g.plot.inspectPrice?.(x);
@@ -1348,8 +1397,10 @@ window.MarketOpportunities = (() => {
                     site.overview(k, el);
                     return;
                 case 'chart-full':
-                    if (selected?.ticker === k && snapshots.has(k))
-                        window.open(snapshots.get(k).image, '_blank', 'noopener,noreferrer');
+                    if (selected?.ticker === k && snapshots.has(k)) {
+                        if (matchMedia('(pointer: coarse)').matches) showChartViewer();
+                        else window.open(snapshots.get(k).image, '_blank', 'noopener,noreferrer');
+                    }
                     return;
                 case 'chart-view':
                     viewSnapshot = k === 'snapshot';
@@ -1438,6 +1489,10 @@ window.MarketOpportunities = (() => {
         $('modal').addEventListener('close', () => {
             host.removeAttribute('data-modal');
             $('modal').replaceChildren();
+            if (dialogType === 'snapshot') {
+                const current = $('spotlight')?.querySelector('.snapshot-image, .forecast-bars [aria-pressed="true"]');
+                current?.focus({preventScroll:true});
+            }
             dialogType = '';
             charts()
         });
