@@ -19,7 +19,10 @@ function validIndex(data, today) {
         !Array.isArray(data.charts) || data.charts.length < 1 || data.charts.length > 500) return false;
     const tickers = new Set(), images = new Set();
     for (const item of data.charts) {
-        if (!item || Object.keys(item).sort().join() !== 'at,hash,ticker' ||
+        const fields = item && Object.keys(item).sort().join();
+        const withScore = fields === 'adr100,at,hash,ticker';
+        if ((!withScore && fields !== 'at,hash,ticker') ||
+            (withScore && (!Number.isSafeInteger(item.adr100) || Math.abs(item.adr100) > 9999)) ||
             typeof item.ticker !== 'string' || !/^[A-Z0-9.-]{1,24}$/.test(item.ticker) ||
             typeof item.hash !== 'string' || !id.test(item.hash) ||
             !Number.isSafeInteger(item.at) || item.at < 0 || item.at > Date.now() + 60000 ||
