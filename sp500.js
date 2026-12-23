@@ -1,0 +1,212 @@
+(() => {
+    'use strict';
+    const data = window.SP500_DATA;
+    if (!data) return;
+    const {escape: esc, logo} = window.CompanyCards;
+    const sectors = {
+        'Communication Services':'通信服务', 'Consumer Discretionary':'可选消费', 'Consumer Staples':'必需消费',
+        Energy:'能源', Financials:'金融', 'Health Care':'医疗保健', Industrials:'工业', 'Information Technology':'信息技术',
+        Materials:'原材料', 'Real Estate':'房地产', Utilities:'公用事业'
+    };
+    const chinese = {
+        ABBV:'艾伯维', ABT:'雅培', AMGN:'安进', AXP:'美国运通', BAC:'美国银行', 'BRK.B':'伯克希尔·哈撒韦',
+        C:'花旗集团', CVX:'雪佛龙', DIS:'迪士尼', GE:'通用电气航空', GEV:'通用电气维尔诺瓦', GILD:'吉利德科学',
+        GS:'高盛', HD:'家得宝', JNJ:'强生', JPM:'摩根大通', LIN:'林德', LLY:'礼来', MA:'万事达卡',
+        MCD:'麦当劳', MRK:'默沙东', MS:'摩根士丹利', NFLX:'奈飞', PEP:'百事公司', PG:'宝洁', RTX:'雷神技术',
+        TMO:'赛默飞世尔科技', TSLA:'特斯拉', UNH:'联合健康集团', V:'维萨', VZ:'威瑞森', WELL:'威尔塔',
+        WFC:'富国银行', XOM:'埃克森美孚'
+    };
+    const canonical = s => s.replace('-', '.');
+    const bySymbol = new Map();
+    const companies = data.companies.map(([symbols, name, sector]) => {
+        const item = {issuer:symbols[0], symbols, name, sector};
+        for (const ticker of symbols) bySymbol.set(ticker, item);
+        return item;
+    });
+    const member = ticker => bySymbol.get(canonical(ticker));
+    const monogram = t => `<span class="company-logo sp-mono" aria-hidden="true">${esc(t.slice(0,2))}</span>`;
+    const translate = (item, zh) => zh && chinese[item.issuer] || item.name;
+    // Resolve one listing per issuer. An index alias never receives another class's targets.
+    function masterByIssuer(rows) {
+        const map = new Map();
+        for (const row of rows) {
+            const ticker = row.ticker || row.Ticker;
+            const issuer = member(ticker)?.issuer;
+            if (issuer && (!map.has(issuer) || issuer === canonical(ticker))) map.set(issuer,row);
+        }
+        return map;
+    }
+    function search(query, rows, lang) {
+        const master = masterByIssuer(rows);
+        const out = [];
+        for (const item of companies) {
+            const row = master.get(item.issuer);
+            const ticker = row?.Ticker || item.issuer;
+            const name = row?.Name || translate(item,lang === 'zh-CN');
+            const symbols = item.symbols.map(s => s.toLowerCase());
+            const names = [name,item.name,chinese[item.issuer]].filter(Boolean).map(n => n.toLowerCase());
+            const key = canonical(query);
+            const score = symbols.includes(key) ? 1000 : symbols.some(s=>s.startsWith(key)) ? 500-ticker.length
+                : names.some(n=>n.startsWith(query)) ? 300 : symbols.some(s=>s.includes(key)) ? 200
+                : names.some(n=>n.includes(query)) ? 100 : 0;
+            if (score) out.push({ticker,name,score});
+        }
+        return out.sort((a,b) => b.score-a.score);
+    }
+
+    function create(host, actions) {
+        const size = 50;
+        let state, rows = [], page = 0, sort = 'upside', asc = false, sector = '', coveredOnly = false;
+        const dialog = document.createElement('dialog');
+        dialog.className = 'sp-dialog';
+        dialog.setAttribute('aria-labelledby','sp-detail-title');
+        document.body.appendChild(dialog);
+        const zh = () => state.language === 'zh-CN';
+        const t = (en,cn) => zh() ? cn : en;
+        const quarter = q => zh() ? window.Mandarin.quarter(q) : q;
+        const sectorName = s => zh() ? sectors[s] || s : s;
+        const money = n => Number.isFinite(n) ? n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
+        const signed = n => Number.isFinite(n) ? (n>0?'+':'') + (+n.toFixed(1)) + '%' : '—';
+        const color = n => n>0 ? 'sp-up' : n<0 ? 'sp-down' : '';
+        const date = value => new Date(value+'T12:00:00Z').toLocaleDateString(zh()?'zh-CN':'en-US',
+            {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+        function open(ticker,opener) {
+            const row = rows.find(r=>r.ticker===ticker);
+            if (!row) return;
+            if (row.master) return actions.overview(ticker,opener);
+            const {result} = row;
+            dialog.innerHTML = `<button type="button" class="sp-close" autofocus aria-label="${t('Close','关闭')}">×</button>
+                <p class="sp-tag">${esc(sectorName(row.sector))}</p>
+                <h2 id="sp-detail-title">${esc(ticker)} · ${esc(row.name)}</h2>`;
+            const description = window.COMPANY_DESCRIPTIONS?.[ticker]?.[zh()?1:0];
+            if (description) dialog.innerHTML += `<p class="sp-description">${esc(description)}</p>`;
+            if (!result) {
+                dialog.innerHTML += `<p class="sp-note">${t('No published target yet.','暂未发布目标价。')}</p>`;
+            } else {
+                dialog.innerHTML += `<p class="sp-note">${t('Research date','研究日期')} ${date(result.date)} · ${t('Score','评分')} ${result.score}/100</p>
+                    <div class="sp-metrics"><span>${t('Reference price','参考价')}<b>$${money(result.reference)}</b></span>
+                    <span>${esc(quarter(state.horizon))}<b>${row.target==='—'?'—':'$'+row.target}</b></span>
+                    <span>${t('Upside','上涨空间')}<b class="${color(row.upside)}">${signed(row.upside)}</b></span></div>
+                    <h3>${t('Weighted targets per share','每股加权目标价')} · USD${state.factor!==1?' × '+state.factor:''}</h3>
+                    <div class="sp-quarters">${data.quarters.map((q,i)=>`<span class="${q===state.horizon?'sp-selected':''}">
+                        ${esc(quarter(q))}<b>$${money(result.targets[i]*state.factor)}</b></span>`).join('')}</div>
+                    <p class="sp-note">${t('Each model estimate covers four quarters starting with the quarter shown. Upside uses the research reference price.',
+                        '每项模型估值均以所示季度为起点，覆盖连续四个季度。上涨空间按研究参考价计算。')}</p>`;
+            }
+            dialog.querySelector('button').onclick=()=>dialog.close();
+            dialog.showModal();
+            dialog.scrollTop=0;
+        }
+        function refresh(next) {
+            if (state?.query!==next.query || state?.watchlistOnly!==next.watchlistOnly) page=0;
+            state=next;
+            const master=masterByIssuer(state.companies);
+            const i=data.quarters.indexOf(state.horizon);
+            rows=companies.map(item=>{
+                const current=master.get(item.issuer);
+                if (current) return {...item,...current,master:true};
+                const result=data.results[item.issuer];
+                const price=result?.reference;
+                // Standalone models already incorporate their probabilities. Apply only the visitor's selected multiple.
+                const target=result && i>=0 ? result.targets[i]*state.factor : NaN;
+                return {...item,ticker:item.issuer,name:translate(item,zh()),result,price,
+                    logo:window.COMPANY_LOGOS?.[item.issuer]?.src,
+                    target:money(target),upside:price>0 ? (target/price-1)*100 : NaN};
+            });
+            render();
+        }
+        function rowHtml(r) {
+            const symbol=esc(r.ticker), name=esc(r.name), star=state.starred.has(r.ticker);
+            const alt=esc(actions.starAction(r.ticker)+' · '+r.ticker);
+            const label=r.result ? t('Research reference price','研究参考价') : '';
+            return `<div class="sp-row" role="row" data-sp-ticker="${symbol}">
+                <div class="sp-identity" role="cell">
+                    <button type="button" class="sp-star ${state.portfolioStars.has(r.ticker)?'holding':''}" aria-pressed="${star}" aria-label="${alt}" title="${alt}">${star?'★':'☆'}</button>
+                    <button type="button" class="sp-company" aria-haspopup="dialog">
+                        ${r.logo?logo(r):monogram(r.ticker)}<span class="sp-id"><strong>${symbol}</strong><small>${name}</small></span>
+                    </button>
+                </div>
+                <span role="cell" title="${label}">${money(r.price)}${r.result?'<sup>†</sup>':''}</span>
+                <span role="cell" class="${r.custom?'sp-custom':''}">${esc(r.target)}</span>
+                <span role="cell" class="${color(r.upside)}">${signed(r.upside)}</span>
+            </div>`;
+        }
+        function render() {
+            const covered = row => !!(row.master || row.result);
+            const count = rows.filter(covered).length;
+            const filtered = rows.filter(r => (!sector || r.sector===sector) && (!coveredOnly || covered(r))
+                && (!state.watchlistOnly || state.starred.has(r.ticker)) && state.allowed(r.ticker)
+                && (!state.matches || state.matches.has(r.ticker)));
+            const key=r=>sort==='target'?Number(r.target.replaceAll(',','')):r[sort];
+            filtered.sort((a,b)=>{
+                const x=key(a),y=key(b);
+                if(sort==='ticker') return x.localeCompare(y)*(asc?1:-1);
+                if(Number.isFinite(x)!==Number.isFinite(y)) return Number.isFinite(x)?-1:1;
+                return (x-y)*(asc?1:-1) || a.ticker.localeCompare(b.ticker);
+            });
+            state.resultCount(filtered.length);
+            const pages=Math.ceil(filtered.length/size);
+            page=Math.max(0,Math.min(page,pages-1));
+            const start=page*size, visible=filtered.slice(start,start+size);
+            const headers={ticker:t('Stock','股票'),price:t('Price','股价'),target:t('Target','目标价'),upside:t('Upside','上涨空间')};
+            const title=t('S&amp;P 500','标普500');
+            const focus=document.activeElement;
+            const restore=host.contains(focus) && (focus.closest('[data-sp-ticker]')?.dataset.spTicker || focus.dataset.sort || focus.id);
+            const control=focus.classList.contains('sp-company') ? '.sp-company' : '.sp-star';
+            host.innerHTML=`<div class="sp-top">
+                <div class="sp-coverage"><h2>${title}</h2>
+                    <span class="sp-progress">${count} / ${companies.length} ${t('covered','已覆盖')}<i style="--done:${100*count/companies.length}%"></i></span>
+                </div>
+                <div class="sp-tools">
+                    <button id="sp-covered" title="${t('Only show companies with coverage','仅显示已覆盖的公司')}" type="button" aria-pressed="${coveredOnly}">${t('Covered','已覆盖')}</button>
+                    <select id="sp-sector" aria-label="${t('Sector','板块')}"><option value="">${t('All sectors','全部板块')}</option>
+                        ${Object.keys(sectors).map(s=>`<option value="${s}" ${sector===s?'selected':''}>${sectorName(s)}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <p class="sp-note">USD · ${esc(quarter(state.horizon))} ${t('model targets','模型目标价')}${state.factor!==1?' × '+state.factor:''} · † ${t('Research reference price','研究参考价')}</p>
+            <div class="sp-grid" role="table" aria-label="${title}">
+                <div class="sp-row sp-head" role="row">${Object.entries(headers).map(([id,name])=>
+                    `<div role="columnheader" ${sort===id?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button type="button" data-sort="${id}">${name}</button></div>`).join('')}</div>
+                <div class="sp-body" role="rowgroup">${visible.map(rowHtml).join('')}</div>
+            </div>
+            ${visible.length?'':`<p class="sp-empty">${t('No companies match these filters.','没有符合筛选条件的公司。')}</p>`}
+            <div class="sp-pager" ${pages<2?'hidden':''}>
+                <button type="button" id="sp-prev" ${!page?'disabled':''}>‹ ${t('Previous','上一页')}</button>
+                <span role="status">${start+1}–${start+visible.length} / ${filtered.length}</span>
+                <button type="button" id="sp-next" ${page===pages-1?'disabled':''}>${t('Next','下一页')} ›</button>
+            </div>`;
+            if (restore) {
+                const id=CSS.escape(restore);
+                const el=host.querySelector(`#${id}, [data-sort="${id}"], [data-sp-ticker="${id}"] ${control}`);
+                el?.focus({preventScroll:true});
+            }
+        }
+        host.addEventListener('change',e=>{
+            if (e.target.id==='sp-sector') { sector=e.target.value; page=0; render(); }
+        });
+        host.addEventListener('click',e=>{
+            const b=e.target.closest('button');
+            if(!b) return;
+            const ticker=b.closest('[data-sp-ticker]')?.dataset.spTicker;
+            if(ticker) {
+                if(b.classList.contains('sp-star')) actions.toggleWatchlist(ticker);
+                else open(ticker,b);
+                return;
+            }
+            if(b.dataset.sort) {
+                asc=sort===b.dataset.sort ? !asc : b.dataset.sort==='ticker';
+                sort=b.dataset.sort;
+                page=0;
+            } else if(b.id==='sp-covered') {coveredOnly=!coveredOnly;page=0;}
+            else {
+                page+=b.id==='sp-next'?1:-1;
+                host.focus({preventScroll:true});
+                host.scrollIntoView({block:'start'});
+            }
+            render();
+        });
+        return {refresh,open,hide(){if(dialog.open) dialog.close();}};
+    }
+    window.SP500={member,search,create,monogram};
+})();

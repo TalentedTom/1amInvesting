@@ -623,6 +623,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N.en, {
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
+        sp500_view: 'S&P 500', market_short: 'Ideas', strength_short: 'Strength', cards_short: 'Cards', table_short: 'Table',
         cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Daily Trade Ideas', strength_view: 'Relative Strength',
         cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
         cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
@@ -640,6 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N['zh-CN'], {
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
+        sp500_view: '标普500', market_short: '交易思路', strength_short: '相对强度', cards_short: '卡片', table_short: '表格',
         cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '每日交易思路', strength_view: '相对强度',
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
@@ -761,17 +763,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const marketTicker = new URLSearchParams(location.search).get('market');
     const strengthHost = document.getElementById('strength-browser');
     const strengthTicker = new URLSearchParams(location.search).get('rs');
-    let strength;
-    const normalizeView = view => view === 'market' && marketHost && window.MarketOpportunities
+    const indexHost = document.getElementById('sp500-browser');
+    let strength, indexView;
+    const normalizeView = view => view === 'sp500' && indexHost && window.SP500
+        ? 'sp500' : view === 'market' && marketHost && window.MarketOpportunities
         ? 'market' : view === 'strength' && strengthHost && window.RelativeStrength
         ? 'strength' : view === 'table' ? 'table' : 'cards';
     let opportunities;
     let portfolioView = (() => {
+        if (new URLSearchParams(location.search).has('sp500')) return normalizeView('sp500');
         if (strengthTicker !== null) return normalizeView('strength');
         if (marketTicker === null) {
             try {
                 const saved = localStorage.getItem(VIEW_STORAGE_KEY);
-                if (['cards', 'table', 'strength'].includes(saved)) return normalizeView(saved);
+                if (['cards', 'table', 'strength', 'sp500'].includes(saved)) return normalizeView(saved);
             } catch (_) {}
         }
         return normalizeView('market');
@@ -786,8 +791,14 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('strength-view', showStrength);
         if (strengthHost) strengthHost.hidden = !showStrength;
         if (!showStrength) strength?.hide();
-        if (refresh && (new URLSearchParams(location.search).has('market') || new URLSearchParams(location.search).has('rs'))) {
-            const url = new URL(location.href);
+        const showIndex = portfolioView === 'sp500';
+        document.body.classList.toggle('sp500-view', showIndex);
+        if (indexHost) indexHost.hidden = !showIndex;
+        if (!showIndex) indexView?.hide();
+        const url = new URL(location.href);
+        if (refresh && (showIndex || ['market', 'rs', 'sp500'].some(key => url.searchParams.has(key)))) {
+            if (showIndex) url.searchParams.set('sp500', '1');
+            else url.searchParams.delete('sp500');
             url.searchParams.delete('market');
             url.searchParams.delete('rs');
             history.replaceState(history.state, '', url);
@@ -800,6 +811,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (refresh) {
             try { localStorage.setItem(VIEW_STORAGE_KEY, portfolioView); } catch (_) {}
             renderData();
+            if (companyQuery) {
+                renderSearchResults();
+                searchResults.classList.add('hidden');
+            }
         }
     }
     document.querySelectorAll('[data-portfolio-view]').forEach(button => {
@@ -1629,7 +1644,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '';
             return `<div class="stock-suggestion">
                 <button type="button" class="sc-search-result" data-ticker="${symbol}" aria-haspopup="dialog" aria-controls="company-overview" title="${escape(name)}">
-                    ${logo({name, logo: companyLogoSrc(ticker)})}
+                    ${portfolioView === 'sp500' && !window.COMPANY_LOGOS?.[ticker]
+                        ? window.SP500.monogram(ticker) : logo({name, logo: companyLogoSrc(ticker)})}
                     <span class="sc-search-result-ticker">${symbol}</span>
                     <span class="sc-search-result-name">${escape(name)}</span>
                 </button>${report}
@@ -1688,6 +1704,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const {ticker, searchReport} = button.dataset;
             clearSearch();
             searchInput.focus({preventScroll: true});
+            if (ticker && portfolioView === 'sp500') return indexView.open(ticker, searchInput);
             if (ticker && portfolioView === 'market' && opportunities?.open(ticker)) return;
             if (ticker && portfolioView === 'strength' && strength?.open(ticker)) return;
             if (ticker) cardBrowser.openCompany(ticker, searchInput);
@@ -2569,11 +2586,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            searchMatches = companyQuery ? matchingStocks(companyQuery, enData) : [];
+            const showIndex = portfolioView === 'sp500';
+            const inIndex = row => window.SP500.member(row.Ticker);
+            searchMatches = !companyQuery ? [] : showIndex
+                ? window.SP500.search(companyQuery, data, currentLang)
+                : matchingStocks(companyQuery, enData);
             const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
-            const shown = matched ? validData.filter(r => matched.has(r.Ticker)) : validData;
-            if (portfolioView !== 'strength') buildTable(shown);
+            const candidates = showIndex ? validData.filter(inIndex) : validData;
+            const shown = matched ? candidates.filter(r => matched.has(r.Ticker)) : candidates;
+            if (portfolioView !== 'strength' && portfolioView !== 'sp500') buildTable(shown);
             buildCompanyCards(shown);
+            if (showIndex) {
+                indexView.refresh({
+                    language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
+                    factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
+                    allowed: ticker => marketCapFilter.matches(ticker.replace('.', '-'), false),
+                    resultCount(n) {
+                        searchJump.hidden = !n && searchMatches.length > 0;
+                        searchJump.disabled = !n;
+                        searchJump.textContent = n ? tr('search_jump', {n}) : tr('no_rows');
+                    },
+                    companies: data.filter(inIndex).map(row => ({
+                        ticker: row.Ticker, name: listingName(row), logo: window.COMPANY_LOGOS?.[row.Ticker]?.src,
+                        price: parseLooseNumber(row['Current Price']), custom: row._baseCustom,
+                        target: cardPriceTarget(row), upside: parseLooseNumber(scaledEvUpside(row))
+                    }))
+                });
+            }
             if (portfolioView === 'market' || portfolioView === 'strength') {
                 // Signals use completed sessions. Only metadata and shared filters cross this boundary.
                 const eligible = data.filter(r => !r._synthetic && marketCapFilter.matches(r.Ticker, false)
@@ -2657,8 +2696,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 quarters: QUARTER_COLS.map(q => ({label: currentLang === 'zh-CN' ? window.Mandarin.quarter(q) : displayNames[q], html: formatCell(q, row[q], row), active: q === TARGET_QUARTER}))
             };
         }
-        // The strength view only needs company details for the selected listing.
-        const lazyCards = portfolioView === 'strength';
+        // List views only need company details for the selected listing.
+        const lazyCards = portfolioView === 'strength' || portfolioView === 'sp500';
         const included = lazyCards && new Set(shown.map(row => row.Ticker));
         const cards = lazyCards ? [] : shown.map(asCard);
         // Search can open any listing without resetting the visitor's filters.
@@ -3314,6 +3353,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchJump.disabled = !n;
                 searchJump.textContent = n ? tr('search_jump', {n}) : tr('no_rows');
             }
+        });
+    }
+    if (indexHost && window.SP500) {
+        indexView = window.SP500.create(indexHost, {
+            toggleWatchlist, starAction,
+            overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });
     }
     if (strengthHost && window.RelativeStrength) {

@@ -1,5 +1,209 @@
 // Public company logos; identities checked against the source exchange.
 window.COMPANY_LOGOS = {
+  "ABBV": {
+    "src": "assets/company-logos/ABBV.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/abbvie--big.svg",
+    "symbol": "NYSE:ABBV",
+    "company": "AbbVie, Inc."
+  },
+  "ABT": {
+    "src": "assets/company-logos/ABT.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/abbott--big.svg",
+    "symbol": "NYSE:ABT",
+    "company": "Abbott Laboratories"
+  },
+  "AMGN": {
+    "src": "assets/company-logos/AMGN.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/amgen--big.svg",
+    "symbol": "NASDAQ:AMGN",
+    "company": "Amgen Inc."
+  },
+  "AXP": {
+    "src": "assets/company-logos/AXP.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/american-express--big.svg",
+    "symbol": "NYSE:AXP",
+    "company": "American Express Company"
+  },
+  "BAC": {
+    "src": "assets/company-logos/BAC.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/bank-of-america--big.svg",
+    "symbol": "NYSE:BAC",
+    "company": "Bank of America Corp"
+  },
+  "BRK.B": {
+    "src": "assets/company-logos/BRK.B.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/berkshire-hathaway--big.svg",
+    "symbol": "NYSE:BRK.B",
+    "company": "Berkshire Hathaway Inc. Class B"
+  },
+  "C": {
+    "src": "assets/company-logos/C.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/citigroup--big.svg",
+    "symbol": "NYSE:C",
+    "company": "Citigroup Inc."
+  },
+  "CVX": {
+    "src": "assets/company-logos/CVX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/chevron--big.svg",
+    "symbol": "NYSE:CVX",
+    "company": "Chevron Corporation"
+  },
+  "DIS": {
+    "src": "assets/company-logos/DIS.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/walt-disney--big.svg",
+    "symbol": "NYSE:DIS",
+    "company": "Walt Disney Company"
+  },
+  "GE": {
+    "src": "assets/company-logos/GE.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/ge-aerospace--big.svg",
+    "symbol": "NYSE:GE",
+    "company": "GE Aerospace"
+  },
+  "GEV": {
+    "src": "assets/company-logos/GEV.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/ge-verona--big.svg",
+    "symbol": "NYSE:GEV",
+    "company": "GE Vernova Inc."
+  },
+  "GILD": {
+    "src": "assets/company-logos/GILD.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/gilead--big.svg",
+    "symbol": "NASDAQ:GILD",
+    "company": "Gilead Sciences, Inc."
+  },
+  "GS": {
+    "src": "assets/company-logos/GS.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/golden-sachs-etf-trust-goldman--big.svg",
+    "symbol": "NYSE:GS",
+    "company": "Goldman Sachs Group, Inc."
+  },
+  "HD": {
+    "src": "assets/company-logos/HD.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/home-depot--big.svg",
+    "symbol": "NYSE:HD",
+    "company": "Home Depot, Inc."
+  },
+  "JNJ": {
+    "src": "assets/company-logos/JNJ.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/johnson-and-johnson--big.svg",
+    "symbol": "NYSE:JNJ",
+    "company": "Johnson & Johnson"
+  },
+  "JPM": {
+    "src": "assets/company-logos/JPM.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/jpmorgan-chase--big.svg",
+    "symbol": "NYSE:JPM",
+    "company": "JPMorgan Chase & Co."
+  },
+  "LIN": {
+    "src": "assets/company-logos/LIN.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/linde--big.svg",
+    "symbol": "NASDAQ:LIN",
+    "company": "Linde plc"
+  },
+  "LLY": {
+    "src": "assets/company-logos/LLY.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/eli-lilly--big.svg",
+    "symbol": "NYSE:LLY",
+    "company": "Eli Lilly and Company"
+  },
+  "MA": {
+    "src": "assets/company-logos/MA.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/mastercard--big.svg",
+    "symbol": "NYSE:MA",
+    "company": "Mastercard Incorporated Class A"
+  },
+  "MCD": {
+    "src": "assets/company-logos/MCD.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/mcdonalds--big.svg",
+    "symbol": "NYSE:MCD",
+    "company": "McDonald's Corporation"
+  },
+  "MRK": {
+    "src": "assets/company-logos/MRK.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/merck-and-co--big.svg",
+    "symbol": "NYSE:MRK",
+    "company": "Merck & Co., Inc."
+  },
+  "MS": {
+    "src": "assets/company-logos/MS.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/morgan-stanley--big.svg",
+    "symbol": "NYSE:MS",
+    "company": "Morgan Stanley"
+  },
+  "NFLX": {
+    "src": "assets/company-logos/NFLX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/netflix--big.svg",
+    "symbol": "NASDAQ:NFLX",
+    "company": "Netflix, Inc."
+  },
+  "PEP": {
+    "src": "assets/company-logos/PEP.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/pepsico--big.svg",
+    "symbol": "NASDAQ:PEP",
+    "company": "PepsiCo, Inc."
+  },
+  "PG": {
+    "src": "assets/company-logos/PG.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/procter-and-gamble--big.svg",
+    "symbol": "NYSE:PG",
+    "company": "Procter & Gamble Company"
+  },
+  "RTX": {
+    "src": "assets/company-logos/RTX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/raytheon--big.svg",
+    "symbol": "NYSE:RTX",
+    "company": "RTX Corporation"
+  },
+  "TMO": {
+    "src": "assets/company-logos/TMO.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/thermo-fisher-scientific--big.svg",
+    "symbol": "NYSE:TMO",
+    "company": "Thermo Fisher Scientific Inc."
+  },
+  "TSLA": {
+    "src": "assets/company-logos/TSLA.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/tesla--big.svg",
+    "symbol": "NASDAQ:TSLA",
+    "company": "Tesla, Inc."
+  },
+  "UNH": {
+    "src": "assets/company-logos/UNH.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/unitedhealth--big.svg",
+    "symbol": "NYSE:UNH",
+    "company": "UnitedHealth Group Incorporated"
+  },
+  "V": {
+    "src": "assets/company-logos/V.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/visa--big.svg",
+    "symbol": "NYSE:V",
+    "company": "Visa Inc. Class A"
+  },
+  "VZ": {
+    "src": "assets/company-logos/VZ.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/verizon--big.svg",
+    "symbol": "NYSE:VZ",
+    "company": "Verizon Communications Inc."
+  },
+  "WELL": {
+    "src": "assets/company-logos/WELL.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/welltower-indrn--big.svg",
+    "symbol": "NYSE:WELL",
+    "company": "Welltower Inc."
+  },
+  "WFC": {
+    "src": "assets/company-logos/WFC.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/wells-fargo--big.svg",
+    "symbol": "NYSE:WFC",
+    "company": "Wells Fargo & Company"
+  },
+  "XOM": {
+    "src": "assets/company-logos/XOM.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/exxon--big.svg",
+    "symbol": "NYSE:XOM",
+    "company": "Exxonmobil Holdings Corporation"
+  },
   "000150.KS": {
     "src": "assets/company-logos/000150.KS.svg",
     "source": "https://s3-symbol-logo.tradingview.com/doosan-1p--big.svg",
