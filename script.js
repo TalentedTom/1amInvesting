@@ -409,7 +409,9 @@ document.addEventListener('DOMContentLoaded', () => {
             watchlist_label: 'Watchlist',
             watchlist_btn: 'Starred',
             watchlist_add: 'Add to watchlist',
-            watchlist_remove: 'Remove from watchlist',
+            watchlist_hold: 'On watchlist · Mark as a holding',
+            watchlist_remove: 'In portfolio · Remove star',
+            watchlist_colors: 'Gold for watchlist · Red for portfolio',
             watchlist_show: 'Show only starred stocks',
             watchlist_showing: 'Showing starred only — click to show all',
             watchlist_empty_tip: 'Star a stock to build your watchlist',
@@ -546,7 +548,9 @@ document.addEventListener('DOMContentLoaded', () => {
             watchlist_label: '自选',
             watchlist_btn: '自选股',
             watchlist_add: '加入自选',
-            watchlist_remove: '移出自选',
+            watchlist_hold: '已自选 · 标为持仓',
+            watchlist_remove: '已持仓 · 取消星标',
+            watchlist_colors: '金星代表自选，红星代表持仓',
             watchlist_show: '只看自选股',
             watchlist_showing: '正在只看自选股 — 点击显示全部',
             watchlist_empty_tip: '点击 ☆ 添加自选股',
@@ -835,6 +839,10 @@ document.addEventListener('DOMContentLoaded', () => {
     let watchlistOnly = localStorage.getItem(WATCHLIST_ONLY_KEY) === '1' && watchlist.size > 0;
 
     let accountWatchlist = null;
+    let watchlistOwner = null;
+    let portfolioStars = WebsiteAccounts.portfolioStars(null, watchlist);
+    const starAction = ticker => tr(portfolioStars.has(ticker) ? 'watchlist_remove'
+        : watchlist.has(ticker) ? 'watchlist_hold' : 'watchlist_add');
     const saveWatchlist = () => {
         try {
             if (!accountWatchlist || accountWatchlist.isGuest()) localStorage.setItem(WATCHLIST_STORAGE_KEY, JSON.stringify([...watchlist]));
@@ -854,17 +862,29 @@ document.addEventListener('DOMContentLoaded', () => {
             countEl.textContent = watchlist.size ? String(watchlist.size) : '';
             countEl.style.display = watchlist.size ? '' : 'none';
         }
-        btn.title = watchlist.size
+        const hint = watchlist.size
             ? tr(watchlistOnly ? 'watchlist_showing' : 'watchlist_show')
             : tr('watchlist_empty_tip');
+        btn.title = hint + '\n' + tr('watchlist_colors');
     };
 
     const toggleWatchlist = (ticker) => {
         const sym = String(ticker || '').trim();
         if (!sym) return;
-        if (accountWatchlist?.toggle(sym,!watchlist.has(sym))) return;
-        if (watchlist.has(sym)) watchlist.delete(sym);
+        const remove = portfolioStars.has(sym);
+        const markHolding = watchlist.has(sym) && !remove;
+        // Account membership changes on the first and third taps only.
+        if (accountWatchlist?.toggle(sym, markHolding ? null : !remove)) return;
+        if (remove) {
+            watchlist.delete(sym);
+            portfolioStars.delete(sym);
+        } else if (markHolding) portfolioStars.add(sym);
         else watchlist.add(sym);
+        WebsiteAccounts.savePortfolioStars(watchlistOwner, portfolioStars);
+        if (markHolding) {
+            renderData();
+            return;
+        }
         // Un-starring the last name while filtering would strand the visitor
         // on an empty table — drop back to the full list instead.
         if (watchlistOnly && watchlist.size === 0) watchlistOnly = false;
@@ -1363,6 +1383,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     syncWatchlistButton();
+    document.addEventListener('portfolio:languagechange', syncWatchlistButton);
 
     // === Deep-Dive Modal ===
     // Click a stock with a PDF to open the full-screen research reader.
@@ -2519,7 +2540,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const eligible = data.filter(r => !r._synthetic && marketCapFilter.matches(r.Ticker, false)
                     && (!watchlistOnly || watchlist.has(r.Ticker)));
                 opportunities.refresh({
-                    language: currentLang, factor: multipleFactor(), starred: watchlist,
+                    language: currentLang, factor: multipleFactor(), starred: watchlist, portfolioStars,
                     quarters: QUARTER_COLS, horizon: TARGET_QUARTER,
                     watchlistOnly, matches: matched,
                     companies: eligible.map(r => ({
@@ -2560,7 +2581,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('company-sort').value = sortChoice ? sortChoice[0] : 'table-order';
         const labels = {
             ev: tr('cards_ev'), priceTarget: tr('cards_price_target'), driver: tr('cards_driver'), language: currentLang, horizon: tr('cards_horizon', {quarter: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER}),
-            open: tr('cards_open'), star: tr('watchlist_add'), unstar: tr('watchlist_remove'),
+            open: tr('cards_open'),
             report: tr('cards_report'), chart: tr('cards_chart'), etf: tr('cards_etf'), table: tr('table_view'),
             modelOverview: tr('cards_overview'), price: tr('cards_price'), dailyChange: tr('cards_daily_change'), base: tr('cards_base'),
             upside: tr('cards_upside'), targets: tr('cards_targets'), currency: tr('cards_currency'),
@@ -2581,6 +2602,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 ev: formatCell('EV Upside', row['EV Upside'], row), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
                 price: formatCell('Current Price', row['Current Price'], row), base: formatCell('Base', row.Base, row), upside: scaledUpside(row),
                 dailyChange: row['Change %'], quoteCurrency,
+                holding: portfolioStars.has(row.Ticker), starAction: starAction(row.Ticker),
                 starred: watchlist.has(row.Ticker), archived: row._displayRank === '—', hasReport: deepDiveAvailable.has(row.Ticker), isEtf: !!row._synthetic,
                 quarters: QUARTER_COLS.map(q => ({label: currentLang === 'zh-CN' ? window.Mandarin.quarter(q) : displayNames[q], html: formatCell(q, row[q], row), active: q === TARGET_QUARTER}))
             };
@@ -2716,7 +2738,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Rebuild from the saved watchlist so highlighting survives sorting,
             // filters, language changes and live-price refreshes.
-            if (watchlist.has(String(row.Ticker || '').trim())) rowClass += ' row-starred';
+            const symbol = String(row.Ticker || '').trim();
+            if (watchlist.has(symbol)) rowClass += ' row-starred';
+            if (portfolioStars.has(symbol)) rowClass += ' row-holding';
 
             // data-ticker on the row lets us re-apply per-row state (e.g.
             // tap-expanded) after the innerHTML rebuild wipes the old DOM.
@@ -2759,7 +2783,9 @@ document.addEventListener('DOMContentLoaded', () => {
             bodyHtml = `<tr class="empty-row"><td colspan="100%">${msg}</td></tr>`;
         }
 
+        const focusedStar = document.activeElement?.dataset.starTicker;
         tbody.innerHTML = bodyHtml;
+        if (focusedStar) tbody.querySelector('[data-star-ticker="' + CSS.escape(focusedStar) + '"]')?.focus({preventScroll:true});
 
         // Re-apply expansion state by ticker.
         if (expandedTickers.size) {
@@ -3072,10 +3098,11 @@ document.addEventListener('DOMContentLoaded', () => {
             // matching how deep-dive routing and the live.json merge key off
             // data-ticker rather than the visible label.
             const starred = watchlist.has(sym);
+            const starLabel = starAction(sym) + ' · ' + safeSym;
             const starBtn = `<button class="star-btn${starred ? ' starred' : ''}" type="button"`
                 + ` data-star-ticker="${safeSym}"`
-                + ` title="${tr(starred ? 'watchlist_remove' : 'watchlist_add')}"`
-                + ` aria-label="${tr(starred ? 'watchlist_remove' : 'watchlist_add')}"`
+                + ` title="${starLabel}"`
+                + ` aria-label="${starLabel}"`
                 + ` aria-pressed="${starred ? 'true' : 'false'}">${starred ? '★' : '☆'}</button>`;
             return `<span class="ticker-cell"${titleAttr}><span class="ticker-logo" data-initial="${initial}"><img src="${logoSrc}" alt="" loading="lazy" onerror="this.style.display='none'"></span><${tickerTag} class="${tickerClass}" data-ticker="${safeSym}"${tickerAttrs}>${safeDisplay}</${tickerTag}>${trimFlag}${starBtn}</span>`;
         }
@@ -3226,7 +3253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => { /* Keep the table available; a future live snapshot can recover. */ });
     if (marketHost && window.MarketOpportunities) {
         opportunities = window.MarketOpportunities.create(marketHost, {
-            ticker: marketTicker, toggleWatchlist, applyMultiple,
+            ticker: marketTicker, toggleWatchlist, starAction, applyMultiple,
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener),
             resultCount(n) {
                 if (portfolioView !== 'market') return;
@@ -3252,8 +3279,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // re-render only if values actually changed (de-duped via ts).
     accountWatchlist = window.connectAccountWatchlist({
         language: () => currentLang,
-        replace(symbols) {
+        cycle: toggleWatchlist,
+        replace(symbols, uid = null) {
+            watchlistOwner = uid;
             watchlist = new Set(symbols);
+            portfolioStars = WebsiteAccounts.portfolioStars(uid, watchlist);
+            if (uid) WebsiteAccounts.savePortfolioStars(uid, portfolioStars);
             if (!watchlist.size) watchlistOnly = false;
             syncWatchlistButton();
             document.dispatchEvent(new Event('portfolio:watchlistchange'));

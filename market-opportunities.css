@@ -63,7 +63,9 @@ small{font-size:12px}
 .symbol{font-size:12.5px;letter-spacing:.02em;color:var(--muted);margin-top:4px}
 .sq{height:34px;width:34px;display:inline-grid;place-items:center;color:var(--muted);border-radius:8px;flex:none}
 .sq .ii{width:19px;height:19px}
+.star{touch-action:manipulation}
 .star[aria-pressed=true] .ii{fill:#ffc24b;stroke:#cb8814}
+.star.holding .ii{fill:var(--portfolio-star);stroke:#d72033}
 .quote{text-align:right;flex:none;font-size:13px}
 .quote strong{font:650 26px/1.12 var(--title);letter-spacing:-.025em}
 .quote small{font-size:12px;font-weight:500}

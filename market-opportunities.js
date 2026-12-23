@@ -180,8 +180,8 @@ window.MarketOpportunities = (() => {
         const logo = (x, sm = false) => '<span aria-hidden="true" class="logo' + (sm ? ' sm' : '') + '">' + (x.pic ?
             '<img alt=""' + (sm ? ' loading="lazy" decoding="async" fetchpriority="low"' : '') +
             ' src="' + esc(x.pic) + '">' : esc(x.ticker.slice(0, 2))) + '</span>';
-        const star = x => sb('save', x.ticker, 'star', saved.has(x.ticker) ? t('Remove from watchlist', '移出自选股') : t(
-            'Add to watchlist', '加入自选股'), 'star', pressed(saved.has(x.ticker)));
+        const star = x => sb('save', x.ticker, 'star', site.starAction(x.ticker) + ' · ' + x.ticker,
+            options.portfolioStars.has(x.ticker) ? 'star holding' : 'star', pressed(saved.has(x.ticker)));
         const ticker = x => esc(x.ticker);
 
         function signal(x) {
@@ -1540,8 +1540,8 @@ window.MarketOpportunities = (() => {
             const entering = !active;
             active = true;
             refreshSnapshots();
-            const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, [...next.starred], next
-                .matches && [...next.matches], next.companies.map(x => x.ticker)
+            const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, [...next.starred],
+                [...next.portfolioStars], next.matches && [...next.matches], next.companies.map(x => x.ticker)
             ]);
             if (!entering && signature === version) {
                 if (Date.now() - lastRefresh > 300000) load();

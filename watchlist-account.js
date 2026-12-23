@@ -14,11 +14,13 @@
         return '';
     }
 
-    window.connectAccountWatchlist = function({replace, language}) {
+    window.connectAccountWatchlist = function({replace, language, cycle}) {
         const link=document.getElementById('account-link'), notice=document.getElementById('account-feedback');
         const c=window.PORTFOLIO_ACCOUNTS;
         if(!c)return null;
         let uid=null, phase='loading', revision=0, saving=false, sdk, message='';
+        // Replay fast taps against the confirmed list after the pending account write.
+        const taps=[];
         const avatar = link.querySelector('.account-avatar');
         const label = link.querySelector('.account-label');
         let picture = '';
@@ -52,14 +54,14 @@
             updatePicture(user);
             if(!force && next===uid && (phase==='member'||phase==='guest'))return;
             const current=++revision,changed=next!==uid;
-            uid=next;phase='loading';saving=false;
+            uid=next;phase='loading';saving=false;taps.length=0;
             labels();
             if(!uid){replace(WebsiteAccounts.guestStars());phase='guest';feedback('');return;}
             if(changed)replace([]);
             try {
                 const state=await WebsiteAccounts.rpc('watch_account',{},next);
                 if(current!==revision)return;
-                replace(state.stars);phase='member';feedback('');
+                replace(state.stars,uid);phase='member';feedback('');
             } catch {if(current===revision){phase='error';feedback('error');}}
         }
         let subscribed=false;
@@ -76,7 +78,7 @@
         }
         notice.onclick=()=>{if(!saving)start();};
         document.addEventListener('portfolio:starsimported',({detail})=>{
-            if(detail.id===uid) replace(detail.stars);
+            if(detail.id===uid) replace(detail.stars,uid);
         });
         document.addEventListener('portfolio:languagechange',labels);
         window.addEventListener('pageshow',e=>{if(e.persisted)start();});
@@ -85,13 +87,19 @@
             isGuest:()=>phase==='guest',
             toggle(ticker,starred){
                 if(phase==='guest')return false;
-                if(phase!=='member' || saving){feedback(phase==='error'?'error':'wait');return true;}
+                if(phase!=='member'){feedback(phase==='error'?'error':'wait');return true;}
+                if(saving){taps.push(ticker);return true;}
+                if(starred===null)return false; // Only the local color changes.
                 const current=revision;saving=true;feedback('wait');
                 WebsiteAccounts.rpc('watch_stars',{symbols:[ticker],starred},uid).then(state=>{
                     if(current!==revision)return;
-                    replace(state.stars);feedback('');
+                    replace(state.stars,uid);feedback('');
                 }).catch(()=>{if(current===revision){phase='error';feedback('error');}})
-                  .finally(()=>{if(current===revision)saving=false;});
+                  .finally(()=>{
+                      if(current!==revision)return;
+                      saving=false;
+                      while(taps.length && !saving && phase==='member') cycle(taps.shift());
+                  });
                 return true;
             }
         };

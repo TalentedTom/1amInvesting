@@ -24,7 +24,7 @@
             subscribe:'Email me a daily summary when research or model forecasts change for my starred companies.',mailLanguage:'Email language',
             save:'Save email preference',saved:'Email preference saved.',logout:'Sign out',delete:'Delete account',confirm:'Delete your account, saved stars and email subscription?',
             stopIntro:'Turn off starred-company emails for this subscription.',stop:'Unsubscribe',stopped:'You’re unsubscribed.',deleted:'Your account was deleted.',
-            privacy:'Account data and privacy',privacyBody:'1amInvesting uses Supabase for sign-in and stores your account email, starred companies and email preference there. If you subscribe, Resend receives the delivery address and the updates for your stars. You can unsubscribe from any email or delete the account and its saved preferences here.',
+            privacy:'Account data and privacy',privacyBody:'1amInvesting uses Supabase for sign-in and stores your account email, starred companies and email preference there. If you subscribe, Resend receives the delivery address and the updates for your stars. You can unsubscribe from any email or delete the account and its saved preferences here. Gold and red stars both count toward updates. Red portfolio markers stay in this browser.',
             wait:'Loading account…',unavailable:'Visitor accounts are awaiting activation.',error:'Couldn’t complete that action. Please try again.',retry:'Try again',
             imported:'Stars added to your account.',confirmed:'Email updates require a confirmed email from your sign-in provider.',badLink:'This unsubscribe link is incomplete.',
             declined:'Sign-in was interrupted. You can try again.'},
@@ -33,7 +33,7 @@
             subscribe:'自选公司的研究或模型预测发生变化时，通过邮件向我发送每日摘要。',mailLanguage:'邮件语言',
             save:'保存邮件偏好',saved:'已保存邮件偏好。',logout:'退出登录',delete:'删除账户',confirm:'确定删除账户、自选股和邮件订阅吗？',
             stopIntro:'关闭此订阅的自选股更新邮件。',stop:'取消订阅',stopped:'已取消订阅。',deleted:'账户已删除。',
-            privacy:'账户数据与隐私',privacyBody:'1amInvesting 使用 Supabase 提供登录服务，并在其中保存账户邮箱、自选股及邮件偏好。订阅后，Resend 会收到收件地址及自选股更新内容，用于发送邮件。您可以通过邮件中的链接取消订阅，也可以在此删除账户及已保存的偏好。',
+            privacy:'账户数据与隐私',privacyBody:'1amInvesting 使用 Supabase 提供登录服务，并在其中保存账户邮箱、自选股及邮件偏好。订阅后，Resend 会收到收件地址及自选股更新内容，用于发送邮件。您可以通过邮件中的链接取消订阅，也可以在此删除账户及已保存的偏好。金星自选股和红星持仓股均可接收更新。红星持仓标记仅保存在此浏览器中。',
             wait:'正在加载账户…',unavailable:'访客账户功能尚待启用。',error:'操作未完成，请重试。',retry:'重试',
             imported:'已将自选股添加到账户。',confirmed:'接收更新需要登录服务商提供已验证的邮箱。',badLink:'退订链接不完整。',
             declined:'登录已中断，可以重试。'}
@@ -114,8 +114,13 @@
     };
     el('import').onclick=()=>action(async()=>{
         const id=user.id;
-        const result=await WebsiteAccounts.rpc('watch_stars',{symbols:WebsiteAccounts.guestStars(),starred:true},id);
+        const symbols=WebsiteAccounts.guestStars();
+        const imported=new Set(symbols.filter(s=>!prefs.stars.includes(s)));
+        const result=await WebsiteAccounts.rpc('watch_stars',{symbols,starred:true},id);
         if (user?.id!==id) return;
+        const red=WebsiteAccounts.portfolioStars(id,new Set(result.stars));
+        for(const ticker of WebsiteAccounts.portfolioStars(null,imported)) red.add(ticker);
+        WebsiteAccounts.savePortfolioStars(id,red);
         prefs=result;status='imported';
         if (dialog) document.dispatchEvent(new CustomEvent('portfolio:starsimported',{detail:{id,stars:prefs.stars}}));
     });
@@ -128,7 +133,9 @@
     };
     el('logout').onclick=()=>action(async()=>{const {error}=await sdk.auth.signOut({scope:'local'});if(error)throw error;await sessionState(null,true);});
     el('delete').onclick=()=>{if(confirm(copy[locale].confirm))action(async()=>{
-        await WebsiteAccounts.rpc('watch_delete_account',{},user.id);
+        const id=user.id;
+        await WebsiteAccounts.rpc('watch_delete_account',{},id);
+        WebsiteAccounts.savePortfolioStars(id,new Set());
         await sdk.auth.signOut({scope:'local'});await sessionState(null,true);status='deleted';
     });};
     el('stop-confirm').onclick=()=>action(async()=>{await WebsiteAccounts.rpc('watch_unsubscribe',{token});status='stopped';history.replaceState(null,'','?lang='+locale);});

@@ -19,6 +19,7 @@ const server=http.createServer((req,res)=>{
                 const page=await browser.newPage({viewport:{width,height:805}}), errors=[];
                 page.setDefaultTimeout(8000);page.on('pageerror',e=>errors.push(e.message));
                 let prefs={stars:[],enabled:false,locale:'en'},unsubscribed=false;
+                const writes=[];
                 await page.route('**/account-config.js',r=>r.fulfill({contentType:'application/javascript',body:'window.PORTFOLIO_ACCOUNTS='+JSON.stringify({url,key:'sb_publishable_test',providers:['google','apple','facebook'],email:true})}));
                 const photo='https://lh3.googleusercontent.com/a/test-visitor';
                 const user={id:'00000000-0000-4000-8000-000000000001',email:'visitor@example.invalid',
@@ -39,6 +40,8 @@ const server=http.createServer((req,res)=>{
                     const args=r.request().postDataJSON() || {};
                     if(u.pathname.endsWith('watch_mail')){prefs={...prefs,enabled:args.subscribe,locale:args.language_code};}
                     if(u.pathname.endsWith('watch_stars')){
+                        writes.push(args.starred);
+                        await new Promise(resolve=>setTimeout(resolve,180));
                         const set=new Set(prefs.stars);
                         args.symbols.forEach(s=>args.starred?set.add(s):set.delete(s));prefs.stars=[...set];
                     }
@@ -77,6 +80,7 @@ const server=http.createServer((req,res)=>{
                 await page.waitForURL(u=>u.pathname.endsWith('/authorize'));
                 await page.goto(account+'&code=test-code');await page.waitForURL(home);
                 await dialog.waitFor();await page.locator('#import').click();
+                await page.waitForFunction(()=>document.querySelector('#symbols').textContent==='MU');
                 assert.deepEqual(prefs.stars,['MU']);assert.equal(prefs.enabled,false);
                 await page.locator('#enabled').check();await page.locator('#mail-language').selectOption(lang);
                 await page.locator('#save').click();await page.waitForFunction(()=>!document.querySelector('#save').disabled);
@@ -93,7 +97,21 @@ const server=http.createServer((req,res)=>{
                 await page.locator('[data-portfolio-view="cards"]').click();
                 const mu=page.locator('[data-card-star="MU"]');
                 await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]')?.getAttribute('aria-pressed')==='true');
+                // Imported stars start gold. A red marker leaves the email list intact.
+                await mu.click();
+                assert.equal(await mu.evaluate(b=>getComputedStyle(b).color),'rgb(255, 48, 69)');
+                assert.deepEqual(writes,[true]);
+                assert.deepEqual(prefs.stars,['MU']);
+                await page.reload();
+                await page.locator('[data-portfolio-view="cards"]').click();
+                await page.locator('.company-holding [data-card-star="MU"]').waitFor();
                 await mu.click();await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]').getAttribute('aria-pressed')==='false');
+                // An immediate second tap while the add is in flight still marks a holding.
+                await mu.evaluate(button=>{button.click();button.click();});
+                await page.locator('.company-holding [data-card-star="MU"]').waitFor();
+                assert.deepEqual(writes,[true,false,true]);
+                await mu.click();await page.waitForFunction(()=>document.querySelector('[data-card-star="MU"]').getAttribute('aria-pressed')==='false');
+                assert.deepEqual(writes,[true,false,true,false]);
                 assert.deepEqual(prefs.stars,[]);assert.equal(await page.evaluate(()=>localStorage.getItem('watchlist_v1')),'["MU"]');
                 await page.route(photo,r=>r.abort());
                 await page.reload();

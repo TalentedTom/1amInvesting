@@ -79,6 +79,11 @@ body.light-mode .quote-negative { color: #b91c1c; }
 .card-star[aria-pressed="true"] { color: #f5b942; }
 .company-starred { border: 1.5px solid #e6af35; box-shadow: 0 0 0 1px rgba(230, 175, 53, .12); }
 .company-starred:hover { border-color: #e6af35; }
+.company-holding .card-star[aria-pressed="true"] { color: var(--portfolio-star); }
+.company-card.company-holding, .company-card.company-holding:hover {
+    border-color: var(--portfolio-star);
+    box-shadow: 0 0 0 1px rgba(255, 48, 69, .12);
+}
 .card-metrics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 8px 16px; width: 100%; margin: 24px 0 20px; }
 .card-metric, .card-target-metric { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; gap: 6px; }
 .card-metrics .card-label { min-height: 2.9em; }

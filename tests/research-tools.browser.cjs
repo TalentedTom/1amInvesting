@@ -13,6 +13,52 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream'});
     fs.createReadStream(file).pipe(res);
 });
+async function checkStarCycle(page, mobile) {
+    const click = locator => mobile ? locator.tap() : locator.click();
+    const view = name => click(page.locator('[data-portfolio-view="' + name + '"]'));
+    const screen = page.locator('#market-browser');
+    const header = screen.locator('#spotlight .star[data-key="MU"]');
+    const row = screen.locator('.model-row .star[data-key="MU"]');
+    const button = page.locator('#watchlist-btn');
+    const card = page.locator('[data-card-star="MU"]');
+    const table = page.locator('[data-star-ticker="MU"]');
+    const red = 'rgb(255, 48, 69)';
+    const fill = star => star.locator('svg').evaluateAll(els => getComputedStyle(els[0]).fill);
+    const color = star => star.evaluateAll(els => getComputedStyle(els[0]).color);
+    const count = () => button.locator('.watchlist-count').textContent();
+    const initial = Number(await count());
+    assert.equal(await header.getAttribute('aria-pressed'), 'false');
+    await click(header);
+    assert.equal(await fill(row), 'rgb(255, 194, 75)');
+    assert.equal(Number(await count()), initial+1);
+    await click(row);
+    assert.equal(await fill(header), red);
+    assert.equal(Number(await count()), initial+1);
+    await click(button);
+    await view('cards');
+    assert.equal(await color(card), red);
+    assert.equal(await page.locator('.company-starred').count(), initial+1);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await view('table');
+    assert.equal(await color(table), red);
+    assert.equal(await button.getAttribute('aria-pressed'), 'true');
+    await click(table);
+    assert.equal(Number(await count()), initial);
+    assert.equal(await table.count(), 0);
+    await click(button);
+    assert.equal(await table.getAttribute('aria-pressed'), 'false');
+    await click(table);
+    await view('cards');
+    assert.equal(await color(card), 'rgb(245, 185, 66)');
+    await click(card);
+    await view('market');
+    await row.waitFor();
+    assert.equal(await fill(row), red);
+    await click(row);
+    assert.equal(await row.getAttribute('aria-pressed'), 'false');
+    assert.equal(Number(await count()), initial);
+}
+
 // Delay the chart index so a premature default to quarterly bars is observable.
 async function checkChartStartup(page, origin) {
     let release;
@@ -297,8 +343,9 @@ async function checkChartStartup(page, origin) {
                         for (const s of values) assert.match(s,/[+-]?\d+(\.\d+)?%/);
                         await dlg.locator('[data-tool-close]').click();
                         assert(await page.locator('#company-overview').evaluate(el=>el.open));
-                        if (!process.env.RESEARCH_TEST_ORIGIN && (width === 430 || (width === 1440 && !zh))) {
+                        if (!process.env.RESEARCH_TEST_ORIGIN && [430,440,1440].includes(width)) {
                             await checkChartStartup(page, origin);
+                            await checkStarCycle(page, width < 1000);
                         }
                         assert.deepEqual(errors,[]);
                         console.log(engine,language,width,'passed');

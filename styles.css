@@ -1383,6 +1383,9 @@ body.archive-open .archive-toggle::before {
     flex-shrink: 0;
 }
 
+/* Portfolio stars keep the same red in both languages and themes. */
+:root { --portfolio-star: #ff3045; }
+
 /* === Watchlist star (inside the ticker cell) ======================
    Deliberately NOT a new column: the first three columns are sticky
    via nth-child(1..3) with hard-coded left offsets, so inserting a
@@ -1404,6 +1407,7 @@ body.archive-open .archive-toggle::before {
     flex-shrink: 0;
     transition: opacity 0.15s ease, color 0.15s ease, transform 0.15s ease;
 }
+.star-btn, .card-star { touch-action: manipulation; }
 .star-btn:hover,
 .star-btn:focus-visible {
     opacity: 1;
@@ -1415,7 +1419,8 @@ body.archive-open .archive-toggle::before {
     opacity: 1;
     color: #f59e0b;
 }
-/* Gold frames identify saved stocks without changing row/column dimensions.
+.row-holding .star-btn.starred { color: var(--portfolio-star); }
+/* Colored frames identify saved stocks without changing row/column dimensions.
    Cell-level inset edges remain visible over the horizontally sticky cells;
    the row outline closes the frame at the last currently visible quarter. */
 tbody tr.row-starred {
@@ -1427,6 +1432,11 @@ tbody tr.row-starred {
 body.light-mode tbody tr.row-starred {
     --watchlist-border: #b77913;
     --watchlist-tint: rgba(245, 158, 11, 0.10);
+}
+tbody tr.row-starred.row-holding,
+body.light-mode tbody tr.row-starred.row-holding {
+    --watchlist-border: var(--portfolio-star);
+    --watchlist-tint: rgba(255, 48, 69, 0.065);
 }
 tbody tr.row-starred > td {
     background-image: linear-gradient(var(--watchlist-tint), var(--watchlist-tint));

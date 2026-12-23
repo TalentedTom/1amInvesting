@@ -38,5 +38,20 @@
         try { const value=JSON.parse(localStorage.getItem('watchlist_v1') || '[]'); return Array.isArray(value)?value.filter(s=>typeof s==='string'):[]; }
         catch {return [];}
     }
-    window.WebsiteAccounts={client,rpc,guestStars};
+    // Red is a private, per-browser marker on a subset of the existing stars.
+    const colorKey = uid => 'portfolioStars_v1:' + (uid || 'guest');
+    function portfolioStars(uid, stars) {
+        try {
+            const tickers = JSON.parse(localStorage.getItem(colorKey(uid)) || '[]');
+            if (Array.isArray(tickers)) return new Set(tickers.filter(t => stars.has(t)));
+        } catch { /* Storage may be unavailable. */ }
+        return new Set();
+    }
+    function savePortfolioStars(uid, red) {
+        try {
+            if (red.size) localStorage.setItem(colorKey(uid), JSON.stringify([...red]));
+            else localStorage.removeItem(colorKey(uid));
+        } catch { /* The current tab still shows the selection. */ }
+    }
+    window.WebsiteAccounts={client,rpc,guestStars,portfolioStars,savePortfolioStars};
 })();

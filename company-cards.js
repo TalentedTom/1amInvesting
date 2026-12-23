@@ -115,8 +115,8 @@
                 const focusTicker = focused?.dataset.modelHistory || focused?.dataset.cardReport || focused?.dataset.cardStar || focused?.dataset.baseTicker || focused?.dataset.companyOpen;
                 const focusKind = focused?.dataset.modelHistory ? 'data-model-history' : focused?.dataset.cardReport ? 'data-card-report' : focused?.dataset.cardStar ? 'data-card-star' : focused?.dataset.baseTicker ? 'data-base-ticker' : 'data-company-open';
                 const html = nextRows.map(row => {
-                    const starLabel = (row.starred ? labels.unstar : labels.star) + ': ' + row.name;
-                    return `<article class="company-card${row.starred ? ' company-starred' : ''}${row.archived ? ' company-archived' : ''}" data-card-ticker="${escape(row.ticker)}">` +
+                    const starLabel = row.starAction + ' · ' + row.name;
+                    return `<article class="company-card${row.starred ? ' company-starred' : ''}${row.holding ? ' company-holding' : ''}${row.archived ? ' company-archived' : ''}" data-card-ticker="${escape(row.ticker)}">` +
                         `<div class="company-card-main"><button type="button" class="company-card-hit" data-company-open="${escape(row.ticker)}" aria-haspopup="dialog" aria-controls="company-overview" aria-describedby="profile-${escape(row.ticker)} card-quote-${escape(row.ticker)} card-ev-${escape(row.ticker)} card-target-${escape(row.ticker)} card-driver-${escape(row.ticker)}" aria-label="${escape(labels.open + ': ' + row.name)}"></button>` +
                         `<span class="company-identity">${logo(row)}<span class="company-identity-text"><span class="company-name">${escape(row.name)}</span><span class="company-symbol">${escape(row.ticker)}</span><span class="company-cap" title="${escape(row.marketCapTitle || '')}">${escape(row.marketCap)}</span></span></span>` +
                         `<span class="business-profile" id="profile-${escape(row.ticker)}">${escape(row.description)}</span>` + quote(row, labels) +
