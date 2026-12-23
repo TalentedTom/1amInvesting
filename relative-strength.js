@@ -128,9 +128,16 @@
         const summary = el('p', 'rs-summary');
         summary.setAttribute('role', 'status');
         const groups = el('div', 'rs-groups');
-        const compare = el('section', 'rs-compare');
+        const compare = el('details', 'rs-compare');
+        const compareLabel = el('summary', 'rs-compare-label');
         const controls = el('div', 'rs-controls');
-        const picker = el('select', 'rs-picker');
+        const picker = el('button', 'rs-picker');
+        picker.type = 'button';
+        picker.addEventListener('click', () => {
+            const search = document.querySelector('#sc-search input');
+            search?.focus();
+            search?.select();
+        });
         const actions = el('div', 'rs-actions');
         const chart = el('div', 'rs-chart');
         const hint = el('p', 'rs-hint');
@@ -139,7 +146,7 @@
         localStatus.setAttribute('role', 'status');
         const input = el('input');
         input.type = 'file';
-        input.accept = '.json,application/json';
+        input.accept = '.json,.html,application/json,text/html';
         input.hidden = true;
         const loadFile = button('rs-file', '', '', () => {
             if (!local) return input.click();
@@ -154,13 +161,17 @@
             input.value = '';
             try {
                 if (file.size > 2097152) throw Error('Oversized file');
-                local = scoreSet(JSON.parse(await file.text()));
+                const content = await file.text();
+                // Treat reports as text. Only read the dedicated JSON block.
+                const block = content.match(/<script type="application\/json" id="rs-scores">([^<]+)<\/script>/);
+                local = scoreSet(JSON.parse(block ? block[1] : content));
+                compare.open = false;
                 expand.open = false;
                 hide();
                 renderRanks();
                 if (!host.hidden) title.scrollIntoView({block: 'nearest'});
             } catch (_) {
-                localStatus.textContent = t('Choose a valid QQQ rankings JSON file.', '请选择有效的 QQQ 排名 JSON 文件。');
+                localStatus.textContent = t('Choose a valid Top 20 report or QQQ scores file.', '请选择有效的前 20 名报告或 QQQ 评分文件。');
             }
         });
         localTools.append(input, loadFile, localStatus);
@@ -169,9 +180,15 @@
         expand.append(expandTitle, chart, hint);
         expand.addEventListener('toggle', () => expand.open ? renderChart() : hide());
         controls.append(picker, actions);
-        compare.append(controls, expand);
+        compare.append(compareLabel, controls, expand);
+        compare.addEventListener('toggle', () => {
+            if (!compare.open) {
+                expand.open = false;
+                hide();
+            }
+        });
         host.append(title, summary, groups);
-        if (!site.snapshot) host.append(compare, localTools);
+        if (!site.snapshot) host.append(localTools, compare);
 
         function star(ticker) {
             const saved = options.starred.has(ticker);
@@ -218,7 +235,9 @@
         }
 
         function rankedTable(rows) {
-            const dual = rows.length >= 40;
+            const dual = !rows.length || rows.length > 20;
+            const pairs = dual ? Math.min(20, Math.ceil(rows.length / 2)) : rows.length;
+            const maxMove = Math.max(0.01, Math.abs(rows[0]?.[period] || 0), Math.abs(rows.at(-1)?.[period] || 0));
             const table = el('div', 'rs-board' + (dual ? '' : ' rs-single'));
             table.setAttribute('role', 'table');
             table.setAttribute('aria-label', t('Relative strength vs QQQ', '相对 QQQ 的强度'));
@@ -246,14 +265,23 @@
                 const rounded = Math.abs(row[period]).toFixed(1);
                 const sign = rounded === '0.0' ? '' : row[period] < 0 ? '−' : '+';
                 const color = sign === '+' ? ' rs-up' : sign ? ' rs-down' : '';
-                cell(line, 'cell', 'rs-value' + color, sign + rounded + '%');
+                const value = cell(line, 'cell', 'rs-value' + color, sign + rounded + '%');
+                value.style.setProperty('--move', (100 * Math.abs(row[period]) / maxMove).toFixed(2) + '%');
+                value.title = row[period].toFixed(3) + '%';
             }
-            for (let i = 0; i < (dual ? 20 : rows.length); i++) {
+            for (let i = 0; i < pairs; i++) {
                 const line = el('div', 'rs-row');
                 line.setAttribute('role', 'row');
                 cell(line, 'rowheader', 'rs-number', i + 1);
                 pair(line, rows[i]);
-                if (dual) pair(line, rows[rows.length - i - 1]);
+                if (dual) {
+                    const opposite = rows.length - i - 1;
+                    if (opposite > i) pair(line, rows[opposite]);
+                    else {
+                        cell(line, 'cell', 'rs-side', '—');
+                        cell(line, 'cell', 'rs-value', '—');
+                    }
+                }
                 table.append(line);
             }
             return table;
@@ -275,18 +303,20 @@
                 b.setAttribute('aria-pressed', String(key === period));
                 toggle.append(b);
             }
-            title.replaceChildren(el('h2', '', t('Relative strength vs QQQ', '相对 QQQ 的强度')), toggle);
+            title.replaceChildren(el('h2', '', t('Top 20 · Relative strength vs QQQ', '前后 20 名 · 相对 QQQ 的强度')), toggle);
+            compareLabel.textContent = t('Compare one stock with QQQ', '单只股票与 QQQ 对比');
             groups.replaceChildren();
             const count = companies.length;
             const feed = local || published;
-            const fileText = local ? t('Close private list', '关闭私人列表') : t('Open a private list', '打开私人列表');
+            const fileText = local ? t('Close private table', '关闭私人表格') : t('Open Top 20 file', '打开前 20 名文件');
             loadFile.textContent = fileText;
             loadFile.title = fileText;
             loadFile.setAttribute('aria-label', fileText);
-            localTools.hidden = !!published && !local;
+            localTools.hidden = (!!published || published === undefined) && !local;
+            localTools.classList.toggle('rs-load', !feed);
             expand.hidden = !!local;
             localStatus.textContent = local ? t('Local file · Cleared on reload', '本地文件 · 刷新后清除') :
-                t('QQQ rankings JSON · Stays in this browser', 'QQQ 排名 JSON · 仅在本浏览器内读取');
+                t('Choose a Top 20 HTML report or QQQ scores JSON. Your file stays in this tab.', '选择前 20 名 HTML 报告或 QQQ 评分 JSON。文件仅在本标签页中读取。');
             if (!count) {
                 summary.textContent = t('No listings match your filters.', '没有符合筛选条件的股票。');
                 return;
@@ -294,8 +324,9 @@
             if (!feed) {
                 summary.textContent = count + t(count === 1 ? ' listing' : ' listings', ' 只股票') + '  ·  ' +
                     (feed === undefined ? t('Checking for rankings…', '正在查询排名…') :
-                     feed === false ? t('Rankings unavailable. Select a ticker to compare with QQQ.', '排名暂时不可用。可选择股票与 QQQ 对比。') :
-                     t('Public rankings are unavailable. Choose a stock to compare with QQQ.', '公开排名暂不可用。选择股票与 QQQ 对比。'));
+                     feed === false ? t('Rankings unavailable. Open a saved table below.', '排名暂时不可用。可在下方打开保存的表格。') :
+                     t('Public rankings are unavailable. Open a saved table below.', '公开排名暂不可用。可在下方打开保存的表格。'));
+                if (feed !== undefined) groups.append(rankedTable([]));
                 return;
             }
             const rows = rank(companies, feed.scores, period);
@@ -316,7 +347,7 @@
         }
 
         function renderChart() {
-            if (local || !expand.open || host.hidden || !companies.length) return;
+            if (local || !compare.open || !expand.open || host.hidden || !companies.length) return;
             const symbol = verified[selected] || site.toTradingViewSymbol(selected);
             hint.textContent = t('TradingView compares local price changes over the visible range. Quotes may be delayed.',
                 'TradingView 按图表可见区间比较本币价格涨跌幅，行情可能有所延迟。');
@@ -366,7 +397,9 @@
             let index = companies.findIndex(r => r.ticker === selected);
             if (index < 0) index = 0;
             selected = companies[index].ticker;
-            picker.selectedIndex = index;
+            picker.textContent = selected + ' · ' + companies[index].name;
+            picker.title = t('Search for another stock', '搜索其他股票');
+            picker.setAttribute('aria-label', picker.textContent + ' · ' + picker.title);
             const focusedAction = [...actions.children].indexOf(document.activeElement);
             const step = (delta, label) => {
                 const b = button('rs-step', delta < 0 ? '‹' : '›', label,
@@ -387,12 +420,12 @@
             selected = ticker;
             controlsForSelection();
             if (scroll && !site.snapshot) {
+                compare.open = true;
                 picker.focus({preventScroll: true});
                 compare.scrollIntoView({block: 'nearest'});
             }
             return true;
         }
-        picker.addEventListener('change', () => open(picker.value, false));
         function hide() {
             clearTimeout(timer);
             chartKey = null;
@@ -406,12 +439,6 @@
                 signature = key;
                 zh = next.language === 'zh-CN';
                 companies = [...next.companies].sort((a, b) => a.ticker.localeCompare(b.ticker, 'en'));
-                picker.setAttribute('aria-label', t('Stock to compare with QQQ', '选择与 QQQ 对比的股票'));
-                if (!site.snapshot) {
-                    const fragment = document.createDocumentFragment();
-                    for (const row of companies) fragment.append(new Option(row.ticker + '  ·  ' + row.name, row.ticker));
-                    picker.replaceChildren(fragment);
-                }
                 renderRanks();
                 controlsForSelection();
             } else if (!chartKey) renderChart();
