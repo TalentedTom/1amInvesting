@@ -1,4 +1,4 @@
-/* Fourth company view. Keep the active search, filters and watchlist above the comparison. */
+/* Relative Strength. Keep the active search, filters and watchlist above the comparison. */
 .view-switch [data-portfolio-view="strength"] { --view-color:#a3440b; --view-light:#ffba86 }
 body.strength-view .app-container { max-width:1480px; margin-inline:auto; height:auto; min-height:100vh }
 body.strength-view :is(.company-browser, .table-container, .dropdown-container,
@@ -21,7 +21,7 @@ body.strength-view :is(.company-browser, .table-container, .dropdown-container,
     border:0; background:transparent; color:var(--text-primary); font-size:.84rem; font-weight:600; border-radius:8px;
 }
 .rs-toggle button { min-height:34px; padding:4px 15px; color:var(--text-secondary) }
-.rs-toggle [aria-pressed=true] { background:#a3440b; color:white }
+.rs-toggle [aria-pressed=true],.rs-head button[aria-pressed=true] { background:#a3440b; color:white }
 .rs-summary,.rs-note,.rs-hint { color:var(--text-secondary); font-size:.82rem }
 .rs-summary { margin:4px 0 13px }
 .rs-groups { margin-bottom:16px }
@@ -33,15 +33,22 @@ body.strength-view :is(.company-browser, .table-container, .dropdown-container,
 .rs-head { background:var(--sticky-bg); color:var(--text-secondary); font-size:.81rem; font-weight:650; min-height:39px }
 .rs-row:not(.rs-head):hover { background:var(--row-hover) }
 .rs-value { --rs-pad:clamp(12px,1.8vw,24px); text-align:right; padding-right:var(--rs-pad); font-weight:600; white-space:nowrap }
-.rs-head .rs-primary { color:var(--rs-accent); font-weight:700 }
-.rs-head .rs-value { display:flex; align-self:stretch; padding-right:0 }
+.rs-head .rs-value {
+    display:flex; justify-content:flex-end; min-width:0;
+    padding:5px max(3px,calc(var(--rs-pad) - 9px)) 5px 3px;
+}
 .rs-head button {
-    width:100%; min-height:34px; padding:0 var(--rs-pad) 0 0; border:0; background:transparent;
-    font:inherit; color:inherit; text-align:inherit; touch-action:manipulation;
+    width:100%; max-width:78px; min-width:0; min-height:32px; padding:0 3px;
+    border:1px solid color-mix(in srgb,var(--rs-accent) 60%,var(--bg-panel)); border-radius:7px;
+    background:var(--bg-panel); color:var(--rs-accent); box-shadow:0 1px 2px #0002;
+    font:inherit; font-weight:650; text-align:center; touch-action:manipulation;
 }
 @media (hover:hover) {
-    .rs-head button:hover { color:var(--rs-accent); text-decoration:underline; text-underline-offset:3px }
+    .rs-head button[aria-pressed=false]:hover {
+        border-color:var(--rs-accent); background:color-mix(in srgb,var(--rs-accent) 10%,var(--bg-panel));
+    }
 }
+.rs-head button:active { box-shadow:inset 0 2px 3px #0003 }
 .rs-row .rs-reference { font-weight:500 }
 .rs-row:not(.rs-head) .rs-reference { font-size:.94em }
 .rs-number { color:var(--text-secondary); text-align:center; font-size:.81rem }
@@ -78,7 +85,7 @@ a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-off
     .explore-toolbar .view-switch button { padding-inline:8px; font-size:.79rem }
 }
 @media(max-width:980px) {
-    .explore-toolbar .view-switch { display:grid; grid-template-columns:1.4fr 1fr 1fr 1.4fr; width:100%; order:-1 }
+    .explore-toolbar .view-switch { display:grid; grid-template-columns:1.4fr 1.4fr 1fr 1fr; width:100%; order:-1 }
     .explore-toolbar .view-switch button { white-space:normal; min-width:0; padding-inline:5px }
     #strength-browser { width:calc(100% - 28px) }
 }
@@ -161,8 +168,9 @@ a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-off
     #strength-browser .rs-board:not(.rs-single) .rs-side .rs-star { min-height:28px; min-width:28px }
     .rs-board:not(.rs-single) .rs-value { --rs-pad:12px; padding:0; text-align:center }
     .rs-board:not(.rs-single) .rs-primary::after { right:50%; transform:translateX(50%); bottom:-4px }
-    .rs-board:not(.rs-single) .rs-head { padding:4px 0 0 }
-    .rs-board:not(.rs-single) .rs-head button { padding:0 }
+    .rs-head button { min-height:36px }
+    .rs-board:not(.rs-single) .rs-head { padding:4px 0 6px; row-gap:3px }
+    .rs-board:not(.rs-single) .rs-head .rs-value { justify-content:center; padding:0 3px }
     .rs-board:not(.rs-single) .rs-head .rs-side { color:var(--text-primary) }
     .rs-title h2 { text-wrap:balance }
 }

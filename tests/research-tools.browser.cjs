@@ -14,6 +14,9 @@ const server = http.createServer((req, res) => {
     fs.createReadStream(file).pipe(res);
 });
 async function checkStrengthHeaders(page, mobile) {
+    const views = page.locator('.view-switch [data-portfolio-view]');
+    assert.deepEqual(await views.evaluateAll(buttons => buttons.map(b => b.dataset.portfolioView)),
+        ['market', 'strength', 'cards', 'table']);
     const rows = await page.evaluate(() => window.PORTFOLIO_DATA.en.filter(r => r.Ticker && !r._synthetic)
         .map((r, i) => ({ticker:r.Ticker, week:i, month:-i/10})));
     await page.route('**/.netlify/functions/relative-strength', route => route.fulfill({
