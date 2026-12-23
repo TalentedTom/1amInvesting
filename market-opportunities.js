@@ -1282,39 +1282,37 @@ window.MarketOpportunities = (() => {
 
         // A tap or a held finger inspects the chart. A deliberate sideways swipe
         // advances exactly once on release. Native scrolling and zoom take priority.
-        let gesture;
+        let gesture, suppressChartClick = false;
         function cancelGesture() {
             clearTimeout(gesture?.timer);
             gesture?.image?.style.removeProperty('transform');
             gesture = null;
         }
 
-        root.addEventListener('touchstart', e => {
+        function startGesture(e, point) {
             cancelGesture();
-            if (!active || waitingForDaily() || !stocks.length || e.touches.length !== 1 ||
-                window.visualViewport?.scale > 1.02) return;
+            if (!active || waitingForDaily() || !stocks.length || window.visualViewport?.scale > 1.02) return;
             const area = e.target.closest('#spotlight, .screen, dialog.large, dialog.chart-viewer');
             if (!area || e.target.closest('a, select, input, textarea')) return;
             const scroll = e.target.closest('.scroller');
             if (scroll && scroll.scrollWidth > scroll.clientWidth + 1) return;
-            const {clientX: x, clientY: y, identifier} = e.touches[0];
+            const {clientX: x, clientY: y, identifier, pointerId} = point;
             const plot = e.target.closest('.plot');
             const chart = e.target.closest('.snapshot, .forecast-bars, .chart-viewer');
             const image = chart?.querySelector('img');
-            const g = gesture = {x, y, identifier, area, plot, chart, image, start: e.timeStamp};
+            const g = gesture = {x, y, identifier, pointerId, area, plot, chart, image, start: e.timeStamp};
             if (plot) {
                 g.timer = setTimeout(() => {
                     g.inspect = true;
                     plot.inspectPrice?.(x);
                 }, 280);
             }
-        }, {passive: true});
+        }
 
-        root.addEventListener('touchmove', e => {
+        function moveGesture(e, point) {
             const g = gesture;
-            if (!g) return;
-            if (e.touches.length !== 1 || !g.area.isConnected) return cancelGesture();
-            const {clientX: x, clientY: y, identifier} = e.touches[0];
+            if (!g || !g.area.isConnected) return cancelGesture();
+            const {clientX: x, clientY: y, identifier} = point;
             const dx = Math.abs(x - g.x), dy = Math.abs(y - g.y);
             if (identifier !== g.identifier || (!g.drag && dy > 10 && dy > dx)) return cancelGesture();
             if (dx > 10) clearTimeout(g.timer);
@@ -1330,25 +1328,65 @@ window.MarketOpportunities = (() => {
                 g.inspect = true;
                 g.plot.inspectPrice?.(x);
             }
-        }, {passive: false});
+        }
 
-        root.addEventListener('touchend', e => {
+        function endGesture(e, point) {
             const g = gesture;
             cancelGesture();
-            if (!g || !g.area.isConnected || e.touches.length) return;
-            const {clientX: x, clientY: y, identifier} = e.changedTouches[0];
+            if (!g || !g.area.isConnected) return;
+            const {clientX: x, clientY: y, identifier} = point;
             if (identifier !== g.identifier || g.inspect) return;
             const dx = x - g.x, dy = Math.abs(y - g.y);
             // A slow drag across an image is still a swipe. Suppress the tap
             // after a short drag too, so it cannot accidentally open a chart.
-            const swipe = g.chart ? Math.abs(dx) >= 32 && Math.abs(dx) > 1.3 * dy :
+            const swipe = g.chart ? Math.abs(dx) >= 28 && Math.abs(dx) > 1.3 * dy :
                 Math.abs(dx) >= 48 && Math.abs(dx) > 1.6 * dy && e.timeStamp - g.start <= 550;
-            if ((swipe || g.drag) && e.cancelable) e.preventDefault();
+            if (swipe || g.drag) {
+                if (e.cancelable) e.preventDefault();
+                if (g.pointerId != null) suppressChartClick = true;
+            }
             if (swipe) {
                 step(dx < 0 ? 1 : -1, g.area.matches('.screen'));
             } else if (g.plot && dy < 12) {
                 g.plot.inspectPrice?.(x);
             }
+        }
+
+        // The inline image is a zoom button. Capture on its stationary surface so
+        // a moving image or a finger leaving the chart cannot lose the release.
+        root.addEventListener('pointerdown', e => {
+            suppressChartClick = false;
+            if (e.pointerType !== 'touch') return;
+            if (!e.isPrimary) return cancelGesture();
+            const button = e.target.closest('.snapshot-image');
+            if (!button) return;
+            startGesture(e, e);
+            if (gesture && e.isTrusted && button.setPointerCapture) {
+                button.setPointerCapture(e.pointerId);
+            }
+        });
+        root.addEventListener('pointermove', e => {
+            if (gesture?.pointerId === e.pointerId) moveGesture(e, e);
+        });
+        root.addEventListener('pointerup', e => {
+            if (gesture?.pointerId === e.pointerId) endGesture(e, e);
+        });
+        root.addEventListener('pointercancel', e => {
+            if (gesture?.pointerId === e.pointerId) cancelGesture();
+        });
+
+        // Keep the existing touch path for the viewer, quarterly charts and
+        // browsers without pointer events. One gesture must only advance once.
+        root.addEventListener('touchstart', e => {
+            if (e.touches.length !== 1) return cancelGesture();
+            if (gesture?.pointerId == null) startGesture(e, e.touches[0]);
+        }, {passive: true});
+        root.addEventListener('touchmove', e => {
+            if (e.touches.length !== 1) return cancelGesture();
+            if (gesture?.pointerId == null) moveGesture(e, e.touches[0]);
+        }, {passive: false});
+        root.addEventListener('touchend', e => {
+            if (!e.touches.length && gesture?.pointerId == null) endGesture(e, e.changedTouches[0]);
         }, {passive: false});
         root.addEventListener('touchcancel', cancelGesture, {passive: true});
 
@@ -1409,6 +1447,7 @@ window.MarketOpportunities = (() => {
                     site.overview(k, el);
                     return;
                 case 'chart-full':
+                    if (suppressChartClick && e.detail > 0) return;
                     if (selected?.ticker === k && snapshots.has(k)) {
                         if (matchMedia('(pointer: coarse)').matches) showChartViewer();
                         else window.open(snapshots.get(k).image, '_blank', 'noopener,noreferrer');

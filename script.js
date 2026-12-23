@@ -295,6 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
             news_play: "Resume scrolling headlines",
             news_collapse: "Collapse news",
             news_expand: "Expand news",
+            news_short: "News",
             news_position: "Bulletin {n} of {total}",
             news_slide: "slide",
             news_starred: "Starred",
@@ -434,6 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
             news_play: "继续滚动标题",
             news_collapse: "\u6536\u8d77\u65b0\u95fb",
             news_expand: "\u5c55\u5f00\u65b0\u95fb",
+            news_short: "新闻",
             news_position: "\u7b2c {n} \u6761\uff0c\u5171 {total} \u6761",
             news_slide: "\u5e7b\u706f\u7247",
             news_starred: "自选",
@@ -1029,6 +1031,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const starred = document.getElementById('news-starred');
         const position = document.getElementById('news-position');
         const announcement = document.getElementById('news-announcement');
+        const updates = document.getElementById('news-updates');
+        const heading = document.querySelector('.company-heading');
+        const controls = carousel.querySelector('.news-carousel-controls');
+        const mobileNews = matchMedia('(max-width: 768px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px)');
+        // Reuse the controls and their existing listeners. No scrolling rows on phones.
+        function placeNewsControls() {
+            if (mobileNews.matches) {
+                heading.prepend(collapse, updates);
+            } else {
+                controls.insertBefore(updates, previous);
+                controls.append(collapse);
+            }
+        }
+        placeNewsControls();
+        mobileNews.addEventListener('change', () => {
+            placeNewsControls();
+            updateControls();
+            sizeTicker();
+        });
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         const newsFilterKey = 'newsStarredOnly_v1';
         let starredOnly = false;
@@ -1057,7 +1078,8 @@ document.addEventListener('DOMContentLoaded', () => {
             autoplay.textContent = paused ? '\u25b6' : '\u23f8';
             autoplay.setAttribute('aria-label', tr(paused ? 'news_play' : 'news_pause'));
             autoplay.title = tr(paused ? 'news_play' : 'news_pause');
-            collapse.textContent = collapsed ? '\u2304' : '\u2303';
+            const arrow = collapsed ? '\u2304' : '\u2303';
+            collapse.textContent = mobileNews.matches ? tr('news_short') + ' ' + arrow : arrow;
             collapse.setAttribute('aria-expanded', String(!collapsed));
             collapse.setAttribute('aria-label', tr(collapsed ? 'news_expand' : 'news_collapse'));
             collapse.title = tr(collapsed ? 'news_expand' : 'news_collapse');

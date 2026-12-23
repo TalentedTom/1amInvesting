@@ -135,6 +135,34 @@ async function checkChartStartup(page, origin) {
     await image.waitFor();
     await image.evaluate(el => el.decode());
     assert.equal(await screen.locator('.chart-wait, .forecast-bars').count(), 0);
+    if (page.viewportSize().width <= 768) {
+        const button = screen.locator('#spotlight .snapshot-image');
+        const current = screen.locator('.model-row[aria-current=true] .model-company b');
+        const next = await screen.locator('#spotlight .stock-nav .next span').innerText();
+        await button.evaluate(el => el.scrollIntoView({block:'center'}));
+        assert(await page.evaluate(() => scrollY > 0));
+        assert(await image.evaluate(el => getComputedStyle(el).pointerEvents === 'none'));
+        // Exercise the inline drag without first opening the viewer.
+        const swipe = (target, dx, dy) => target.evaluate((el, [dx, dy]) => {
+            for (const type of ['pointerdown', 'pointermove', 'pointerup']) {
+                const start = type === 'pointerdown';
+                el.dispatchEvent(new PointerEvent(type, {
+                    pointerType:'touch', pointerId:12, isPrimary:true, bubbles:true, cancelable:true,
+                    clientX:160 + (start ? 0 : dx), clientY:260 + (start ? 0 : dy)
+                }));
+            }
+        }, [dx, dy]);
+        await swipe(button, 9, -80);
+        assert.equal(await current.innerText(), 'MU');
+        await swipe(button, -96, 8);
+        assert.equal(await current.innerText(), next);
+        assert.equal(await screen.locator('dialog[open]').count(), 0);
+        await screen.locator('.stock-nav .prev').click();
+        await image.evaluate(el => el.decode());
+        await button.tap();
+        await screen.locator('dialog[open] .snapshot img').waitFor();
+        await screen.locator('dialog[open] .close').click();
+    }
     await screen.locator('[data-act="chart-view"][data-key="original"]').click();
     assert.equal(await screen.locator('.forecast-bar').count(), 6);
 }
@@ -217,8 +245,14 @@ async function checkChartStartup(page, origin) {
                             await screen.locator('.forecast-bars button').first().click();
                             assert.equal(await screen.locator('.forecast-bars [aria-pressed=true]').getAttribute('data-key'),'0');
                         }
-                        const switchBox = await views.boundingBox();
-                        assert(switchBox.y + switchBox.height <= (await page.locator('#news-carousel').boundingBox()).y);
+                        const phone = width <= 768;
+                        const news = page.locator('#news-carousel');
+                        const dlg = page.locator('#research-tools');
+                        assert.equal(await news.isHidden(), phone);
+                        if (!phone) {
+                            const switchBox = await views.boundingBox();
+                            assert(switchBox.y + switchBox.height <= (await news.boundingBox()).y);
+                        }
                         const removed = page.locator('.portfolio-highlights, #valuation-board, #latest-stocks');
                         assert.equal(await removed.count(),0);
                         const strip = page.locator('#rescore-row');
@@ -232,54 +266,61 @@ async function checkChartStartup(page, origin) {
                             window.MODEL_SNAPSHOTS.MU=[snapshot(800,200), snapshot(300,225), snapshot(8,275)];
                             document.dispatchEvent(new Event('portfolio:languagechange'));
                         });
-                        await strip.waitFor();
-                        assert.equal(await page.locator('.news-ticker-lane').count(),2);
-                        assert.equal(await firstGroup.locator('button').count(),20);
-                        assert.equal(await firstGroup.locator('.leader').count(),10);
-                        const order = await firstGroup.locator('button').evaluateAll(els=>els.map(el=>el.dataset.topTicker));
-                        assert.deepEqual(order.slice(0,3), ['T0','MU','T23']);
-                        assert.equal(order.at(-1),'T6');
-                        assert.equal(await firstGroup.locator('strong').first().innerText(),'−50.00%');
-                        assert.equal(await strip.locator('.news-ticker-copy button:not([tabindex="-1"])').count(),0);
-                        assert.equal(await strip.locator('.news-ticker-track').evaluate(el=>getComputedStyle(el).animationName),'none');
-                        assert.equal(await strip.locator('.news-ticker-lane').evaluate(el=>getComputedStyle(el).overflowX),'auto');
-                        assert(await page.locator('#news-autoplay').isHidden());
-                        const lanes = page.locator('.news-ticker-lane');
-                        assert((await lanes.nth(1).boundingBox()).y >= (await lanes.first().boundingBox()).y + (await lanes.first().boundingBox()).height);
-                        const preview = firstGroup.locator('[data-top-ticker="MU"]');
-                        assert.equal(await preview.locator('strong').innerText(),'+37.50%');
-                        const [r,g] = await preview.locator('strong').evaluate(el=>getComputedStyle(el).color.match(/\d+/g).map(Number));
-                        assert(zh ? r>g : g>r);
-                        const dlg = page.locator('#research-tools');
-                        await preview.click();
-                        const item = dlg.locator('[data-valuation="MU"]');
-                        assert(await item.locator('.valuation-why').isVisible());
-                        assert.match(await item.innerText(),/USD 200\.00 → 275\.00/);
-                        assert.deepEqual(await dlg.locator('[data-valuation]').evaluateAll(els=>els.map(el=>el.dataset.valuation)),order);
-                        assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'ranking overflows at '+width);
-                        await page.keyboard.press('Escape');
-                        await page.waitForFunction(()=>document.activeElement.dataset.topTicker==='MU');
-                        await page.locator('#news-starred').click();
-                        assert(await strip.isHidden());
-                        await page.locator('#news-starred').click();
-                        assert(await strip.isVisible());
-                        await page.emulateMedia({reducedMotion:'no-preference'});
-                        await page.locator('#news-autoplay').click();
-                        const rates = await page.locator('.news-ticker-track').evaluateAll(tracks=>tracks.map(el=>{
-                            const css=getComputedStyle(el);
-                            return [Math.round(el.firstElementChild.getBoundingClientRect().width/parseFloat(css.animationDuration)),css.animationPlayState];
-                        }));
-                        assert.deepEqual(rates,[[42,'paused'],[36,'paused']]);
-                        await page.locator('#news-autoplay').click();
-                        await page.emulateMedia({reducedMotion:'reduce'});
-                        await page.locator('#rescore-title').click();
-                        assert.match(await dlg.locator('h2').innerText(),zh ? /近30天/ : /30 days/);
-                        await dlg.locator('[data-tool-close]').click();
+                        if (phone) {
+                            assert(await strip.isHidden() && await page.locator('#news-ticker').isHidden());
+                            await page.locator('#news-collapse').tap();
+                            assert(await page.locator('#news-viewport').isVisible());
+                            await page.locator('#news-collapse').tap();
+                            assert(await news.isHidden());
+                        } else {
+                            await strip.waitFor();
+                            assert.equal(await page.locator('.news-ticker-lane').count(),2);
+                            assert.equal(await firstGroup.locator('button').count(),20);
+                            assert.equal(await firstGroup.locator('.leader').count(),10);
+                            const order = await firstGroup.locator('button').evaluateAll(els=>els.map(el=>el.dataset.topTicker));
+                            assert.deepEqual(order.slice(0,3), ['T0','MU','T23']);
+                            assert.equal(order.at(-1),'T6');
+                            assert.equal(await firstGroup.locator('strong').first().innerText(),'−50.00%');
+                            assert.equal(await strip.locator('.news-ticker-copy button:not([tabindex="-1"])').count(),0);
+                            assert.equal(await strip.locator('.news-ticker-track').evaluate(el=>getComputedStyle(el).animationName),'none');
+                            assert.equal(await strip.locator('.news-ticker-lane').evaluate(el=>getComputedStyle(el).overflowX),'auto');
+                            assert(await page.locator('#news-autoplay').isHidden());
+                            const lanes = page.locator('.news-ticker-lane');
+                            assert((await lanes.nth(1).boundingBox()).y >= (await lanes.first().boundingBox()).y + (await lanes.first().boundingBox()).height);
+                            const preview = firstGroup.locator('[data-top-ticker="MU"]');
+                            assert.equal(await preview.locator('strong').innerText(),'+37.50%');
+                            const [r,g] = await preview.locator('strong').evaluate(el=>getComputedStyle(el).color.match(/\d+/g).map(Number));
+                            assert(zh ? r>g : g>r);
+                            await preview.click();
+                            const item = dlg.locator('[data-valuation="MU"]');
+                            assert(await item.locator('.valuation-why').isVisible());
+                            assert.match(await item.innerText(),/USD 200\.00 → 275\.00/);
+                            assert.deepEqual(await dlg.locator('[data-valuation]').evaluateAll(els=>els.map(el=>el.dataset.valuation)),order);
+                            assert(await dlg.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'ranking overflows at '+width);
+                            await page.keyboard.press('Escape');
+                            await page.waitForFunction(()=>document.activeElement.dataset.topTicker==='MU');
+                            await page.locator('#news-starred').click();
+                            assert(await strip.isHidden());
+                            await page.locator('#news-starred').click();
+                            assert(await strip.isVisible());
+                            await page.emulateMedia({reducedMotion:'no-preference'});
+                            await page.locator('#news-autoplay').click();
+                            const rates = await page.locator('.news-ticker-track').evaluateAll(tracks=>tracks.map(el=>{
+                                const css=getComputedStyle(el);
+                                return [Math.round(el.firstElementChild.getBoundingClientRect().width/parseFloat(css.animationDuration)),css.animationPlayState];
+                            }));
+                            assert.deepEqual(rates,[[42,'paused'],[36,'paused']]);
+                            await page.locator('#news-autoplay').click();
+                            await page.emulateMedia({reducedMotion:'reduce'});
+                            await page.locator('#rescore-title').click();
+                            assert.match(await dlg.locator('h2').innerText(),zh ? /近30天/ : /30 days/);
+                            await dlg.locator('[data-tool-close]').click();
+                        }
                         for (const view of ['table', 'cards']) {
                             await views.locator('[data-portfolio-view="' + view + '"]').click();
                             assert.equal(await selected.getAttribute('data-portfolio-view'), view);
                             assert.equal(await removed.count(),0);
-                            assert(await strip.isVisible());
+                            assert.equal(await strip.isVisible(), !phone);
                         }
                         const mu = page.locator('[data-card-ticker="MU"]');
                         await mu.locator('.business-profile').waitFor();
@@ -288,7 +329,7 @@ async function checkChartStartup(page, origin) {
                         assert.match(cardProfile,zh ? /内存/ : /memory/i);
                         const search = page.locator('#company-search');
                         const jump = page.locator('#search-jump');
-                        assert((await search.boundingBox()).y < (await page.locator('#news-carousel').boundingBox()).y);
+                        if (!phone) assert((await search.boundingBox()).y < (await news.boundingBox()).y);
                         await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
                         const bar = await search.boundingBox();
                         assert(bar.y >= 0 && bar.y < 100, 'stock search stays visible on scroll');
@@ -328,10 +369,10 @@ async function checkChartStartup(page, origin) {
                         assert(await overview.locator('[data-overview-action="report"]').isVisible());
                         await page.keyboard.press('Escape');
                         await page.evaluate(() => scrollTo(0, 0));
-                        // Check rotation with the same two rows on phones.
-                        if (width <= 768) {
+                        // Rotation should keep the compact phone layout.
+                        if (phone) {
                             await page.setViewportSize({width:height, height:width});
-                            assert(await strip.isVisible());
+                            assert(await news.isHidden() && await strip.isHidden());
                             const filterToggle = page.locator('#market-cap-filter summary');
                             await filterToggle.tap();
                             await page.waitForFunction(() =>

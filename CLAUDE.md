@@ -433,8 +433,10 @@ don't rebind it per render.
   post timestamp on startup so future bulletins follow this rule automatically.
 - The prior NAND/memory-first override is revoked. No topic is pinned.
 - Start minimized on every page load with a continuous, clickable headline strip.
-  Keep the newest-first headline row at 42px/s on desktop and mobile.
-  The monthly rescore row underneath moves at 36px/s. Both share pause,
+  On desktop, keep the newest-first headline row at 42px/s and the monthly
+  rescore row underneath at 36px/s. On phones, hide both scrolling rows
+  in portrait and landscape. Keep News, Updates and article links accessible.
+  Both desktop rows share pause,
   the Starred filter and reduced-motion manual scrolling.
   Each minimized entry shows the company, its signed nonzero target or Base revision,
   and one short sentence explaining the main driver. Keep the supplied percentage

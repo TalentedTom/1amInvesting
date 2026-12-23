@@ -441,6 +441,22 @@ body.light-mode .news-model-list .news-revision-neutral { color: var(--text-seco
 .news-carousel-label { color: var(--text-secondary); font-size: 0.7rem; font-weight: 600; }
 .news-carousel-label, .news-carousel-controls { flex-shrink: 0; }
 .news-collapsed .news-carousel-toolbar { border-bottom: 0; }
+/* Shared article links and the News button still open the full bulletin. */
+@media (max-width: 768px), (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+    .news-carousel.news-collapsed { display: none; }
+    .company-heading .explore-title { display: none; }
+    .explore-toolbar .company-heading { column-gap: 5px; }
+    .company-heading :is(#news-collapse, #news-updates) {
+        display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+        min-height: 44px; padding: 0 10px; border: 1px solid var(--border); border-radius: 10px;
+        background: var(--bg-panel); color: var(--text-primary); font: 600 .82rem var(--font-body);
+        white-space: nowrap; cursor: pointer;
+    }
+    .company-heading #news-collapse[aria-expanded=true] { border-color: var(--accent); color: var(--accent); }
+}
+@media (max-width: 399px) {
+    .company-heading :is(#news-collapse, #news-updates) { padding-inline: 5px; font-size: .75rem; }
+}
 .news-collapsed #news-prev, .news-collapsed #news-next, .news-collapsed #news-position,
 .news-carousel-controls [hidden], .news-ticker[hidden] { display: none; }
 .news-ticker { flex: 1; min-width: 0; overflow: hidden; margin: 0; }
