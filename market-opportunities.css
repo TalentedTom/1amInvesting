@@ -643,6 +643,14 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
  .model-open,.model-cols{padding-left:10px}
 }
 
+/* Keep the loading text out of the first frames on fast connections. */
+.chart-wait {
+    display:grid;place-items:center;min-height:clamp(210px,40dvh,440px);
+    color:var(--muted);font-size:14px;animation:chart-wait-in .12s .16s backwards
+}
+@keyframes chart-wait-in { from { opacity:0 } }
+@media (prefers-reduced-motion:reduce) { .chart-wait { animation:none } }
+
 /* Only present for stocks with a dated TradingView snapshot. */
 .snapshot-picker{display:flex;gap:3px;background:var(--soft);margin:14px 20px 10px;border:0}
 .snapshot-picker button{flex:1;min-width:0;min-height:40px;padding:6px 4px;color:var(--muted)}

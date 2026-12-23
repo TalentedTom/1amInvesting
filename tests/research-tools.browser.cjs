@@ -13,6 +13,35 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream'});
     fs.createReadStream(file).pipe(res);
 });
+// Delay the chart index so a premature default to quarterly bars is observable.
+async function checkChartStartup(page, origin) {
+    let release;
+    const hold = new Promise(resolve => { release = resolve; });
+    const at = Date.now();
+    const date = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'America/Toronto', year: 'numeric', month: '2-digit', day: '2-digit'
+    }).format(at);
+    await page.route('**/.netlify/functions/tradingview-charts*', async route => {
+        if (new URL(route.request().url()).searchParams.has('image')) {
+            return route.fulfill({path: path.join(root, 'assets', 'favicon.png')});
+        }
+        await hold;
+        await route.fulfill({json: {version: 1, date, charts: [{ticker: 'MU', at, hash: 'a'.repeat(64)}]}});
+    });
+    await page.goto(origin + '/?market=MU', {waitUntil: 'domcontentloaded'});
+    const screen = page.locator('#market-browser');
+    try {
+        await screen.locator('.chart-wait').waitFor();
+        assert.equal(await screen.locator('.forecast-bars, .model-quote, .plot').count(), 0);
+    } finally { release(); }
+    const image = screen.locator('#spotlight .snapshot img');
+    await image.waitFor();
+    await image.evaluate(el => el.decode());
+    assert.equal(await screen.locator('.chart-wait, .forecast-bars').count(), 0);
+    await screen.locator('[data-act="chart-view"][data-key="original"]').click();
+    assert.equal(await screen.locator('.forecast-bar').count(), 6);
+}
+
 (async () => {
     await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
     const origin = process.env.RESEARCH_TEST_ORIGIN || 'http://127.0.0.1:' + server.address().port;
@@ -268,6 +297,9 @@ const server = http.createServer((req, res) => {
                         for (const s of values) assert.match(s,/[+-]?\d+(\.\d+)?%/);
                         await dlg.locator('[data-tool-close]').click();
                         assert(await page.locator('#company-overview').evaluate(el=>el.open));
+                        if (!process.env.RESEARCH_TEST_ORIGIN && (width === 430 || (width === 1440 && !zh))) {
+                            await checkChartStartup(page, origin);
+                        }
                         assert.deepEqual(errors,[]);
                         console.log(engine,language,width,'passed');
                     } catch (error) {

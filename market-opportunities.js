@@ -888,9 +888,13 @@ window.MarketOpportunities = (() => {
 
         let snapshots = new Map(), snapshotDate = '', checkedAt = 0, checking = false;
         let viewSnapshot = new URL(location.href).searchParams.get('daily') !== '0';
+        // The index determines both the default stock and whether it has a daily chart.
+        let firstChartCheck = true;
+        const waitingForDaily = () => firstChartCheck && viewSnapshot;
         async function refreshSnapshots() {
             if (checking || Date.now() - checkedAt < 300000) return;
             checking = true;
+            let redraw = firstChartCheck;
             try {
                 const feed = await read(chartFeed, '');
                 if (feed.date && (feed.date > snapshotDate ||
@@ -898,13 +902,15 @@ window.MarketOpportunities = (() => {
                     snapshots = snapshotLinks(feed);
                     snapshotDate = feed.date;
                     acceptIndicators(feed);
-                    render();
+                    redraw = true;
                 }
             } catch {
                 // Keep the existing view if the image service is unavailable.
             } finally {
                 checkedAt = Date.now();
                 checking = false;
+                firstChartCheck = false;
+                if (redraw) render();
             }
         }
 
@@ -1025,7 +1031,7 @@ window.MarketOpportunities = (() => {
             }
         }
         function signalScreen() {
-            return !!data && (!haveAdr || showSignals);
+            return !waitingForDaily() && !!data && (!haveAdr || showSignals);
         }
         function rankNavigation() {
             if (!haveAdr || !data) return '';
@@ -1115,6 +1121,11 @@ window.MarketOpportunities = (() => {
                 || (modelOrder === 'adr' ? stocks[0] : stocks.find(x => x.forecasts.every(v => v > 0))) || stocks[0];
             const x = selected;
             if (!universe.length) return '<p class="empty">' + t('No matching companies. Try changing the filters.', '未找到匹配的公司，请调整筛选条件。') + '</p>';
+            if (waitingForDaily()) {
+                selected = undefined;
+                return '<section id="spotlight" class="chart-wait" role="status">' +
+                    t('Loading daily chart…', '正在加载日线图…') + '</section>';
+            }
             const chartPanel = () => {
             if (!x) return '<section class="panel model-panel adr-empty" role="status"><h2>' +
                 (cloudSide==='short' ? t('No overbought stocks','暂无超买股票') : t('No oversold stocks','暂无超卖股票')) +
@@ -1280,7 +1291,8 @@ window.MarketOpportunities = (() => {
 
         root.addEventListener('touchstart', e => {
             cancelGesture();
-            if (!active || !stocks.length || e.touches.length !== 1 || window.visualViewport?.scale > 1.02) return;
+            if (!active || waitingForDaily() || !stocks.length || e.touches.length !== 1 ||
+                window.visualViewport?.scale > 1.02) return;
             const area = e.target.closest('#spotlight, .screen, dialog.large, dialog.chart-viewer');
             if (!area || e.target.closest('a, select, input, textarea')) return;
             const scroll = e.target.closest('.scroller');
@@ -1519,7 +1531,8 @@ window.MarketOpportunities = (() => {
             } finally {
                 pending = false;
                 lastRefresh = Date.now();
-                render()
+                // A failed optional scan adds nothing to an already ranked daily view.
+                if (!waitingForDaily() && (data || !haveAdr)) render();
             }
         }
 
