@@ -14,7 +14,10 @@
         GS:'高盛', HD:'家得宝', JNJ:'强生', JPM:'摩根大通', LIN:'林德', LLY:'礼来', MA:'万事达卡',
         MCD:'麦当劳', MRK:'默沙东', MS:'摩根士丹利', NFLX:'奈飞', PEP:'百事公司', PG:'宝洁', RTX:'雷神技术',
         TMO:'赛默飞世尔科技', TSLA:'特斯拉', UNH:'联合健康集团', V:'维萨', VZ:'威瑞森', WELL:'威尔塔',
-        WFC:'富国银行', XOM:'埃克森美孚'
+        WFC:'富国银行', XOM:'埃克森美孚', BLK:'贝莱德', TMUS:'美国移动通信（T-Mobile）',
+        NEE:'新纪元能源', ADI:'亚德诺半导体', DE:'迪尔', UNP:'联合太平洋铁路', DHR:'丹纳赫',
+        APP:'AppLovin', FFIV:'F5', IBM:'国际商业机器', PANW:'派拓网络', CRWD:'众击科技',
+        WMT:'沃尔玛', COST:'开市客', KO:'可口可乐'
     };
     const canonical = s => s.replace('-', '.');
     const bySymbol = new Map();
@@ -70,6 +73,10 @@
         const color = n => n>0 ? 'sp-up' : n<0 ? 'sp-down' : '';
         const date = value => new Date(value+'T12:00:00Z').toLocaleDateString(zh()?'zh-CN':'en-US',
             {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
+        function updateReportLink() {
+            const link = dialog.querySelector('.sp-report');
+            if (link) link.hidden = !actions.hasReport(dialog.dataset.ticker);
+        }
         function open(ticker,opener) {
             const row = rows.find(r=>r.ticker===ticker);
             if (!row) return;
@@ -80,6 +87,9 @@
                 <h2 id="sp-detail-title">${esc(ticker)} · ${esc(row.name)}</h2>`;
             const description = window.COMPANY_DESCRIPTIONS?.[ticker]?.[zh()?1:0];
             if (description) dialog.innerHTML += `<p class="sp-description">${esc(description)}</p>`;
+            dialog.dataset.ticker = ticker;
+            const url = window.ReportLinks.share(location.href, ticker, state.language);
+            dialog.innerHTML += `<a class="sp-report" href="${esc(url)}" hidden>${t('Read research','阅读研究报告')} · PDF <span aria-hidden="true">→</span></a>`;
             if (!result) {
                 dialog.innerHTML += `<p class="sp-note">${t('No published target yet.','暂未发布目标价。')}</p>`;
             } else {
@@ -94,6 +104,13 @@
                         '每项模型估值均以所示季度为起点，覆盖连续四个季度。上涨空间按研究参考价计算。')}</p>`;
             }
             dialog.querySelector('button').onclick=()=>dialog.close();
+            updateReportLink();
+            dialog.querySelector('.sp-report').onclick = event => {
+                if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || event.button !== 0) return;
+                event.preventDefault();
+                dialog.close();
+                actions.report(ticker);
+            };
             dialog.showModal();
             dialog.scrollTop=0;
         }
@@ -145,6 +162,8 @@
                 if(Number.isFinite(x)!==Number.isFinite(y)) return Number.isFinite(x)?-1:1;
                 return (x-y)*(asc?1:-1) || a.ticker.localeCompare(b.ticker);
             });
+            actions.reportOrder(filtered.map(r => r.ticker));
+            if (dialog.open) updateReportLink();
             state.resultCount(filtered.length);
             const pages=Math.ceil(filtered.length/size);
             page=Math.max(0,Math.min(page,pages-1));
@@ -212,5 +231,9 @@
         });
         return {refresh,open,hide(){if(dialog.open) dialog.close();}};
     }
-    window.SP500={member,search,create,monogram};
+    function companyName(ticker,lang) {
+        const item = member(ticker);
+        return item ? translate(item,lang === 'zh-CN') : ticker;
+    }
+    window.SP500={member,search,create,monogram,companyName};
 })();

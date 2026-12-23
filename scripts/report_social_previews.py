@@ -110,12 +110,27 @@ def _page(ticker, company, version, language="en"):
 '''
 
 
+def sp500_names(repo):
+    """Resolve names from the public index roster without importing research files."""
+    path = Path(repo) / "sp500-data.js"
+    if not path.exists():
+        return {}
+    raw = path.read_text(encoding="utf-8").strip()
+    prefix, sep, payload = raw.partition("=")
+    if not sep or prefix.strip() != "window.SP500_DATA":
+        raise ValueError("Unexpected S&P roster format")
+    companies = json.loads(payload.strip().removesuffix(";"))["companies"]
+    return {symbols[0]: name for symbols, name, *_ in companies}
+
+
 def generate_all(repo, manifest):
     repo = Path(repo)
     raw = (repo / "data.js").read_text(encoding="utf-8")
     data = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])
     rows = {row["Ticker"]: row for row in data["en"] if row.get("Ticker")}
     chinese_rows = {row["Ticker"]: row for row in data.get("zh-CN", []) if row.get("Ticker")}
+    for ticker, name in sp500_names(repo).items():
+        rows.setdefault(ticker, {"Name": name, "Ticker": ticker})
     alias_file = repo / "company-names-zh.js"
     aliases = {}
     if alias_file.exists():

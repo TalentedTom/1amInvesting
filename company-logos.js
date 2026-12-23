@@ -1,5 +1,53 @@
 // Public company logos; identities checked against the source exchange.
 window.COMPANY_LOGOS = {
+  "ADI": {
+    "src": "assets/company-logos/ADI.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/analog-devices--big.svg",
+    "symbol": "NASDAQ:ADI",
+    "company": "Analog Devices, Inc."
+  },
+  "APP": {
+    "src": "assets/company-logos/APP.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/applovin-cdr-cad-hedged--big.svg",
+    "symbol": "NASDAQ:APP",
+    "company": "AppLovin Corp. Class A"
+  },
+  "BLK": {
+    "src": "assets/company-logos/BLK.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/blackrock--big.svg",
+    "symbol": "NYSE:BLK",
+    "company": "BlackRock, Inc."
+  },
+  "DE": {
+    "src": "assets/company-logos/DE.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/deere--big.svg",
+    "symbol": "NYSE:DE",
+    "company": "Deere & Company"
+  },
+  "DHR": {
+    "src": "assets/company-logos/DHR.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/danaher--big.svg",
+    "symbol": "NYSE:DHR",
+    "company": "Danaher Corporation"
+  },
+  "NEE": {
+    "src": "assets/company-logos/NEE.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/nextera-energy--big.svg",
+    "symbol": "NYSE:NEE",
+    "company": "NextEra Energy, Inc."
+  },
+  "TMUS": {
+    "src": "assets/company-logos/TMUS.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/t-mobile--big.svg",
+    "symbol": "NASDAQ:TMUS",
+    "company": "T-Mobile US, Inc."
+  },
+  "UNP": {
+    "src": "assets/company-logos/UNP.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/union-pacific--big.svg",
+    "symbol": "NYSE:UNP",
+    "company": "Union Pacific Corporation"
+  },
   "ABBV": {
     "src": "assets/company-logos/ABBV.svg",
     "source": "https://s3-symbol-logo.tradingview.com/abbvie--big.svg",

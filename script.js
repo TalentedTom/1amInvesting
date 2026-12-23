@@ -629,6 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
         cards_sort_ev_low: 'Upside: lowest first', cards_sort_upside: 'Unweighted upside: highest first', cards_sort_growth: 'Growth share: highest first',
         cards_sort_name: 'Company name: A–Z', cards_sort_table: 'Current table order', cards_disclaimer: 'Model estimates, not guaranteed returns.',
+        cards_compact_target: '{quarter} target', cards_compact_report: 'Research', cards_compact_base: 'Base',
         cards_count: '{n} companies', cards_horizon: 'Model horizon: {quarter}', cards_driver: 'Main upside driver', cards_open: 'View company',
         cards_close: 'Back to companies ×', cards_ev: 'Upside', cards_price_target: '1 Year Price Target', cards_price: 'Current price', cards_daily_change: 'Daily change', cards_base: 'Base score',
         cards_upside: 'Unweighted upside', cards_targets: 'Quarterly model targets', cards_currency: 'Prices and targets use the stock’s listing currency.',
@@ -646,6 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
         cards_sort_growth: '增长占比：从高到低', cards_sort_name: '公司名称：A–Z', cards_sort_table: '当前表格排序', cards_disclaimer: '模型估计，并非保证回报。',
+        cards_compact_target: '{quarter}目标价', cards_compact_report: '研究报告', cards_compact_base: '基础分',
         cards_count: '{n} 家公司', cards_horizon: '模型目标期：{quarter}', cards_driver: '主要上涨驱动', cards_open: '查看公司', cards_close: '返回公司列表 ×',
         cards_ev: '上涨空间', cards_price_target: '1年目标价', cards_price: '当前股价', cards_daily_change: '当日涨跌幅', cards_base: '基础分', cards_upside: '未加权上涨倍数', cards_targets: '季度模型目标价',
         cards_currency: '股价和目标价均使用股票上市交易币种。', cards_report: '阅读研究报告', cards_research_available: '提供研究报告', cards_overview: '模型概览', cards_chart: '价格图表', cards_etf: '了解此 ETF',
@@ -1521,7 +1523,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const ticker = activeReportTicker;
         if (!deepDiveAvailable.has(ticker)) return;
         const row = ((window.PORTFOLIO_DATA || {})[currentLang] || []).find(row => row.Ticker === ticker);
-        const company = currentLang === 'zh-CN' ? window.Mandarin.name(ticker, row?.Name) : row?.Name || ticker;
+        const company = reportCompanyName(ticker, row);
         const title = company + ' (' + ticker + (currentLang === 'zh-CN' ? ') · 1amInvesting 研究报告' : ') · 1amInvesting Research');
         reportShareData = {title, text:title, url:window.ReportLinks.share(location.href, ticker, currentLang)};
         document.getElementById('report-share-company').textContent = company + ' · ' + ticker;
@@ -1862,6 +1864,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('.ticker-symbol.has-etf-info')?.focus({preventScroll: true});
     });
 
+    function reportCompanyName(ticker, row) {
+        const name = row?.Name || window.SP500?.companyName(ticker, currentLang) || ticker;
+        return currentLang === 'zh-CN' ? window.Mandarin.name(ticker, name) : name;
+    }
+
     function openDeepDive(ticker, updateRoute = true) {
         const artifact = deepDiveArtifacts.get(ticker);
         if (artifact?.format !== 'pdf' || !window.ReportReader) return;
@@ -1878,7 +1885,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dismissHint(true);
         const rows = (window.PORTFOLIO_DATA || {})[currentLang] || [];
         const row = rows.find(r => String(r.Ticker || '').trim() === ticker);
-        deepDiveTitle.textContent = tr('report_title', { company: currentLang === 'zh-CN' ? window.Mandarin.name(ticker, row?.Name) : row?.Name || ticker });
+        deepDiveTitle.textContent = tr('report_title', { company: reportCompanyName(ticker, row) });
         const saved = new Date(artifact.updated || '');
         if (Number.isFinite(saved.getTime())) {
             const date = new Intl.DateTimeFormat(currentLang === 'zh-CN' ? 'zh-CN' : 'en-CA', {
@@ -2674,6 +2681,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('company-sort').value = sortChoice ? sortChoice[0] : 'table-order';
         const labels = {
             ev: tr('cards_ev'), priceTarget: tr('cards_price_target'), driver: tr('cards_driver'), language: currentLang, horizon: tr('cards_horizon', {quarter: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER}),
+            compactTarget: tr('cards_compact_target', {quarter: currentLang === 'zh-CN' ? TARGET_QUARTER.split(' ').reverse().join(' ') : TARGET_QUARTER}),
+            compactReport: tr('cards_compact_report'), compactBase: tr('cards_compact_base'),
             open: tr('cards_open'),
             report: tr('cards_report'), chart: tr('cards_chart'), etf: tr('cards_etf'), table: tr('table_view'),
             modelOverview: tr('cards_overview'), price: tr('cards_price'), dailyChange: tr('cards_daily_change'), base: tr('cards_base'),
@@ -3362,6 +3371,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (indexHost && window.SP500) {
         indexView = window.SP500.create(indexHost, {
             toggleWatchlist, starAction,
+            hasReport: ticker => deepDiveAvailable.has(ticker),
+            report: openDeepDive,
+            reportOrder(symbols) {
+                diveOrder = symbols.filter(t => deepDiveAvailable.has(t));
+                if (activeReportTicker) {
+                    diveIndex = diveOrder.indexOf(activeReportTicker);
+                    updateDiveNav();
+                }
+            },
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });
     }

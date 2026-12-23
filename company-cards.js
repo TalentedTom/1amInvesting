@@ -25,8 +25,11 @@
             `<span><span class="card-quote-label">${escape(labels.price)}</span><span class="card-quote-price">${row.price} <small>${escape(row.quoteCurrency)}</small></span></span>` +
             `<span class="card-quote-daily"><span class="card-quote-label">${escape(labels.dailyChange)}</span><span class="quote-change quote-${change.tone}">${escape(change.label)}</span></span></span>`;
     }
+    function cardLabel(full, short) {
+        return short ? `<span class="card-full">${escape(full)}</span><span class="card-short">${escape(short)}</span>` : escape(full);
+    }
     function targetMetric(row, labels, prefix = 'card') {
-        return `<span class="card-target-metric" id="${escape(prefix)}-target-${escape(row.ticker)}"><span class="card-label">${escape(labels.priceTarget)}</span>` +
+        return `<span class="card-target-metric" id="${escape(prefix)}-target-${escape(row.ticker)}"><span class="card-label">${cardLabel(labels.priceTarget, prefix === 'card' && labels.compactTarget)}</span>` +
             `<span class="card-target-value">${escape(row.priceTarget)} <small>${escape(row.quoteCurrency)}</small></span></span>`;
     }
     function create({grid, dialog, onStar, onChart, onReport, onEtf, onTable, onResearchTool}) {
@@ -124,7 +127,7 @@
                         (`<span class="card-target-block">${targetMetric(row, labels)}${historyButton(row)}</span>`) + `<span class="card-horizon">${escape(labels.horizon)}</span></span>` +
                         `<span class="card-driver" id="card-driver-${escape(row.ticker)}"><span class="card-label">${escape(labels.driver)}</span>${row.driver}</span>` +
                         `<span class="card-bottom"><span>${escape(row.isEtf ? labels.etf : labels.modelOverview)}</span><span class="card-open">${escape(labels.open)} <span aria-hidden="true">↗</span> </span></span></div>` +
-                        `<div class="card-base-control">${row.hasReport ? `<a class="research-link" data-card-report="${escape(row.ticker)}" href="/r/${encodeURIComponent(row.ticker)}/${labels.language === 'zh-CN' ? 'zh/' : ''}" aria-label="${escape(labels.report + ' · ' + row.name)}">${escape(labels.report)}</a>` : ''}<span class="card-label">${escape(labels.base)}</span>${row.base}</div>` +
+                        `<div class="card-base-control">${row.hasReport ? `<a class="research-link" data-card-report="${escape(row.ticker)}" href="/r/${encodeURIComponent(row.ticker)}/${labels.language === 'zh-CN' ? 'zh/' : ''}" aria-label="${escape(labels.report + ' · ' + row.name)}">${cardLabel(labels.report, labels.compactReport)}</a>` : ''}<span class="card-label">${cardLabel(labels.base, labels.compactBase)}</span>${row.base}</div>` +
                         `<button type="button" class="card-star" data-card-star="${escape(row.ticker)}" aria-pressed="${row.starred}" aria-label="${escape(starLabel)}" title="${escape(starLabel)}">${row.starred ? '★' : '☆'}</button></article>`;
                 }).join('') || `<p class="company-empty">${escape(labels.empty)}</p>`;
                 // Avoid replacing focused buttons on no-change polls.

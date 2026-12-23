@@ -112,6 +112,21 @@ class ArtifactSyncTests(unittest.TestCase):
         with patch.object(sync, 'REPO', self.root), patch.object(sync, 'DEEP_DIVES', destination):
             self.assertEqual(sync.prune_private_artifacts(manifest), [])
 
+    def test_index_retention_requires_roster_and_matching_published_pdf(self):
+        roster = {"companies": [[[k], k, "Sector", 1] for k in ("JPM", "AAPL", "NEW")]}
+        (self.root / "sp500-data.js").write_text("window.SP500_DATA = " + json.dumps(roster) + ";")
+        folder = self.root / "deep-dives"
+        folder.mkdir()
+        pdf = b"%PDF-1.4\npublic"
+        entry = {"format": "pdf", "version": hashlib.sha256(pdf).hexdigest()[:16]}
+        (folder / "index.json").write_text(json.dumps(dict.fromkeys(["JPM", "AAPL", "OLD"], entry)))
+        (folder / "JPM.pdf").write_bytes(pdf)
+        (folder / "NEW.pdf").write_bytes(pdf)
+        self.assertEqual(sync.published_index_reports(self.root, ["AAPL"]), {"JPM": entry})
+        (folder / "JPM.pdf").write_bytes(pdf + b"changed")
+        with self.assertRaisesRegex(ValueError, "version mismatch"):
+            sync.published_index_reports(self.root, ["AAPL"])
+
     def test_pruning_rejects_source_directory(self):
         with patch.object(sync, 'REPO', self.root), patch.object(sync, 'DEEP_DIVES', self.root):
             with self.assertRaises(ValueError):

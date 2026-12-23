@@ -104,6 +104,12 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
 .sp-pager button:disabled { opacity:.45; cursor:default }
 .company-logo.sp-mono { color:var(--sp-accent,var(--text-secondary)); background:color-mix(in srgb,currentColor 8%,var(--bg-panel)); font:700 .75rem var(--font-body); border:1px solid var(--border) }
 .sp-dialog { background:var(--bg-panel); color:var(--text-primary); border:1px solid var(--border); border-radius:18px; padding:22px; width:min(520px,94vw); max-height:88dvh; overflow-y:auto; box-sizing:border-box; margin:auto; font:500 .86rem var(--font-body); font-variant-numeric:tabular-nums; overscroll-behavior:contain }
+.sp-dialog .sp-report:not([hidden]) {
+    display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px;
+    background:var(--sp-accent); color:var(--bg-panel); border-radius:10px;
+    font-weight:750; text-decoration:none; margin:2px 0 6px;
+}
+.sp-dialog .sp-report:hover { text-decoration:underline }
 .sp-dialog::backdrop { background:rgba(8,15,30,.58) }
 body:has(.sp-dialog[open]) { overflow:hidden }
 .sp-dialog .sp-close { float:right; border:1px solid var(--border); border-radius:50%; background:transparent; color:var(--text-primary); font-size:22px; height:40px; width:40px; cursor:pointer }

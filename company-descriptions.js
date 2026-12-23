@@ -1,5 +1,13 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+    "ADI": ["Designs analog chips that process signals from sensors and other devices.","设计用于处理传感器等设备信号的模拟芯片。"],
+    "APP": ["Provides software that helps advertisers reach mobile app users.","提供帮助广告主触达移动应用用户的软件。"],
+    "BLK": ["Manages investments and provides financial technology to institutions.","管理投资并为机构提供金融科技服务。"],
+    "DE": ["Makes agricultural, forestry and construction machinery.","生产农业、林业和建筑机械。"],
+    "DHR": ["Makes laboratory instruments and diagnostic equipment.","生产实验室仪器和诊断设备。"],
+    "NEE": ["Operates electric utilities and develops renewable energy projects.","经营电力公用事业并开发可再生能源项目。"],
+    "TMUS": ["Provides mobile phone and broadband services in the United States.","在美国提供移动通信和宽带服务。"],
+    "UNP": ["Moves freight by rail across the western United States.","在美国西部经营铁路货运业务。"],
     "ABBV": ["Develops medicines for immune disorders, cancer and neurological conditions.","研发治疗免疫系统疾病、癌症和神经系统疾病的药物。"],
     "ABT": ["Makes diagnostic tests, medical devices and nutritional products.","生产诊断试剂、医疗器械和营养品。"],
     "AMGN": ["Develops biotechnology medicines for cancer and other serious diseases.","研发治疗癌症等重大疾病的生物药物。"],

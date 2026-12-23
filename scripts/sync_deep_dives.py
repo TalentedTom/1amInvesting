@@ -177,6 +177,30 @@ def prune_private_artifacts(public_tickers=()):
     return sorted(removed)
 
 
+def published_index_reports(repo, master_tickers):
+    """Retain only already-published, unmodified S&P PDFs outside the master."""
+    folder = repo / "deep-dives"
+    index = folder / "index.json"
+    if not index.exists() or not (repo / "sp500-data.js").exists():
+        return {}
+    from report_social_previews import sp500_names
+    eligible = set(sp500_names(repo)).difference(master_tickers)
+    retained = {}
+    for ticker, item in json.loads(index.read_text(encoding="utf-8")).items():
+        if ticker not in eligible or item.get("format") != "pdf":
+            continue
+        if not re.fullmatch(r"[A-Z0-9]+(?:[.-][A-Z0-9]+)*", ticker):
+            raise ValueError(f"Invalid S&P report symbol: {ticker}")
+        path = folder / f"{ticker}.pdf"
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Missing public S&P PDF for {ticker}")
+        content = path.read_bytes()
+        if not content.startswith(b"%PDF-") or hashlib.sha256(content).hexdigest()[:16] != item.get("version"):
+            raise ValueError(f"Public S&P PDF version mismatch for {ticker}")
+        retained[ticker] = item
+    return retained
+
+
 def main():
     # Force UTF-8 stdout so the renamed-from arrow doesn't crash Windows consoles.
     try:
@@ -189,7 +213,8 @@ def main():
     tickers = load_tickers()
     print(f"Scanning {len(artifacts)} artifact files for {len(tickers)} tickers...\n")
 
-    copied, missing, manifest = [], [], {}
+    manifest = published_index_reports(REPO, tickers)
+    copied, missing = [], []
     for ticker in tickers:
         path, src_name = select_artifact(ticker, artifacts)
         if path is None:
