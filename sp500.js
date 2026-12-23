@@ -18,8 +18,8 @@
     };
     const canonical = s => s.replace('-', '.');
     const bySymbol = new Map();
-    const companies = data.companies.map(([symbols, name, sector]) => {
-        const item = {issuer:symbols[0], symbols, name, sector};
+    const companies = data.companies.map(([symbols, name, sector, cap]) => {
+        const item = {issuer:symbols[0], symbols, name, sector, cap};
         for (const ticker of symbols) bySymbol.set(ticker, item);
         return item;
     });
@@ -56,7 +56,7 @@
 
     function create(host, actions) {
         const size = 50;
-        let state, rows = [], page = 0, sort = 'upside', asc = false, sector = '', coveredOnly = false;
+        let state, rows = [], page = 0, sort = 'cap', asc = false, sector = '', coveredOnly = false;
         const dialog = document.createElement('dialog');
         dialog.className = 'sp-dialog';
         dialog.setAttribute('aria-labelledby','sp-detail-title');
@@ -126,6 +126,7 @@
                         ${r.logo?logo(r):monogram(r.ticker)}<span class="sp-id"><strong>${symbol}</strong><small>${name}</small></span>
                     </button>
                 </div>
+                <span role="cell" class="sp-cap" title="${esc(window.MarketCaps.usd(r.cap,state.language))}">${esc(window.MarketCaps.shortUsd(r.cap) || '—')}</span>
                 <span role="cell" title="${label}">${money(r.price)}${r.result?'<sup>†</sup>':''}</span>
                 <span role="cell" class="${r.custom?'sp-custom':''}">${esc(r.target)}</span>
                 <span role="cell" class="${color(r.upside)}">${signed(r.upside)}</span>
@@ -135,7 +136,7 @@
             const covered = row => !!(row.master || row.result);
             const count = rows.filter(covered).length;
             const filtered = rows.filter(r => (!sector || r.sector===sector) && (!coveredOnly || covered(r))
-                && (!state.watchlistOnly || state.starred.has(r.ticker)) && state.allowed(r.ticker)
+                && (!state.watchlistOnly || state.starred.has(r.ticker)) && state.allowed(r.ticker, r.cap)
                 && (!state.matches || state.matches.has(r.ticker)));
             const key=r=>sort==='target'?Number(r.target.replaceAll(',','')):r[sort];
             filtered.sort((a,b)=>{
@@ -148,7 +149,9 @@
             const pages=Math.ceil(filtered.length/size);
             page=Math.max(0,Math.min(page,pages-1));
             const start=page*size, visible=filtered.slice(start,start+size);
-            const headers={ticker:t('Stock','股票'),price:t('Price','股价'),target:t('Target','目标价'),upside:t('Upside','上涨空间')};
+            const capLabel=t('Market cap','市值');
+            const headers={ticker:t('Stock','股票'),cap:t('<span class="sp-cap-long">Mkt cap</span><span class="sp-cap-short">Cap</span>','市值'),
+                price:t('Price','股价'),target:t('Target','目标价'),upside:t('Upside','上涨空间')};
             const title=t('S&amp;P 500','标普500');
             const focus=document.activeElement;
             const restore=host.contains(focus) && (focus.closest('[data-sp-ticker]')?.dataset.spTicker || focus.dataset.sort || focus.id);
@@ -164,10 +167,11 @@
                     </select>
                 </div>
             </div>
-            <p class="sp-note">USD · ${esc(quarter(state.horizon))} ${t('model targets','模型目标价')}${state.factor!==1?' × '+state.factor:''} · † ${t('Research reference price','研究参考价')}</p>
+            <div class="sp-note sp-context"><span>USD · ${esc(quarter(state.horizon))} ${t('model targets','模型目标价')}${state.factor!==1?' × '+state.factor:''} · † ${t('Research reference price','研究参考价')}</span>
+                <span>${t('Market caps as of','市值截至')} ${date(data.asOf)}</span></div>
             <div class="sp-grid" role="table" aria-label="${title}">
                 <div class="sp-row sp-head" role="row">${Object.entries(headers).map(([id,name])=>
-                    `<div role="columnheader" ${sort===id?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button type="button" data-sort="${id}">${name}</button></div>`).join('')}</div>
+                    `<div role="columnheader" ${sort===id?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button type="button" data-sort="${id}" ${id==='cap'?'aria-label="'+capLabel+'"':''}>${name}</button></div>`).join('')}</div>
                 <div class="sp-body" role="rowgroup">${visible.map(rowHtml).join('')}</div>
             </div>
             ${visible.length?'':`<p class="sp-empty">${t('No companies match these filters.','没有符合筛选条件的公司。')}</p>`}

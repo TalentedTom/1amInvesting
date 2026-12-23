@@ -39,11 +39,15 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
 .sp-grid { background:var(--bg-panel); border:1px solid var(--border); border-radius:14px; overflow:hidden }
 .sp-grid button { cursor:pointer; min-width:0; color:inherit; background:none; border:none; font:inherit; padding:0 }
 .sp-grid button:focus-visible { outline:2px solid var(--sp-accent); outline-offset:-2px; border-radius:6px }
-.sp-row { display:grid; grid-template-columns:minmax(0,2.7fr) 1fr 1.1fr 1fr; align-items:center; min-height:57px; padding:0 20px 0 6px; font-size:.95rem; text-align:right; font-weight:600 }
+.sp-row { display:grid; grid-template-columns:minmax(0,2.7fr) 1fr 1fr 1.1fr 1fr; align-items:center; min-height:57px; padding:0 20px 0 6px; font-size:.95rem; text-align:right; font-weight:600 }
 .sp-grid .sp-head { background:color-mix(in srgb,var(--text-secondary) 8%,var(--bg-panel)); color:var(--text-secondary); font-size:.8rem; min-height:44px }
 .sp-head [role=columnheader]:first-child { text-align:left; padding-left:42px }
 .sp-head button { min-height:43px; width:100%; text-align:inherit }
-.sp-head [aria-sort] { color:var(--sp-accent) }
+.sp-context { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:3px 12px }
+.sp-cap-short, .cap-unknown[hidden] { display:none }
+.sp-head [aria-sort] { color:var(--sp-accent); box-shadow:inset 0 -2px currentColor }
+.sp-head [data-sort="cap"], .sp-head [data-sort="upside"] { font-weight:700 }
+.sp-cap { white-space:nowrap }
 .sp-head button::after { content:" ↕"; font-size:.88em }
 .sp-head [aria-sort="descending"] button::after { content:" ↓" }
 .sp-head [aria-sort="ascending"] button::after { content:" ↑" }
@@ -75,10 +79,14 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
     .sp-coverage { flex-direction:column; align-items:start; gap:3px }
     .sp-progress { font-size:.71rem; gap:3px; min-width:105px }
     .sp-top select { max-width:51%; font-size:.76rem; min-height:40px }
-    .sp-row { grid-template-columns:minmax(0,1.66fr) 1fr 1fr .91fr; font-size:clamp(.7rem,3.1vw,.89rem); min-height:50px; padding:0 8px 0 0 }
+    .sp-row { grid-template-columns:minmax(0,1.65fr) .83fr 1.03fr .94fr .98fr; font-size:clamp(.7rem,3.1vw,.89rem); min-height:50px; padding:0 8px 0 0 }
     .sp-grid .sp-head { font-size:clamp(.66rem,2.8vw,.79rem) }
     .sp-grid .sp-star { width:32px; font-size:1.06rem }
     .sp-head [role=columnheader]:first-child { padding-left:32px }
+    .sp-cap-long { display:none }
+    .sp-cap-short { display:inline }
+    .sp-head [role=columnheader] { min-width:0 }
+    .sp-context { margin-block:7px; line-height:1.35 }
     .sp-company .company-logo { display:none }
     .sp-id small { font-size:.68rem }
     .sp-note { font-size:.72rem }

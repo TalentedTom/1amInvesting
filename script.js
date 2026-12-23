@@ -659,6 +659,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filters_title: 'Filters', filters_region: 'Region', filters_all_regions: 'All regions', filters_usa: 'USA', filters_china: 'China',
         filters_europe: 'Europe', filters_eastasia: 'East Asia', filters_other: 'Other',
         filters_region_note: 'Choose one or more listing markets. East Asia includes Taiwan, Japan and South Korea. U.S.-listed ADRs are included in USA.',
+        index_cap: 'Market cap (USD)', index_cap_date: 'S&P 500 market caps as of {date}.',
         col_cap: 'Mkt cap', cap_title: 'Implied market cap (USD)', cap_minimum: 'Minimum (USD)', cap_maximum: 'Maximum (USD)', cap_any: 'No limit',
         cap_all: 'All sizes', cap_small: 'Up to $2B', cap_mid: '$2B–$10B', cap_large: '$10B–$100B', cap_mega: '$100B+',
         cap_include: 'Include unavailable companies', cap_reset: 'Reset', cap_loading: 'Loading USD market caps…',
@@ -670,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
         filters_title: '筛选', filters_region: '地区', filters_all_regions: '全部地区', filters_usa: '美国', filters_china: '中国',
         filters_europe: '欧洲', filters_eastasia: '东亚', filters_other: '其他',
         filters_region_note: '可选择一个或多个上市市场。东亚包括台湾、日本和韩国。在美国上市的 ADR 归入美国。',
+        index_cap: '市值（美元）', index_cap_date: '标普500公司市值截至{date}。',
         col_cap: '市值', cap_title: '隐含市值（美元）', cap_minimum: '最低市值（美元）', cap_maximum: '最高市值（美元）', cap_any: '不限',
         cap_all: '全部市值', cap_small: '低于20亿美元', cap_mid: '20亿–100亿美元', cap_large: '100亿–1000亿美元', cap_mega: '1000亿美元以上',
         cap_include: '包括暂无市值数据的公司', cap_reset: '重置', cap_loading: '正在加载美元市值…',
@@ -750,9 +752,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let cardBrowser = null;
     let marketCapFilter = null;
     function marketCapLabels() {
+        const index = portfolioView === 'sp500';
         return {filters: tr('filters_title'), region: tr('filters_region'), allRegions: tr('filters_all_regions'), regionNote: tr('filters_region_note'),
             regions: Object.fromEntries(['usa', 'china', 'europe', 'eastasia', 'other'].map(r => [r, tr('filters_' + r)])),
-            title: tr('cap_title'), minimum: tr('cap_minimum'), maximum: tr('cap_maximum'), any: tr('cap_any'),
+            indexStamp: index ? tr('index_cap_date', {date: window.SP500_DATA.asOf}) : '',
+            title: tr(index ? 'index_cap' : 'cap_title'), minimum: tr('cap_minimum'), maximum: tr('cap_maximum'), any: tr('cap_any'),
             all: tr('cap_all'), small: tr('cap_small'), mid: tr('cap_mid'), large: tr('cap_large'), mega: tr('cap_mega'),
             includeUnknown: tr('cap_include'), reset: tr('cap_reset'), loading: tr('cap_loading'), status: tr('cap_status'), note: tr('cap_note'),
             locale: currentLang === 'zh-CN' ? 'zh-CN' : 'en-CA'};
@@ -2600,7 +2604,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 indexView.refresh({
                     language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
                     factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
-                    allowed: ticker => marketCapFilter.matches(ticker.replace('.', '-'), false),
+                    allowed: (ticker, cap) => marketCapFilter.matchesAmount(ticker.replace('.', '-'), cap),
                     resultCount(n) {
                         searchJump.hidden = !n && searchMatches.length > 0;
                         searchJump.disabled = !n;

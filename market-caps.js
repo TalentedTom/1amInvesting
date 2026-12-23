@@ -144,14 +144,16 @@
             });
             container.querySelectorAll('[data-cap-preset]').forEach(button => {
                 const key = button.dataset.capPreset, [a,b] = presets[key];
-                button.textContent = labels[key]; button.disabled = !snapshot;
+                button.textContent = labels[key]; button.disabled = !snapshot && !labels.indexStamp;
                 button.setAttribute('aria-pressed', String(range.min === a && range.max === b));
             });
-            min.disabled = max.disabled = !snapshot;
+            min.disabled = max.disabled = !snapshot && !labels.indexStamp;
+            container.querySelector('[data-cap-label="note"]').parentElement.hidden = !!labels.indexStamp;
+            unknown.closest('label').hidden = !!labels.indexStamp;
             const stamp = snapshot ? new Date(snapshot.retrieved_at).toLocaleString(labels.locale, {timeZone: 'America/Toronto', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short'}) : '';
-            container.querySelector('#market-cap-status').textContent = snapshot
+            container.querySelector('#market-cap-status').textContent = labels.indexStamp || (snapshot
                 ? labels.status.replace('{n}', snapshot.available_count).replace('{missing}', snapshot.unavailable_count).replace('{time}', stamp)
-                : labels.loading;
+                : labels.loading);
         }
         function changed() {
             try { localStorage.setItem('marketCapRange_v1', JSON.stringify({...range, max: range.max === Infinity ? null : range.max})); } catch (_) {}
@@ -181,6 +183,7 @@
             amount(ticker) {return impliedUsd(snapshot?.tickers[ticker], quotes[ticker]?.price);},
             calculation(ticker) {return calculation(snapshot?.tickers[ticker], quotes[ticker]?.price, labels.locale);},
             currency(ticker) {return quoteCurrency(ticker, snapshot?.tickers[ticker]?.listing_currency || '');},
+            matchesAmount(ticker, amount) {return matchesRegions(ticker, regions) && matches(amount, range);},
             matches(ticker, isEtf = false) {return matchesRegions(ticker, regions) && ((!snapshot && !isEtf) || matches(this.amount(ticker), range, isEtf));},
             setLabels(next) {labels = next; sync();},
             setSnapshot(next) {

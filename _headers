@@ -27,6 +27,15 @@
 /script.js
   Cache-Control: no-store
 
+/sp500-data.js
+  Cache-Control: no-store
+
+/sp500.js
+  Cache-Control: no-store
+
+/sp500.css
+  Cache-Control: no-store
+
 /report-reader.js
   Cache-Control: no-store
 
