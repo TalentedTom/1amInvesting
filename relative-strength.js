@@ -71,6 +71,36 @@
         return rows;
     }
 
+    // A local score file is read into this view only. Never copy arbitrary file fields into links.
+    function scoreSet(data) {
+        const date = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) &&
+            new Date(s + 'T00:00:00Z').toISOString().slice(0, 10) === s;
+        const valid = n => n === null || (Number.isFinite(n) && n > -100);
+        if (data?.version !== 1 || data.benchmark !== 'QQQ' || data.currency !== 'USD' ||
+            !date(data.asOf) || !date(data.weekStart) || !date(data.monthStart) ||
+            data.weekStart >= data.asOf || data.monthStart >= data.weekStart ||
+            !Array.isArray(data.rows) || !data.rows.length || data.rows.length > 20000) throw Error('Invalid scores');
+        if (data.asOf > new Date().toISOString().slice(0, 10)) throw Error('Future scores');
+        const day = iso => Date.parse(iso + 'T00:00:00Z') / 86400000;
+        const weekend = n => new Date(n * 86400000).getUTCDay() % 6 === 0;
+        const end = day(data.asOf);
+        for (const [start, days] of [[day(data.weekStart), 5], [day(data.monthStart), 21]]) {
+            if (end - start > 36 || weekend(start) || weekend(end)) throw Error('Invalid dates');
+            let count = 0;
+            for (let d = start + 1; d <= end; d++) if (!weekend(d)) count++;
+            if (count < days || count > (days === 5 ? 7 : 25)) throw Error('Unexpected window');
+        }
+        const scores = new Map();
+        for (const {ticker, week, month} of data.rows) {
+            if (typeof ticker !== 'string' || !/^[A-Z0-9][A-Z0-9.-]{0,23}$/.test(ticker) ||
+                scores.has(ticker) || !valid(week) || !valid(month) || (week === null && month === null)) {
+                throw Error('Invalid row');
+            }
+            scores.set(ticker, {week, month});
+        }
+        return {scores, weekStart:data.weekStart, monthStart:data.monthStart, asOf:data.asOf};
+    }
+
     function create(host, site) {
         const el = (tag, cls, text) => {
             const item = document.createElement(tag);
@@ -91,7 +121,8 @@
         try { if (localStorage.getItem(pref) === 'week') period = 'week'; } catch (_) {}
         let zh = false, dark = !document.body.classList.contains('light-mode');
         let selected = site.ticker?.toUpperCase() || 'NVDA', companies = [], options;
-        let feed, busy = false, retryAt = 0, signature, chartKey, timer;
+        let local = site.snapshot ? scoreSet(site.snapshot) : null;
+        let published, busy = false, retryAt = 0, signature, chartKey, timer;
         const t = (en, cn) => zh ? cn : en;
         const title = el('div', 'rs-title');
         const summary = el('p', 'rs-summary');
@@ -103,9 +134,44 @@
         const actions = el('div', 'rs-actions');
         const chart = el('div', 'rs-chart');
         const hint = el('p', 'rs-hint');
+        const localTools = el('div', 'rs-local');
+        const localStatus = el('span', 'rs-note');
+        localStatus.setAttribute('role', 'status');
+        const input = el('input');
+        input.type = 'file';
+        input.accept = '.json,application/json';
+        input.hidden = true;
+        const loadFile = button('rs-file', '', '', () => {
+            if (!local) return input.click();
+            local = null;
+            if (Date.now() >= retryAt) published = undefined;
+            renderRanks();
+            refreshScores();
+        });
+        input.addEventListener('change', async () => {
+            const file = input.files[0];
+            if (!file) return;
+            input.value = '';
+            try {
+                if (file.size > 2097152) throw Error('Oversized file');
+                local = scoreSet(JSON.parse(await file.text()));
+                expand.open = false;
+                hide();
+                renderRanks();
+                if (!host.hidden) title.scrollIntoView({block: 'nearest'});
+            } catch (_) {
+                localStatus.textContent = t('Choose a valid QQQ rankings JSON file.', '请选择有效的 QQQ 排名 JSON 文件。');
+            }
+        });
+        localTools.append(input, loadFile, localStatus);
+        const expand = el('details', 'rs-expand');
+        const expandTitle = el('summary', 'rs-chart-label');
+        expand.append(expandTitle, chart, hint);
+        expand.addEventListener('toggle', () => expand.open ? renderChart() : hide());
         controls.append(picker, actions);
-        compare.append(controls, chart, hint);
-        host.append(title, summary, groups, compare);
+        compare.append(controls, expand);
+        host.append(title, summary, groups);
+        if (!site.snapshot) host.append(compare, localTools);
 
         function star(ticker) {
             const saved = options.starred.has(ticker);
@@ -118,7 +184,7 @@
 
         // No extra polling. Recheck on opening, returning to this tab and existing site refreshes.
         async function refreshScores() {
-            if (host.hidden || busy || Date.now() < retryAt) return;
+            if (local || host.hidden || busy || Date.now() < retryAt) return;
             busy = true;
             try {
                 const res = await fetch('/.netlify/functions/relative-strength', {
@@ -126,12 +192,10 @@
                 });
                 if (!res.ok) throw new Error('Feed unavailable');
                 const data = res.status === 204 ? null : await res.json();
-                if (data && (data.version !== 1 || data.benchmark !== 'QQQ' || data.currency !== 'USD' ||
-                    !Array.isArray(data.rows))) throw new Error('Invalid scores');
-                feed = data && {...data, scores: new Map(data.rows.map(r => [r.ticker, r]))};
+                published = data === null ? null : scoreSet(data);
                 retryAt = Date.now() + 15 * 60 * 1000;
             } catch (_) {
-                feed = false;
+                published = false;
                 retryAt = Date.now() + 60000;
             } finally {
                 busy = false;
@@ -141,30 +205,58 @@
         }
         window.addEventListener('pageshow', refreshScores);
 
-        const percent = value => (value > 0 ? '+' : '') + value.toFixed(2) + '%';
-        function group(rows, label, side) {
-            const block = el('section', 'rs-block ' + side);
-            const caption = el('div', 'rs-caption');
-            caption.append(el('h3', '', label), el('span', '', t('Score', '评分')), el('span', '', t('vs QQQ', '相对 QQQ')));
-            block.append(caption);
-            rows.forEach((r, i) => {
-                const line = el('div', 'rs-line');
-                const pick = button('rs-pick', '', t('Compare ', '对比 ') + r.ticker + ' / QQQ', () => open(r.ticker));
-                pick.append(el('span', 'rs-number', i + 1));
-                if (r.logo) {
-                    const logo = el('img', 'rs-logo');
-                    logo.alt = '';
-                    logo.src = r.logo;
-                    logo.addEventListener('error', () => logo.remove());
-                    pick.append(logo);
-                }
-                pick.append(el('strong', '', r.ticker), el('span', 'rs-name', r.name));
-                line.append(pick, star(r.ticker),
-                    el('span', 'rs-score', r.score == null ? '—' : r.score.toFixed(1)),
-                    el('strong', r[period] > 0 ? 'rs-up' : r[period] < 0 ? 'rs-down' : '', percent(r[period])));
-                block.append(line);
-            });
-            return block;
+        function tvLink(ticker, name, label) {
+            const symbol = site.snapshot ? site.toTradingViewSymbol(ticker) : verified[ticker] || site.toTradingViewSymbol(ticker);
+            if (!symbol) return el('span', 'rs-symbol', ticker);
+            const link = el('a', 'rs-symbol', label || ticker);
+            link.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer nofollow';
+            link.title = (name || ticker) + ' · ' + symbol;
+            link.setAttribute('aria-label', ticker + t(' · Open in TradingView in a new tab', ' · 在新标签页中用 TradingView 打开'));
+            return link;
+        }
+
+        function rankedTable(rows) {
+            const dual = rows.length >= 40;
+            const table = el('div', 'rs-board' + (dual ? '' : ' rs-single'));
+            table.setAttribute('role', 'table');
+            table.setAttribute('aria-label', t('Relative strength vs QQQ', '相对 QQQ 的强度'));
+            const head = el('div', 'rs-row rs-head');
+            head.setAttribute('role', 'row');
+            function cell(line, role, cls, text) {
+                const node = el('div', cls, text);
+                node.setAttribute('role', role);
+                line.append(node);
+                return node;
+            }
+            const windowName = period === 'week' ? t('1W RS', '1周 RS') : t('1M RS', '1月 RS');
+            cell(head, 'columnheader', 'rs-number', t('Rank', '排名'));
+            cell(head, 'columnheader', 'rs-side', dual ? t('Strongest', '最强') : t('Stock', '股票'));
+            cell(head, 'columnheader', 'rs-value', windowName);
+            if (dual) {
+                cell(head, 'columnheader', 'rs-side', t('Weakest', '最弱'));
+                cell(head, 'columnheader', 'rs-value', windowName);
+            }
+            table.append(head);
+            function pair(line, row) {
+                const stock = cell(line, 'cell', 'rs-side');
+                stock.append(tvLink(row.ticker, row.name));
+                if (site.toggleWatchlist) stock.append(star(row.ticker));
+                const rounded = Math.abs(row[period]).toFixed(1);
+                const sign = rounded === '0.0' ? '' : row[period] < 0 ? '−' : '+';
+                const color = sign === '+' ? ' rs-up' : sign ? ' rs-down' : '';
+                cell(line, 'cell', 'rs-value' + color, sign + rounded + '%');
+            }
+            for (let i = 0; i < (dual ? 20 : rows.length); i++) {
+                const line = el('div', 'rs-row');
+                line.setAttribute('role', 'row');
+                cell(line, 'rowheader', 'rs-number', i + 1);
+                pair(line, rows[i]);
+                if (dual) pair(line, rows[rows.length - i - 1]);
+                table.append(line);
+            }
+            return table;
         }
 
         function renderRanks() {
@@ -186,6 +278,15 @@
             title.replaceChildren(el('h2', '', t('Relative strength vs QQQ', '相对 QQQ 的强度')), toggle);
             groups.replaceChildren();
             const count = companies.length;
+            const feed = local || published;
+            const fileText = local ? t('Close private list', '关闭私人列表') : t('Open a private list', '打开私人列表');
+            loadFile.textContent = fileText;
+            loadFile.title = fileText;
+            loadFile.setAttribute('aria-label', fileText);
+            localTools.hidden = !!published && !local;
+            expand.hidden = !!local;
+            localStatus.textContent = local ? t('Local file · Cleared on reload', '本地文件 · 刷新后清除') :
+                t('QQQ rankings JSON · Stays in this browser', 'QQQ 排名 JSON · 仅在本浏览器内读取');
             if (!count) {
                 summary.textContent = t('No listings match your filters.', '没有符合筛选条件的股票。');
                 return;
@@ -193,43 +294,32 @@
             if (!feed) {
                 summary.textContent = count + t(count === 1 ? ' listing' : ' listings', ' 只股票') + '  ·  ' +
                     (feed === undefined ? t('Checking for rankings…', '正在查询排名…') :
-                     feed === false ? t('Rankings unavailable. Try the chart below.', '排名暂时不可用，可查看下方图表。') :
-                     t('Choose a stock to compare its return with QQQ over the visible period.', '选择股票，比较图表所示区间内该股票与 QQQ 的涨跌幅。'));
+                     feed === false ? t('Rankings unavailable. Select a ticker to compare with QQQ.', '排名暂时不可用。可选择股票与 QQQ 对比。') :
+                     t('Public rankings are unavailable. Choose a stock to compare with QQQ.', '公开排名暂不可用。选择股票与 QQQ 对比。'));
                 return;
             }
             const rows = rank(companies, feed.scores, period);
             const n = rows.length;
             const days = period === 'week' ? 5 : 21;
             const from = period === 'week' ? feed.weekStart : feed.monthStart;
-            summary.textContent = from + ' – ' + feed.asOf + '  ·  ' + days + t(' sessions', ' 个交易日') +
+            summary.textContent = (local ? t('Private snapshot · ', '私人快照 · ') : '') + from + ' – ' + feed.asOf + '  ·  ' + days + t(' QQQ sessions', ' 个 QQQ 交易日') +
                 '  ·  ' + n + '/' + count + t(' ranked', ' 只入选') + '  ·  ' +
                 rows.filter(r => r[period] > 0).length + t(' ahead of QQQ', ' 只跑赢 QQQ');
-            if (n >= 40) {
-                groups.append(group(rows.slice(0, 20), t('Top 20', '前 20 名'), 'leaders'),
-                    group(rows.slice(-20).reverse(), t('Bottom 20', '后 20 名'), 'laggards'));
-            } else if (n) {
-                groups.append(group(rows, t('Strongest to weakest', '由强到弱'), 'all'));
+            if (n) {
+                groups.append(rankedTable(rows), el('p', 'rs-note', t(
+                    'Select a ticker to open TradingView in a new tab. RS measures the change in the stock-to-QQQ price ratio using USD closes.',
+                    '点击股票代码可在新标签页打开 TradingView。RS 指股票与 QQQ 的美元收盘价比值变化率。')));
             } else {
                 groups.append(el('p', 'rs-note', t('No matching listings have both closing prices for this period.',
                     '本期没有同时具备起止收盘价的股票。')));
             }
-            if (n) groups.append(el('p', 'rs-note', t(
-                'The percentage tracks the change in the stock-to-QQQ price ratio using USD closes. Scores show percentile rank within your filters. Ties share the same score.',
-                '百分比为股票与 QQQ 的美元收盘价比值变化率。评分为筛选范围内的百分位排名，表现相同的股票得分相同。')));
         }
 
         function renderChart() {
-            if (host.hidden || !companies.length) return;
+            if (local || !expand.open || host.hidden || !companies.length) return;
             const symbol = verified[selected] || site.toTradingViewSymbol(selected);
             hint.textContent = t('TradingView compares local price changes over the visible range. Quotes may be delayed.',
                 'TradingView 按图表可见区间比较本币价格涨跌幅，行情可能有所延迟。');
-            if (symbol) {
-                const tv = el('a', '', t('Open ', '打开 ') + selected + ' ↗');
-                tv.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
-                tv.target = '_blank';
-                tv.rel = 'noopener nofollow';
-                hint.append('  ', tv);
-            }
             const key = JSON.stringify([symbol, period, dark, zh]);
             if (chartKey === key) return;
             clearTimeout(timer);
@@ -270,6 +360,7 @@
         }
 
         function controlsForSelection() {
+            if (site.snapshot) return;
             compare.hidden = !companies.length;
             if (compare.hidden) { hide(); return; }
             let index = companies.findIndex(r => r.ticker === selected);
@@ -286,7 +377,8 @@
             const details = button('rs-details', t('Company', '公司概览'), t('Company overview', '公司概览'),
                 () => site.overview(selected, details));
             actions.replaceChildren(step(-1, t('Previous stock', '上一只')), step(1, t('Next stock', '下一只')),
-                star(selected), details);
+                star(selected), details, tvLink(selected, companies[index].name, 'TradingView'));
+            expandTitle.textContent = t('Compare ', '对比 ') + selected + t(' with QQQ', ' 与 QQQ');
             if (focusedAction >= 0) actions.children[focusedAction].focus({preventScroll: true});
             renderChart();
         }
@@ -294,7 +386,7 @@
             if (!companies.some(r => r.ticker === ticker)) return false;
             selected = ticker;
             controlsForSelection();
-            if (scroll) {
+            if (scroll && !site.snapshot) {
                 picker.focus({preventScroll: true});
                 compare.scrollIntoView({block: 'nearest'});
             }
@@ -315,9 +407,11 @@
                 zh = next.language === 'zh-CN';
                 companies = [...next.companies].sort((a, b) => a.ticker.localeCompare(b.ticker, 'en'));
                 picker.setAttribute('aria-label', t('Stock to compare with QQQ', '选择与 QQQ 对比的股票'));
-                const fragment = document.createDocumentFragment();
-                for (const row of companies) fragment.append(new Option(row.ticker + '  ·  ' + row.name, row.ticker));
-                picker.replaceChildren(fragment);
+                if (!site.snapshot) {
+                    const fragment = document.createDocumentFragment();
+                    for (const row of companies) fragment.append(new Option(row.ticker + '  ·  ' + row.name, row.ticker));
+                    picker.replaceChildren(fragment);
+                }
                 renderRanks();
                 controlsForSelection();
             } else if (!chartKey) renderChart();
