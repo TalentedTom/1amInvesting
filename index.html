@@ -30,6 +30,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="cards.css">
+    <link rel="stylesheet" href="relative-strength.css">
     <link rel="preload" href="market-opportunities.css" as="style">
     <link rel="stylesheet" href="/account/account.css">
 </head>
@@ -142,7 +143,7 @@
                         <circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/>
                     </svg>
                     <input type="search" id="company-search" autocomplete="off" spellcheck="false" autocapitalize="off"
-                        aria-controls="company-grid table-body market-browser sc-search-results" aria-keyshortcuts="Control+k Meta+k"
+                        aria-controls="company-grid table-body market-browser strength-browser sc-search-results" aria-keyshortcuts="Control+k Meta+k"
                         data-i18n-attr="placeholder:cards_search,aria-label:cards_search"
                         placeholder="Search by company or ticker" aria-label="Search by company or ticker">
                     <kbd aria-hidden="true">Ctrl K</kbd>
@@ -150,7 +151,7 @@
                 <button type="button" id="clear-search" data-i18n-attr="aria-label:clear_search" aria-label="Clear search">×</button>
                 <div id="sc-search-results" class="sc-search-results hidden">
                     <div id="search-stocks"></div>
-                    <button type="button" id="search-jump" aria-controls="company-browser table-browser market-browser"></button>
+                    <button type="button" id="search-jump" aria-controls="company-browser table-browser market-browser strength-browser"></button>
                 </div>
             </div>
         </header>
@@ -172,6 +173,10 @@
                 <button type="button" data-portfolio-view="table" aria-controls="table-browser" aria-pressed="false">
                     <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/></svg>
                     <span data-i18n="table_view">Table View</span>
+                </button>
+                <button type="button" data-portfolio-view="strength" aria-controls="strength-browser" aria-pressed="false">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 14l6-6 4 3 8-8M15 3h6v6M3 20l6-4 4 3 8-5"/></svg>
+                    <span data-i18n="strength_view">Relative Strength</span>
                 </button>
             </div>
             <div class="discovery-tools" role="group" aria-label="Company controls" data-i18n-attr="aria-label:controls_label">
@@ -1797,6 +1802,7 @@
         </div>
 
         <main id="market-browser" tabindex="-1" hidden data-i18n-attr="aria-label:market_view" aria-label="Daily Trade Ideas"></main>
+        <main id="strength-browser" tabindex="-1" hidden data-i18n-attr="aria-label:strength_view" aria-label="Relative Strength"></main>
         <main class="company-browser" id="company-browser" tabindex="-1" aria-label="Companies" data-i18n-attr="aria-label:cards_title">
             <div class="company-list-caption"><span id="company-count" role="status" aria-live="polite"></span><span data-i18n="cards_disclaimer">Model estimates, not guaranteed returns.</span></div>
             <div class="company-grid" id="company-grid"><p class="company-empty" data-i18n="companies_loading">Loading companies…</p></div>
@@ -1920,6 +1926,7 @@
     <script src="watchlist-account.js"></script>
     <script src="/account/account.js"></script>
     <script src="market-opportunities.js"></script>
+    <script src="relative-strength.js"></script>
     <script src="script.js"></script>
     <!-- Retire old dilution push subscriptions; no signup UI or alert API calls. -->
     <script src="alerts.js"></script>

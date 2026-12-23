@@ -625,7 +625,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N.en, {
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
-        cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Daily Trade Ideas',
+        cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Daily Trade Ideas', strength_view: 'Relative Strength',
         cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
         cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
         cards_sort_ev_low: 'Upside: lowest first', cards_sort_upside: 'Unweighted upside: highest first', cards_sort_growth: 'Growth share: highest first',
@@ -642,7 +642,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N['zh-CN'], {
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
-        cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '每日交易思路',
+        cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '每日交易思路', strength_view: '相对强度',
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
         cards_sort_growth: '增长占比：从高到低', cards_sort_name: '公司名称：A–Z', cards_sort_table: '当前表格排序', cards_disclaimer: '模型估计，并非保证回报。',
@@ -761,14 +761,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const VIEW_STORAGE_KEY = 'portfolioView_v1';
     const marketHost = document.getElementById('market-browser');
     const marketTicker = new URLSearchParams(location.search).get('market');
+    const strengthHost = document.getElementById('strength-browser');
+    const strengthTicker = new URLSearchParams(location.search).get('rs');
+    let strength;
     const normalizeView = view => view === 'market' && marketHost && window.MarketOpportunities
-        ? 'market' : view === 'table' ? 'table' : 'cards';
+        ? 'market' : view === 'strength' && strengthHost && window.RelativeStrength
+        ? 'strength' : view === 'table' ? 'table' : 'cards';
     let opportunities;
     let portfolioView = (() => {
+        if (strengthTicker !== null) return normalizeView('strength');
         if (marketTicker === null) {
             try {
                 const saved = localStorage.getItem(VIEW_STORAGE_KEY);
-                if (saved === 'cards' || saved === 'table') return saved;
+                if (['cards', 'table', 'strength'].includes(saved)) return normalizeView(saved);
             } catch (_) {}
         }
         return normalizeView('market');
@@ -779,9 +784,14 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.classList.toggle('market-view', market);
         if (marketHost) marketHost.hidden = !market;
         if (!market) opportunities?.hide();
-        if (refresh && location.search.includes('market=')) {
+        const showStrength = portfolioView === 'strength';
+        document.body.classList.toggle('strength-view', showStrength);
+        if (strengthHost) strengthHost.hidden = !showStrength;
+        if (!showStrength) strength?.hide();
+        if (refresh && (new URLSearchParams(location.search).has('market') || new URLSearchParams(location.search).has('rs'))) {
             const url = new URL(location.href);
             url.searchParams.delete('market');
+            url.searchParams.delete('rs');
             history.replaceState(history.state, '', url);
         }
         document.body.classList.toggle('cards-view', portfolioView === 'cards');
@@ -1306,6 +1316,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         try { localStorage.setItem('theme', theme); } catch (_) {}
         opportunities?.setDark(theme === 'dark');
+        strength?.setDark(theme === 'dark');
     };
     themeBtns.forEach(btn => {
         btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme')));
@@ -1656,6 +1667,7 @@ document.addEventListener('DOMContentLoaded', () => {
             clearSearch();
             searchInput.focus({preventScroll: true});
             if (ticker && portfolioView === 'market' && opportunities?.open(ticker)) return;
+            if (ticker && portfolioView === 'strength' && strength?.open(ticker)) return;
             if (ticker) cardBrowser.openCompany(ticker, searchInput);
             else if (deepDiveAvailable.has(searchReport)) openDeepDive(searchReport);
         });
@@ -1950,6 +1962,9 @@ document.addEventListener('DOMContentLoaded', () => {
             'TWO': 'TPEX',      // Taiwan over-the-counter
             'HK':  'HKEX',      // Hong Kong
             'SS':  'SSE',       // Shanghai
+            'SH':  'SSE',
+            'SSE': 'SSE',
+            'VI':  'VIE',       // Vienna
             'SZ':  'SZSE',      // Shenzhen
             'T':   'TSE',       // Tokyo
             'ST':  'OMXSTO',    // Stockholm
@@ -1982,6 +1997,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.warn('No TradingView prefix mapping for Yahoo suffix:', suffix, 'in', yahooTicker);
             return base;
         }
+        if (suffix === 'HK' && /^\d+$/.test(base)) return 'HKEX:' + Number(base);
         const prefix = SUFFIX_TO_TV[suffix];
         return prefix ? `${prefix}:${base}` : base;
     }
@@ -2272,6 +2288,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', closeColInfoPopover);
 
     async function pollLiveData(initial = false) {
+        if (!document.hidden) strength?.refreshScores();
         const live = await fetchLiveData();
         if (!live) return;
         // CDN edges can return an older snapshot after a newer one arrived.
@@ -2533,13 +2550,24 @@ document.addEventListener('DOMContentLoaded', () => {
             searchMatches = companyQuery ? matchingStocks(companyQuery, enData) : [];
             const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
             const shown = matched ? validData.filter(r => matched.has(r.Ticker)) : validData;
-            buildTable(shown);
+            if (portfolioView !== 'strength') buildTable(shown);
             buildCompanyCards(shown);
-            if (portfolioView === 'market') {
+            if (portfolioView === 'market' || portfolioView === 'strength') {
                 // Signals use completed sessions. Only metadata and shared filters cross this boundary.
                 const eligible = data.filter(r => !r._synthetic && marketCapFilter.matches(r.Ticker, false)
                     && (!watchlistOnly || watchlist.has(r.Ticker)));
-                opportunities.refresh({
+                if (portfolioView === 'strength') {
+                    const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
+                    strength.refresh({
+                        language: currentLang, starred: watchlist, portfolioStars,
+                        companies: members.map(r => ({
+                            ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src
+                        }))
+                    });
+                    searchJump.hidden = !members.length && searchMatches.length > 0;
+                    searchJump.disabled = !members.length;
+                    searchJump.textContent = members.length ? tr('search_jump', {n: members.length}) : tr('no_rows');
+                } else opportunities.refresh({
                     language: currentLang, factor: multipleFactor(), starred: watchlist, portfolioStars,
                     quarters: QUARTER_COLS, horizon: TARGET_QUARTER,
                     watchlistOnly, matches: matched,
@@ -2607,14 +2635,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 quarters: QUARTER_COLS.map(q => ({label: currentLang === 'zh-CN' ? window.Mandarin.quarter(q) : displayNames[q], html: formatCell(q, row[q], row), active: q === TARGET_QUARTER}))
             };
         }
-        const cards = shown.map(asCard);
+        // The strength view only needs company details for the selected listing.
+        const lazyCards = portfolioView === 'strength';
+        const included = lazyCards && new Set(shown.map(row => row.Ticker));
+        const cards = lazyCards ? [] : shown.map(asCard);
         // Search can open any listing without resetting the visitor's filters.
         const visible = new Map(cards.map(card => [card.ticker, card]));
         const listings = new Map(displayRows.map(row => [row.Ticker, row]));
         function resolveCard(ticker) {
             if (visible.has(ticker)) return visible.get(ticker);
             const row = listings.get(ticker);
-            return row && {...asCard(row), outsideFilters: true};
+            return row && {...asCard(row), outsideFilters: !lazyCards || !included.has(ticker)};
         }
         cardBrowser.render(cards, labels, resolveCard);
     }
@@ -3261,6 +3292,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 searchJump.disabled = !n;
                 searchJump.textContent = n ? tr('search_jump', {n}) : tr('no_rows');
             }
+        });
+    }
+    if (strengthHost && window.RelativeStrength) {
+        strength = window.RelativeStrength.create(strengthHost, {
+            ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol,
+            overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });
     }
     setPortfolioView(portfolioView, false);

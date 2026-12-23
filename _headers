@@ -102,3 +102,9 @@
 
 /market-opportunities.css
   Cache-Control: no-store
+
+/relative-strength.js
+  Cache-Control: no-store
+
+/relative-strength.css
+  Cache-Control: no-store
