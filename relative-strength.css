@@ -27,15 +27,18 @@ body.strength-view :is(.company-browser, .table-container, .dropdown-container,
 .rs-groups { margin-bottom:16px }
 .rs-board,.rs-compare { min-width:0; background:var(--bg-panel); border:1px solid var(--border); border-radius:12px; overflow:hidden }
 .rs-board { margin-bottom:9px }
-.rs-row { display:grid; grid-template-columns:7% minmax(0,1fr) 18% minmax(0,1fr) 18%; align-items:center; min-height:37px; font-size:.89rem; line-height:1.25 }
-.rs-single .rs-row { grid-template-columns:10% minmax(0,1fr) 28% }
+.rs-row { display:grid; grid-template-columns:7% repeat(2, minmax(0,1fr) 12% 11%); align-items:center; min-height:37px; font-size:.89rem; line-height:1.25 }
+.rs-single .rs-row { grid-template-columns:10% minmax(0,1fr) 22% 22% }
 .rs-row + .rs-row { border-top:1px solid var(--border) }
 .rs-head { background:var(--sticky-bg); color:var(--text-secondary); font-size:.81rem; font-weight:650; min-height:39px }
 .rs-row:not(.rs-head):hover { background:var(--row-hover) }
-.rs-value { text-align:right; padding-right:clamp(12px,2.2vw,30px); font-weight:600 }
+.rs-value { --rs-pad:clamp(12px,1.8vw,24px); text-align:right; padding-right:var(--rs-pad); font-weight:600; white-space:nowrap }
+.rs-head .rs-primary { color:var(--rs-accent); font-weight:700 }
+.rs-row .rs-reference { font-weight:500 }
+.rs-row:not(.rs-head) .rs-reference { font-size:.94em }
 .rs-number { color:var(--text-secondary); text-align:center; font-size:.81rem }
 .rs-side { display:flex; gap:6px; align-items:center; min-width:0; padding-left:clamp(8px,1.8vw,24px) }
-.rs-side:nth-child(4) { border-left:1px solid var(--border); align-self:stretch }
+.rs-side:nth-child(5) { border-left:1px solid var(--border); align-self:stretch }
 .rs-symbol { display:inline-flex; gap:.26em; align-items:center; min-height:36px; color:var(--text-primary); font-weight:650; text-decoration:none; overflow-wrap:anywhere }
 a.rs-symbol::after { content:'↗'; color:var(--text-secondary); font-size:.78em; font-weight:500 }
 a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-offset:3px }
@@ -78,11 +81,11 @@ a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-off
     .rs-title h2 { font-size:1.05rem }
     .rs-toggle button { font-size:.76rem; padding:0 8px }
     .rs-summary { font-size:.77rem; margin-top:9px }
-    .rs-row { grid-template-columns:8% minmax(0,1fr) 19% minmax(0,1fr) 19%; font-size:clamp(.72rem,3.25vw,.86rem); min-height:40px }
+    .rs-row { font-size:clamp(.72rem,3.25vw,.86rem); min-height:40px }
     .rs-head,.rs-number { font-size:.72rem }
     .rs-head .rs-number { font-size:.65rem }
     .rs-side { padding-left:5px; gap:1px }
-    .rs-value { padding-right:5px }
+    .rs-value { --rs-pad:5px }
     .rs-side .rs-symbol { min-height:39px; letter-spacing:-.02em }
     #strength-browser .rs-side .rs-star { min-width:22px; min-height:36px }
     .rs-side .rs-symbol::after { display:none }
@@ -121,12 +124,36 @@ a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-off
 }
 .rs-load .rs-file { background:#a3440b; color:#fff; padding:10px 16px; border-radius:8px }
 .rs-load .rs-note { text-align:center }
-.rs-value:is(.rs-up,.rs-down) { position:relative }
-.rs-value:is(.rs-up,.rs-down)::after {
-    content:""; position:absolute; bottom:-5px; right:clamp(12px,2.2vw,30px);
-    width:calc(var(--move) * .8); height:3px; background:currentColor; opacity:.42; border-radius:2px;
+.rs-primary:is(.rs-up,.rs-down) { position:relative }
+.rs-primary:is(.rs-up,.rs-down)::after {
+    content:""; position:absolute; bottom:-5px; right:var(--rs-pad);
+    width:calc((100% - var(--rs-pad)) * var(--rs-magnitude)); height:3px; background:currentColor; opacity:.42; border-radius:2px;
+}
+@media(min-width:611px) and (max-width:820px) {
+    .rs-row { font-size:.8rem }
+    .rs-side { padding-left:7px; gap:2px }
+    .rs-side .rs-symbol::after { display:none }
+    #strength-browser .rs-side .rs-star { min-width:22px }
+    .rs-value { --rs-pad:9px }
 }
 @media(max-width:610px) {
-    .rs-value:is(.rs-up,.rs-down)::after { right:5px; bottom:-4px }
+    /* Each ticker spans its two values on small screens. Keep both sides visible. */
+    .rs-board:not(.rs-single) .rs-row {
+        grid-template-columns:8% repeat(4,minmax(0,1fr));
+        grid-template-rows:auto auto;
+        padding:4px 0 8px;
+        background-image:linear-gradient(var(--border),var(--border));
+        background-position:54% 0; background-size:1px 100%; background-repeat:no-repeat;
+    }
+    .rs-board:not(.rs-single) .rs-number { grid-column:1; grid-row:1 / span 2 }
+    .rs-board:not(.rs-single) .rs-side { grid-row:1; justify-content:center; padding:0; border:0; min-height:23px }
+    .rs-board:not(.rs-single) .rs-side:nth-child(2) { grid-column:2 / span 2 }
+    .rs-board:not(.rs-single) .rs-side:nth-child(5) { grid-column:4 / span 2 }
+    .rs-board:not(.rs-single) .rs-side .rs-symbol { min-height:28px; font-size:.8rem }
+    #strength-browser .rs-board:not(.rs-single) .rs-side .rs-star { min-height:28px; min-width:28px }
+    .rs-board:not(.rs-single) .rs-value { --rs-pad:12px; padding:0; text-align:center }
+    .rs-board:not(.rs-single) .rs-primary::after { right:50%; transform:translateX(50%); bottom:-4px }
+    .rs-board:not(.rs-single) .rs-head { padding:4px 0 6px }
+    .rs-board:not(.rs-single) .rs-head .rs-side { color:var(--text-primary) }
     .rs-title h2 { text-wrap:balance }
 }

@@ -249,25 +249,48 @@
                 line.append(node);
                 return node;
             }
-            const windowName = period === 'week' ? t('1W RS', '1周 RS') : t('1M RS', '1月 RS');
-            cell(head, 'columnheader', 'rs-number', t('Rank', '排名'));
-            cell(head, 'columnheader', 'rs-side', dual ? t('Strongest', '最强') : t('Stock', '股票'));
-            cell(head, 'columnheader', 'rs-value', windowName);
-            if (dual) {
-                cell(head, 'columnheader', 'rs-side', t('Weakest', '最弱'));
-                cell(head, 'columnheader', 'rs-value', windowName);
+            const reference = period === 'week' ? 'month' : 'week';
+            const names = {week: t('1W RS', '1周 RS'), month: t('1M RS', '1月 RS')};
+            const feed = local || published;
+            function header(label) {
+                cell(head, 'columnheader', 'rs-side', label);
+                for (const key of [period, reference]) {
+                    const primary = key === period;
+                    const col = cell(head, 'columnheader', primary ? 'rs-value rs-primary' : 'rs-value rs-reference', names[key]);
+                    const purpose = primary ? t('Ranking', '排名依据') : t('Reference', '参考');
+                    const start = key === 'week' ? feed?.weekStart : feed?.monthStart;
+                    col.title = purpose + (start ? ' · ' + start + ' – ' + feed.asOf : '');
+                    col.setAttribute('aria-label', names[key] + ' · ' + col.title);
+                }
             }
+            cell(head, 'columnheader', 'rs-number', t('Rank', '排名'));
+            header(dual ? t('Strongest', '最强') : t('Stock', '股票'));
+            if (dual) header(t('Weakest', '最弱'));
             table.append(head);
+
+            function percentage(line, row, key) {
+                const primary = key === period;
+                const cls = primary ? 'rs-value rs-primary' : 'rs-value rs-reference';
+                const move = row?.[key];
+                if (!Number.isFinite(move)) {
+                    cell(line, 'cell', cls, '—');
+                    return;
+                }
+                const rounded = Math.abs(move).toFixed(1);
+                const sign = rounded === '0.0' ? '' : move < 0 ? '−' : '+';
+                const color = sign === '+' ? ' rs-up' : sign ? ' rs-down' : '';
+                const value = cell(line, 'cell', cls + color, sign + rounded + '%');
+                if (primary) value.style.setProperty('--rs-magnitude', (Math.abs(move) / maxMove).toFixed(5));
+                value.title = names[key] + ' · ' + move.toFixed(3) + '%';
+            }
             function pair(line, row) {
                 const stock = cell(line, 'cell', 'rs-side');
-                stock.append(tvLink(row.ticker, row.name));
-                if (site.toggleWatchlist) stock.append(star(row.ticker));
-                const rounded = Math.abs(row[period]).toFixed(1);
-                const sign = rounded === '0.0' ? '' : row[period] < 0 ? '−' : '+';
-                const color = sign === '+' ? ' rs-up' : sign ? ' rs-down' : '';
-                const value = cell(line, 'cell', 'rs-value' + color, sign + rounded + '%');
-                value.style.setProperty('--move', (100 * Math.abs(row[period]) / maxMove).toFixed(2) + '%');
-                value.title = row[period].toFixed(3) + '%';
+                if (row) {
+                    stock.append(tvLink(row.ticker, row.name));
+                    if (site.toggleWatchlist) stock.append(star(row.ticker));
+                } else stock.textContent = '—';
+                percentage(line, row, period);
+                percentage(line, row, reference);
             }
             for (let i = 0; i < pairs; i++) {
                 const line = el('div', 'rs-row');
@@ -276,11 +299,7 @@
                 pair(line, rows[i]);
                 if (dual) {
                     const opposite = rows.length - i - 1;
-                    if (opposite > i) pair(line, rows[opposite]);
-                    else {
-                        cell(line, 'cell', 'rs-side', '—');
-                        cell(line, 'cell', 'rs-value', '—');
-                    }
+                    pair(line, opposite > i ? rows[opposite] : null);
                 }
                 table.append(line);
             }
@@ -338,8 +357,8 @@
                 rows.filter(r => r[period] > 0).length + t(' ahead of QQQ', ' 只跑赢 QQQ');
             if (n) {
                 groups.append(rankedTable(rows), el('p', 'rs-note', t(
-                    'Select a ticker to open TradingView in a new tab. RS measures the change in the stock-to-QQQ price ratio using USD closes.',
-                    '点击股票代码可在新标签页打开 TradingView。RS 指股票与 QQQ 的美元收盘价比值变化率。')));
+                    'The first percentage beside each ticker sets the ranking. Both periods use the change in the stock-to-QQQ price ratio in USD. Select a ticker to open TradingView.',
+                    '每只股票的第一列百分比决定排名，第二列供参考。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。点击股票代码可打开 TradingView。')));
             } else {
                 groups.append(el('p', 'rs-note', t('No matching listings have both closing prices for this period.',
                     '本期没有同时具备起止收盘价的股票。')));
