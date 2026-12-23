@@ -355,8 +355,6 @@ document.addEventListener('DOMContentLoaded', () => {
             news_micron: "Micron",
             news_scroll: "Swipe or scroll to see all five companies &rarr;",
             news_note: "Ceilings corrected after model recalculation. Percentages compare with the original pre-news ceilings, not live prices. Fixed at 20&times;.",
-            title_html: '1am<span>Investing</span>',
-            subtitle: 'Investing in the generational AI buildout',
             columns_btn: 'Columns ▼',
             hint_text: 'Click any stock symbol <span class="hint-arrow">↗</span> to see its deep-dive analysis',
             col_Ticker: 'Ticker',
@@ -496,8 +494,6 @@ document.addEventListener('DOMContentLoaded', () => {
             news_micron: "\u7f8e\u5149",
             news_scroll: "\u5de6\u53f3\u6ed1\u52a8\u6216\u6eda\u52a8\uff0c\u67e5\u770b\u5168\u90e8\u4e94\u5bb6\u516c\u53f8 &rarr;",
             news_note: "\u6a21\u578b\u91cd\u65b0\u8ba1\u7b97\u540e\u5df2\u4fee\u6b63\u76ee\u6807\u4ef7\u3002\u767e\u5206\u6bd4\u4ee5\u672c\u6b21\u65b0\u95fb\u524d\u7684\u539f\u59cb\u76ee\u6807\u4ef7\u4e3a\u57fa\u51c6\uff0c\u5e76\u975e\u76f8\u8f83\u5b9e\u65f6\u80a1\u4ef7\u7684\u6da8\u5e45\u3002\u56fa\u5b9a\u4f7f\u7528 20&times; \u4f30\u503c\u3002",
-            title_html: '1am<span>Investing</span>',  // brand, not translated
-            subtitle: '投资于代际级 AI 基建周期',
             columns_btn: '列 ▼',
             hint_text: '点击股票代码 <span class="hint-arrow">↗</span> 查看深度分析',
             col_Ticker: '代码',
@@ -1308,8 +1304,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Theme Toggle Listener — persists choice in localStorage.
     const themeBtns = document.querySelectorAll('.theme-btn');
+    const siteIcon = document.querySelector('link[rel="icon"]');
+    const lightIcon = siteIcon.getAttribute('href');
     const applyTheme = (theme) => {
         document.body.classList.toggle('light-mode', theme === 'light');
+        const icon = theme === 'dark' ? siteIcon.dataset.dark : lightIcon;
+        if (siteIcon.getAttribute('href') !== icon) siteIcon.setAttribute('href', icon);
         themeBtns.forEach(b => {
             b.classList.toggle('active', b.getAttribute('data-theme') === theme);
             b.setAttribute('aria-pressed', String(b.getAttribute('data-theme') === theme));

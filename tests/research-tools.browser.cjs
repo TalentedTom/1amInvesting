@@ -13,6 +13,23 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream'});
     fs.createReadStream(file).pipe(res);
 });
+async function checkWordmark(page, theme) {
+    const heading = page.getByRole('heading', {level: 1, name: '1am Investing'});
+    const mark = heading.locator('img:visible');
+    const check = async mode => {
+        await mark.evaluate(img => img.decode());
+        assert.equal(await mark.getAttribute('src'), 'assets/wordmark-' + mode + '.svg');
+        const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+        assert.equal(icon.split('?')[0], mode === 'dark' ? 'assets/favicon-dark.png' : 'assets/favicon.png');
+    };
+    await check(theme);
+    const other = theme === 'light' ? 'dark' : 'light';
+    await page.locator('.theme-btn[data-theme="' + other + '"]').click();
+    await check(other);
+    await page.locator('.theme-btn[data-theme="' + theme + '"]').click();
+    await check(theme);
+}
+
 async function checkStrengthHeaders(page, mobile) {
     const views = page.locator('.view-switch [data-portfolio-view]');
     assert.deepEqual(await views.evaluateAll(buttons => buttons.map(b => b.dataset.portfolioView)),
@@ -133,7 +150,8 @@ async function checkChartStartup(page, origin) {
                     if (engine === 'webkit' && width >= 1000) continue;
                     if (process.env.RESEARCH_TEST_WIDTH && width !== Number(process.env.RESEARCH_TEST_WIDTH)) continue;
                     const context = await browser.newContext({...width < 1000 ? devices['iPhone 13'] : {}, viewport:{width,height}, reducedMotion:'reduce'});
-                    if (language === 'zh-CN' && width === 390) {
+                    const savedDark = language === 'zh-CN' && width === 390;
+                    if (savedDark) {
                         await context.addInitScript(() => { localStorage.setItem('theme','dark'); });
                     }
                     const page = await context.newPage(), errors = [];
@@ -144,6 +162,7 @@ async function checkChartStartup(page, origin) {
                         await page.goto(origin + '/?lang=' + language,{waitUntil:'domcontentloaded'});
                         const zh = language === 'zh-CN';
                         if (zh) await page.waitForSelector('article.news-research[lang="zh-CN"]',{state:'attached'});
+                        await checkWordmark(page, savedDark ? 'dark' : 'light');
                         const views = page.locator('.view-switch');
                         const selected = views.locator('[aria-pressed="true"]');
                         assert.equal(await selected.innerText(), zh ? '每日交易思路' : 'Daily Trade Ideas');
