@@ -13,6 +13,37 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, {'Content-Type':types[path.extname(file)] || 'application/octet-stream'});
     fs.createReadStream(file).pipe(res);
 });
+async function checkStrengthHeaders(page, mobile) {
+    const rows = await page.evaluate(() => window.PORTFOLIO_DATA.en.filter(r => r.Ticker && !r._synthetic)
+        .map((r, i) => ({ticker:r.Ticker, week:i, month:-i/10})));
+    await page.route('**/.netlify/functions/relative-strength', route => route.fulfill({
+        json: {version:1, benchmark:'QQQ', currency:'USD', asOf:'2025-01-31',
+            weekStart:'2025-01-24', monthStart:'2025-01-02', rows}
+    }));
+    const click = b => mobile ? b.tap() : b.click();
+    await click(page.locator('[data-portfolio-view="strength"]'));
+    const controls = page.locator('.rs-toggle button');
+    const headers = page.locator('.rs-head button');
+    const results = () => page.locator('.rs-board, .rs-summary').allTextContents();
+    await headers.nth(3).waitFor();
+    const monthly = await results();
+    await click(controls.first());
+    const weekly = await results();
+    assert.notDeepEqual(weekly, monthly);
+    for (const [side, key] of [[0,'month'], [1,'week'], [1,'month'], [0,'week']]) {
+        await click(headers.nth(2 * side + 1));
+        assert.deepEqual(await results(), key === 'month' ? monthly : weekly);
+        assert.equal(await controls.nth(key === 'month' ? 1 : 0).getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.evaluate(() => localStorage.getItem('qqqWindow_v1')), key);
+        assert(await headers.nth(2 * side).evaluate(b => b === document.activeElement));
+    }
+    await page.locator('#sc-search input').fill('NVDA');
+    assert.equal(await headers.count(), 2);
+    await headers.last().press('Enter');
+    assert.equal(await controls.last().getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('.rs-row .rs-symbol').innerText(), 'NVDA');
+}
+
 async function checkStarCycle(page, mobile) {
     const click = locator => mobile ? locator.tap() : locator.click();
     const view = name => click(page.locator('[data-portfolio-view="' + name + '"]'));
@@ -346,6 +377,7 @@ async function checkChartStartup(page, origin) {
                         if (!process.env.RESEARCH_TEST_ORIGIN && [430,440,1440].includes(width)) {
                             await checkChartStartup(page, origin);
                             await checkStarCycle(page, width < 1000);
+                            await checkStrengthHeaders(page, width < 1000);
                         }
                         assert.deepEqual(errors,[]);
                         console.log(engine,language,width,'passed');

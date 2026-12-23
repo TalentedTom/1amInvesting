@@ -34,6 +34,14 @@ body.strength-view :is(.company-browser, .table-container, .dropdown-container,
 .rs-row:not(.rs-head):hover { background:var(--row-hover) }
 .rs-value { --rs-pad:clamp(12px,1.8vw,24px); text-align:right; padding-right:var(--rs-pad); font-weight:600; white-space:nowrap }
 .rs-head .rs-primary { color:var(--rs-accent); font-weight:700 }
+.rs-head .rs-value { display:flex; align-self:stretch; padding-right:0 }
+.rs-head button {
+    width:100%; min-height:34px; padding:0 var(--rs-pad) 0 0; border:0; background:transparent;
+    font:inherit; color:inherit; text-align:inherit; touch-action:manipulation;
+}
+@media (hover:hover) {
+    .rs-head button:hover { color:var(--rs-accent); text-decoration:underline; text-underline-offset:3px }
+}
 .rs-row .rs-reference { font-weight:500 }
 .rs-row:not(.rs-head) .rs-reference { font-size:.94em }
 .rs-number { color:var(--text-secondary); text-align:center; font-size:.81rem }
@@ -153,7 +161,8 @@ a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-off
     #strength-browser .rs-board:not(.rs-single) .rs-side .rs-star { min-height:28px; min-width:28px }
     .rs-board:not(.rs-single) .rs-value { --rs-pad:12px; padding:0; text-align:center }
     .rs-board:not(.rs-single) .rs-primary::after { right:50%; transform:translateX(50%); bottom:-4px }
-    .rs-board:not(.rs-single) .rs-head { padding:4px 0 6px }
+    .rs-board:not(.rs-single) .rs-head { padding:4px 0 0 }
+    .rs-board:not(.rs-single) .rs-head button { padding:0 }
     .rs-board:not(.rs-single) .rs-head .rs-side { color:var(--text-primary) }
     .rs-title h2 { text-wrap:balance }
 }

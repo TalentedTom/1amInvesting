@@ -238,6 +238,21 @@
             return link;
         }
 
+        function periodButton(key, text, label = text, side = null) {
+            const b = button('', text, label, () => {
+                if (period === key) return;
+                period = key;
+                try { localStorage.setItem(pref, key); } catch (_) {}
+                renderRanks();
+                // The selected column moves first. Keep keyboard focus on the same side.
+                const header = side === null ? null : groups.querySelectorAll('.rs-head .rs-primary button')[side];
+                (header || title.querySelector('[aria-pressed="true"]')).focus({preventScroll:true});
+                renderChart();
+            });
+            b.setAttribute('aria-pressed', String(key === period));
+            return b;
+        }
+
         function rankedTable(rows) {
             const dual = !rows.length || rows.length > 20;
             const pairs = dual ? Math.min(20, Math.ceil(rows.length / 2)) : rows.length;
@@ -256,20 +271,20 @@
             const reference = period === 'week' ? 'month' : 'week';
             const names = {week: t('1W RS', '1周 RS'), month: t('1M RS', '1月 RS')};
             const feed = local || published;
-            function header(label) {
+            function header(label, side) {
                 cell(head, 'columnheader', 'rs-side', label);
                 for (const key of [period, reference]) {
                     const primary = key === period;
-                    const col = cell(head, 'columnheader', primary ? 'rs-value rs-primary' : 'rs-value rs-reference', names[key]);
-                    const purpose = primary ? t('Ranking', '排名依据') : t('Reference', '参考');
+                    const col = cell(head, 'columnheader', primary ? 'rs-value rs-primary' : 'rs-value rs-reference');
                     const start = key === 'week' ? feed?.weekStart : feed?.monthStart;
-                    col.title = purpose + (start ? ' · ' + start + ' – ' + feed.asOf : '');
-                    col.setAttribute('aria-label', names[key] + ' · ' + col.title);
+                    const action = t('Rank by ' + names[key], '按' + names[key] + '排名');
+                    const hint = action + ' · ' + label + (start ? ' · ' + start + ' – ' + feed.asOf : '');
+                    col.append(periodButton(key, names[key], hint, side));
                 }
             }
             cell(head, 'columnheader', 'rs-number', t('Rank', '排名'));
-            header(dual ? t('Strongest', '最强') : t('Stock', '股票'));
-            if (dual) header(t('Weakest', '最弱'));
+            header(dual ? t('Strongest', '最强') : t('Stock', '股票'), 0);
+            if (dual) header(t('Weakest', '最弱'), 1);
             table.append(head);
 
             function percentage(line, row, key) {
@@ -315,16 +330,7 @@
             toggle.setAttribute('role', 'group');
             toggle.setAttribute('aria-label', t('Comparison window', '比较区间'));
             for (const [key, text] of [['week', t('Weekly', '周度')], ['month', t('Monthly', '月度')]]) {
-                const b = button('', text, text, () => {
-                    if (period === key) return;
-                    period = key;
-                    try { localStorage.setItem(pref, key); } catch (_) {}
-                    renderRanks();
-                    title.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
-                    renderChart();
-                });
-                b.setAttribute('aria-pressed', String(key === period));
-                toggle.append(b);
+                toggle.append(periodButton(key, text));
             }
             title.replaceChildren(el('h2', '', t('Top 20 · Relative strength vs QQQ', '前后 20 名 · 相对 QQQ 的强度')), toggle);
             compareLabel.textContent = t('Compare one stock with QQQ', '单只股票与 QQQ 对比');
@@ -361,8 +367,8 @@
                 rows.filter(r => r[period] > 0).length + t(' ahead of QQQ', ' 只跑赢 QQQ');
             if (n) {
                 groups.append(rankedTable(rows), el('p', 'rs-note', t(
-                    'The first percentage beside each ticker sets the ranking. Both periods use the change in the stock-to-QQQ price ratio in USD. Select a ticker to open TradingView.',
-                    '每只股票的第一列百分比决定排名，第二列供参考。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。点击股票代码可打开 TradingView。')));
+                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Select a ticker to open TradingView.',
+                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。点击股票代码可打开 TradingView。')));
             } else {
                 groups.append(el('p', 'rs-note', t('No matching listings have both closing prices for this period.',
                     '本期没有同时具备起止收盘价的股票。')));
