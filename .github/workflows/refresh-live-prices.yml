@@ -26,9 +26,9 @@ name: Refresh live prices (no-Netlify)
 #      only). Minute 17 dodges GitHub's congested top-of-hour scheduler
 #      slot, which can delay :00 crons by 15+ minutes.
 #
-# Critical property: this workflow ONLY pushes to the `live-prices`
-# branch, which Netlify is NOT configured to build. That makes price
-# refreshes free of Netlify credit cost. The frontend polls
+# Only the live-prices and live-strength data branches receive updates.
+# The scheduled morning job publishes calculated QQQ relatives independently.
+# Both data branches keep refreshes off main. The frontend polls
 # `live.json` directly from raw.githubusercontent.com:
 #   https://raw.githubusercontent.com/TalentedTom/1amInvesting/live-prices/live.json
 # and patches Price / Change % / Entry / Total / Upside cells in place
@@ -54,7 +54,7 @@ on:
       - 'scripts/requirements.txt'
 
 permissions:
-  contents: write       # we push live.json to the live-prices branch
+  contents: write       # publish the isolated data branches
 
 # Concurrency: let slow runs FINISH instead of cancelling them.
 #   `cancel-in-progress: false` means: when a new cron tick fires while
@@ -72,19 +72,28 @@ permissions:
 #   that delayed live.json updates by 10+ minutes. Letting slow runs
 #   finish makes the system self-healing: the SLOW run completes
 #   eventually, the queued fresh fire then runs against fresh state.
-concurrency:
-  group: refresh-live-prices
-  cancel-in-progress: false
-
 jobs:
   refresh:
+    concurrency:
+      group: refresh-live-prices
+      cancel-in-progress: false
     runs-on: ubuntu-latest
+    outputs:
+      morning: ${{ steps.window.outputs.morning }}
     # Bumped from 5 to 10 min to give slow yfinance fetches room to
     # complete rather than hard-failing at the timeout. Normal runs
     # still finish in <90 s; this is purely a safety margin for the
     # bad days.
     timeout-minutes: 10
     steps:
+      # Use the existing hourly heartbeat. Toronto local time follows DST.
+      - name: Check morning ranking window
+        id: window
+        if: github.event_name == 'schedule'
+        run: |
+          hour=$(TZ=America/Toronto date +%-H)
+          if (( hour >= 6 && hour <= 9 )); then echo "morning=true" >> "$GITHUB_OUTPUT"; fi
+
       - name: Check out main (for data.js + scripts)
         uses: actions/checkout@v6
         with:
@@ -153,3 +162,43 @@ jobs:
 
           echo "Pushed to live-prices:"
           echo "  https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/refs/heads/live-prices/live.json"
+
+  strength:
+    needs: refresh
+    if: ${{ !cancelled() && needs.refresh.outputs.morning == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    concurrency:
+      group: publish-relative-strength
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+      - name: Compare completed sessions and replace the scores-only snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/live-strength
+          git fetch --no-tags --depth=1 origin "$ref"
+          previous=$(git rev-parse FETCH_HEAD)
+          test "$(git ls-tree -r --name-only "$previous")" = "strength.json"
+          tmp=$(mktemp -d)
+          git show "$previous:strength.json" > "$tmp/previous.json"
+          python -m pip install -q -r scripts/requirements.txt
+          timeout --kill-after=5s 240s python scripts/relative_strength.py \
+            --previous "$tmp/previous.json" --output "$tmp/strength.json"
+          if [[ ! -f "$tmp/strength.json" ]]; then exit 0; fi
+          # A fresh tree keeps quotes, source files and checkout state out of this feed.
+          blob=$(git hash-object -w -- "$tmp/strength.json")
+          tree=$(printf '100644 blob %s\tstrength.json\n' "$blob" | git mktree)
+          commit=$(git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit-tree "$tree" -m 'Update daily QQQ relative strength')
+          git push --force-with-lease="$ref:$previous" origin "$commit:$ref"

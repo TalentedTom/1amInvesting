@@ -1,0 +1,85 @@
+"""Offline checks for the public, percentages-only morning snapshot."""
+import datetime as dt
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+import relative_strength as rs
+
+
+class RelativeStrengthTests(unittest.TestCase):
+    def setUp(self):
+        self.dates = rs.sessions_before(dt.date(2026, 12, 23))
+        self.start, self.week, self.end = self.dates[0], self.dates[-6], self.dates[-1]
+        self.names = {f'S{i}': 'US' for i in range(50)}
+        self.names['TEST.TW'] = 'TEST.TW'
+        self.series = {
+            'QQQ': self.quote('NMS', 'USD', 100, 105, 110),
+            'US': self.quote('NYQ', 'USD', 100, 100, 132),
+            'TEST.TW': self.quote('TAI', 'TWD', 50, 60, 66),
+            'USDTWD=X': self.quote('CCY', 'TWD', 30, 33, 36),
+        }
+
+    def quote(self, venue, unit, first, middle, last):
+        bars = dict.fromkeys(self.dates, first)
+        bars.update({self.week: middle, self.end: last})
+        return dict(venue=venue, unit=unit, bars=bars, splits=[], private='omit')
+
+    def build(self):
+        return rs.build(self.names, self.series, self.dates)
+
+    def test_sessions(self):
+        self.assertEqual((self.start, self.week, self.end),
+                         ('2026-11-20', '2026-12-15', '2026-12-22'))
+        self.assertNotIn('2026-11-26', self.dates)
+        self.assertIn('2026-11-27', self.dates)
+        self.assertEqual(rs.sessions_before(dt.date(2026, 12, 28))[-1], '2026-12-24')
+        self.assertFalse(rs.session(dt.date(2026, 4, 3)))
+
+    def test_fx_and_public_fields(self):
+        data = self.build()
+        self.assertEqual(set(data), {'version', 'benchmark', 'currency', 'asOf',
+                                     'weekStart', 'monthStart', 'rows'})
+        self.assertTrue(all(set(r) == {'ticker', 'week', 'month'} for r in data['rows']))
+        self.assertAlmostEqual(data['rows'][0]['month'], 20)
+        foreign = data['rows'][-1]
+        self.assertAlmostEqual(foreign['month'], ((66 / 36) / (50 / 30) / 1.1 - 1) * 100)
+        self.assertAlmostEqual(foreign['week'], ((66 / 36) / (60 / 33) / (110 / 105) - 1) * 100)
+
+    def test_periods_are_independent(self):
+        self.series['TEST.TW']['splits'] = [self.week]
+        row = self.build()['rows'][-1]
+        self.assertIsNone(row['month'])
+        self.assertIsNotNone(row['week'])
+        self.series['TEST.TW']['splits'] = []
+        del self.series['USDTWD=X']['bars'][self.week]
+        row = self.build()['rows'][-1]
+        self.assertIsNone(row['week'])
+        self.assertIsNotNone(row['month'])
+
+    def test_no_mismatched_or_stale_quotes(self):
+        self.series['TEST.TW']['venue'] = 'TWO'
+        self.assertEqual(len(self.build()['rows']), 50)
+        self.series['TEST.TW']['venue'] = 'TAI'
+        del self.series['TEST.TW']['bars'][self.end]
+        self.assertEqual(len(self.build()['rows']), 50)
+
+    def test_missing_benchmark_or_poor_coverage_blocks_release(self):
+        self.series['QQQ']['bars'][self.dates[2]] = 0
+        with self.assertRaisesRegex(ValueError, 'QQQ'):
+            self.build()
+        self.series['QQQ']['bars'][self.dates[2]] = 100
+        del self.series['US']['bars'][self.start]
+        with self.assertRaisesRegex(ValueError, 'month coverage'):
+            self.build()
+
+    def test_roster_ignores_synthetics_and_includes_new_listings(self):
+        rows = [{'Ticker': '3105.TW'}, {'Ticker': 'NEW'}, {'Ticker': 'BASKET', '_synthetic': True}]
+        with patch.object(rs, 'load_data_js', return_value={'en': rows}):
+            self.assertEqual(rs.universe(), {'3105.TW': '3105.TWO', 'NEW': 'NEW'})
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -209,10 +209,14 @@
                 });
                 if (!res.ok) throw new Error('Feed unavailable');
                 const data = res.status === 204 ? null : await res.json();
-                published = data === null ? null : scoreSet(data);
-                retryAt = Date.now() + 15 * 60 * 1000;
+                const next = data === null ? null : scoreSet(data);
+                if (next && published && next.asOf < published.asOf) throw Error('Older snapshot');
+                published = next;
+                retryAt = Date.now() + (next ? 5 : 1) * 60000;
             } catch (_) {
-                published = false;
+                // Keep the dated table on a short outage, within the server's four-day limit.
+                const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Toronto'}).format(Date.now());
+                if (!published || Date.parse(today) - Date.parse(published.asOf) > 4 * 86400000) published = false;
                 retryAt = Date.now() + 60000;
             } finally {
                 busy = false;

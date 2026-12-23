@@ -2,6 +2,7 @@
 // No request parameters, upstream headers or unvalidated fields are forwarded.
 import { isIP } from 'node:net';
 
+const dailySource = 'https://raw.githubusercontent.com/TalentedTom/1amInvesting/refs/heads/live-strength/strength.json';
 const maxBytes = 2 * 1024 * 1024;
 const dayMs = 86400000;
 const calendar = new Intl.DateTimeFormat('en-CA', {
@@ -29,8 +30,10 @@ async function readFeed(url) {
         headers: {Accept: 'application/json'}, credentials: 'omit', redirect: 'error',
         cache: 'no-store', signal: AbortSignal.timeout(6000)
     });
+    const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+    // GitHub serves this JSON as plain text. Keep custom sources JSON-only.
     check(response.status === 200 && !response.redirected && response.body &&
-        response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() === 'application/json');
+        (type === 'application/json' || (url.href === dailySource && type === 'text/plain')));
     check(Number(response.headers.get('content-length')) <= maxBytes);
     const decoder = new TextDecoder('utf-8', {fatal: true});
     let text = '', bytes = 0;
@@ -96,8 +99,8 @@ const empty = status => new Response(null, {status, headers: {'Cache-Control': '
 export default async function relativeStrength(request) {
     if (request.method !== 'GET') return empty(405);
     if (new URL(request.url).search) return empty(400);
-    const source = process.env.RS_PUBLIC_FEED_URL?.trim();
-    if (!source) return empty(204);
+    const source = process.env.RS_PUBLIC_FEED_URL?.trim() || dailySource;
+    if (source === 'disabled') return empty(204);
     try {
         const data = sanitize(await readFeed(sourceUrl(source)));
         return Response.json(data, {headers: {
