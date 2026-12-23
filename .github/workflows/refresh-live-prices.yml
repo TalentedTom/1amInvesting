@@ -86,13 +86,19 @@ jobs:
     # bad days.
     timeout-minutes: 10
     steps:
-      # Use the existing hourly heartbeat. Toronto local time follows DST.
+      # Reuse both price triggers. Toronto local time follows DST.
       - name: Check morning ranking window
         id: window
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          hour=$(TZ=America/Toronto date +%-H)
-          if (( hour >= 6 && hour <= 9 )); then echo "morning=true" >> "$GITHUB_OUTPUT"; fi
+          # A few dispatches at the start of each hour provide a fallback if
+          # GitHub delays a scheduled run. Skip the fetch once the session is current.
+          read -r hour minute <<< "$(TZ=America/Toronto date '+%-H %-M')"
+          if (( hour >= 6 && hour <= 9 )); then
+            if [[ "$GITHUB_EVENT_NAME" == schedule ]] || (( minute < 6 )); then
+              echo "morning=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
 
       - name: Check out main (for data.js + scripts)
         uses: actions/checkout@v6
