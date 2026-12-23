@@ -37,18 +37,44 @@ async function eachBatch(items, fn) {
     for (let i=0;i<items.length;i+=16) await Promise.all(items.slice(i,i+16).map(fn));
 }
 
+function validPng(body) {
+    return body.length >= 4096 && body.length <= 4000000 &&
+        body.subarray(0,16).toString('hex') === '89504e470d0a1a0a0000000d49484452' &&
+        body.subarray(-12).toString('hex') === '0000000049454e44ae426082';
+}
+
+// One-time extension of the signed Dec 22 beta. Bind both sides to the
+// verified rows, including optional ADR readings, regardless of JSON key order.
+const betaAdditions = new Set(['ANT','SIVE.ST']);
+function extendsBeta(prior, next) {
+    if (next.date !== '2026-12-22' || !prior.etag || !validIndex(prior.data, next.date) ||
+        prior.data.charts.length !== 195 || next.charts.length !== 197) return false;
+    const original = next.charts.filter(item => !betaAdditions.has(item.ticker));
+    if (original.length !== 195) return false;
+    const fingerprint = charts => digest(JSON.stringify(charts
+        .map(({ticker,at,hash,adr100}) => [ticker,at,hash,adr100 ?? null])
+        .sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)));
+    const verified = '97e67880c4bfd09c4b76d327eb021a0053e59ca2d4c35246eefda048a51db612';
+    return fingerprint(prior.data.charts) === verified && fingerprint(original) === verified;
+}
+
 // The index is the only public pointer. Change it only after every PNG is present.
 async function commit(store, body) {
     let next;
     try { next = JSON.parse(body.toString('utf8')); } catch { return fail(400); }
     if (!validIndex(next,day(Date.now()))) return fail(400);
     const prior = await store.getWithMetadata('current',{type:'json'});
-    if (prior && prior.data.date >= next.date) {
-        if (JSON.stringify(prior.data) !== JSON.stringify(next)) return fail(409);
-    } else {
+    if (!prior || JSON.stringify(prior.data) !== JSON.stringify(next)) {
+        const sameDay = prior?.data.date === next.date;
+        if (prior && (prior.data.date > next.date || (sameDay && !extendsBeta(prior, next)))) return fail(409);
         let complete = true;
         await eachBatch(next.charts, async entry => {
-            if (!await store.getMetadata('images/' + entry.hash)) complete = false;
+            const key = 'images/' + entry.hash;
+            if (!await store.getMetadata(key)) { complete = false; return; }
+            if (sameDay && betaAdditions.has(entry.ticker)) {
+                const image = Buffer.from(await store.get(key,{type:'arrayBuffer'}) || []);
+                if (!validPng(image) || digest(image) !== entry.hash) complete = false;
+            }
         });
         if (!complete) return fail(409);
         const result = await store.setJSON('current', next,
@@ -88,9 +114,7 @@ export async function respond(request, store) {
     const body = Buffer.from(await request.arrayBuffer());
     if (digest(body) !== hash) return fail(400);
     if (action === 'index') return body.length > 100000 ? fail(413) : commit(store,body);
-    if (body.length > 4000000 || body.length < 4096 ||
-        body.subarray(0,16).toString('hex') !== '89504e470d0a1a0a0000000d49484452' ||
-        body.subarray(-12).toString('hex') !== '0000000049454e44ae426082') return fail(400);
+    if (!validPng(body)) return fail(400);
     await store.set('images/'+hash,new Uint8Array(body),{onlyIfNew:true});
     return fail(204);
 }
