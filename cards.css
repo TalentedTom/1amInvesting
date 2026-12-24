@@ -1,5 +1,5 @@
 /* The original table remains intact. Cards are an additive, reversible view. */
-body.cards-view .table-container, body.cards-view .dropdown-container,
+body.cards-view .table-container,
 body.cards-view #deep-dive-hint,
 body.table-view .company-browser { display: none; }
 body.cards-view .app-container { max-width: 1480px; height: auto; min-height: 100vh; margin-inline: auto; }
@@ -197,7 +197,7 @@ body.light-mode .card-ev .badge.ev-badge.ev-0 { color: var(--text-primary) !impo
     position: relative; z-index: 5; flex-direction: row; align-items: center; flex-wrap: wrap;
     margin-block: 12px 8px; gap: 8px; scroll-margin-top: 8px;
 }
-.explore-toolbar + .news-carousel { margin-top: 0; }
+.site-navigation + .news-carousel { margin-top: 0; }
 .app-container > main { scroll-margin-top: 8px; }
 .company-browser { margin-top: 12px; }
 .company-heading { margin-right: auto; }
@@ -441,7 +441,7 @@ details[open] > summary .valuation-arrow { transform:translateY(2px) rotate(225d
 
 /* The market view shares the main toolbar. Its chart styles live in a shadow root. */
 body.market-view .app-container { max-width:1480px; margin-inline:auto }
-body.market-view :is(.company-browser, .table-container, .dropdown-container,
+body.market-view :is(.company-browser, .table-container,
     #deep-dive-hint, .discovery-options .company-sort-label) { display:none }
 body.market-view:has(#market-browser[data-modal]) { overflow:hidden }
 #market-browser { width:calc(100% - 64px); margin:12px auto 32px; min-width:0 }

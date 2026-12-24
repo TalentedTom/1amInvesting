@@ -43,6 +43,7 @@
         try { if (localStorage.getItem('theme') === 'dark') document.body.classList.remove('light-mode'); } catch (_) {}
     </script>
     <div class="app-container">
+        <div class="site-navigation">
         <header class="glass-header">
             <div class="header-content">
                 <div class="logo-area">
@@ -207,6 +208,7 @@
                 </details>
             </div>
         </section>
+        </div>
 
         <section class="news-carousel news-collapsed" id="news-carousel" role="region" aria-roledescription="carousel" aria-label="News bulletins" data-i18n-attr="aria-label:news_carousel_label">
             <div class="news-carousel-toolbar">

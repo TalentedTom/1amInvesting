@@ -1,4 +1,14 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // Leave the whole sticky navigation visible above search jumps and page links.
+    const navigation = document.querySelector('.site-navigation');
+    if (navigation && window.ResizeObserver) {
+        new ResizeObserver(([entry]) => {
+            if (entry.contentRect.height) {
+                document.documentElement.style.setProperty('--navigation-height', Math.ceil(entry.contentRect.height) + 'px');
+            }
+        }).observe(navigation);
+    }
+
     // Determine the columns based on requirements.
     // The "2027-28 P/E" composite column was retired in favour of four
     // explicit fiscal-year target-price columns (FY2027 through FY2030).

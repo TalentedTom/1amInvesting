@@ -30,6 +30,31 @@ async function checkWordmark(page, theme) {
     await check(theme);
 }
 
+async function checkDesktopNavigation(page) {
+    // Beyond the company browser's maximum width, only the stock table expands.
+    await page.setViewportSize({width:1920, height:800});
+    await page.evaluate(() => document.fonts.ready);
+    const positions = () => page.locator('.logo-area, #sc-search, .view-switch button, .discovery-tools').evaluateAll(
+        items => items.map(el => {
+            const {x, y, width, height} = el.getBoundingClientRect();
+            return [x, y, width, height].map(Math.round);
+        })
+    );
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const initial = await positions();
+    for (const view of ['sp500', 'market', 'strength', 'cards', 'table']) {
+        await page.locator('[data-portfolio-view="' + view + '"]').click();
+        const distance = await page.evaluate(table => {
+            const scroller = table ? document.querySelector('.table-wrapper') : document.scrollingElement;
+            scroller.scrollTop = 600;
+            return scroller.scrollTop;
+        }, view === 'table');
+        if (['sp500', 'cards', 'table'].includes(view)) assert(distance > 0, view + ' list did not scroll');
+        assert.deepEqual(await positions(), initial, 'Navigation moved in ' + view);
+        assert.equal(await page.locator('#columns-btn').isVisible(), view === 'table');
+    }
+}
+
 async function checkStrengthHeaders(page, mobile) {
     const views = page.locator('.view-switch [data-portfolio-view]');
     assert.deepEqual(await views.evaluateAll(buttons => buttons.map(b => b.dataset.portfolioView)),
@@ -481,6 +506,7 @@ async function checkChartStartup(page, origin) {
                             await checkChartStartup(page, origin);
                             await checkStarCycle(page, width < 1000);
                             await checkStrengthHeaders(page, width < 1000);
+                            if (width >= 1000) await checkDesktopNavigation(page);
                         }
                         assert.deepEqual(errors,[]);
                         console.log(engine,language,width,'passed');

@@ -1,7 +1,7 @@
 /* Relative Strength. Keep the active search, filters and watchlist above the comparison. */
 .view-switch [data-portfolio-view="strength"] { --view-color:#a3440b; --view-light:#ffba86 }
 body.strength-view .app-container { max-width:1480px; margin-inline:auto; height:auto; min-height:100vh }
-body.strength-view :is(.company-browser, .table-container, .dropdown-container,
+body.strength-view :is(.company-browser, .table-container,
     #deep-dive-hint, .discovery-options .company-sort-label) { display:none }
 #strength-browser, #strength-browser * { box-sizing:border-box }
 #strength-browser[hidden], #strength-browser [hidden], .rs-groups:empty { display:none }
