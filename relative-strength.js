@@ -101,6 +101,13 @@
         return {scores, weekStart:data.weekStart, monthStart:data.monthStart, asOf:data.asOf};
     }
 
+    function formatMove(move) {
+        if (!Number.isFinite(move)) return '—';
+        const rounded = Math.abs(move).toFixed(1);
+        const sign = rounded === '0.0' ? '' : move < 0 ? '−' : '+';
+        return sign + rounded + '%';
+    }
+
     function create(host, site) {
         const el = (tag, cls, text) => {
             const item = document.createElement(tag);
@@ -201,7 +208,7 @@
 
         // No extra polling. Recheck on opening, returning to this tab and existing site refreshes.
         async function refreshScores() {
-            if (local || host.hidden || busy || Date.now() < retryAt) return;
+            if (busy || Date.now() < retryAt || ((local || host.hidden) && !site.indexVisible?.())) return;
             busy = true;
             try {
                 const res = await fetch('/.netlify/functions/relative-strength', {
@@ -220,6 +227,8 @@
                 retryAt = Date.now() + 60000;
             } finally {
                 busy = false;
+                // Uploaded comparisons stay in this tab. Only the validated public feed goes to the index.
+                site.onPublicScores?.(published);
                 if (!host.hidden) renderRanks();
                 else signature = null;
             }
@@ -290,7 +299,11 @@
                     col.append(periodButton(key, names[key], hint, side));
                 }
                 const upside = cell(head, 'columnheader', 'rs-value rs-upside', t('Upside', '上涨空间'));
-                upside.title = [options.horizon, t('Base-weighted model upside', '按基础分加权的模型上涨空间')].filter(Boolean).join(' · ');
+                if (options.horizon) {
+                    const quarter = zh ? window.Mandarin.quarter(options.horizon) : options.horizon;
+                    upside.title = quarter + t(' target vs current price', '目标价与当前股价对比');
+                    upside.append(el('small', '', zh ? options.horizon.replace(/Q(\d) (\d+)/, '$2Q$1') : options.horizon));
+                }
             }
             cell(head, 'columnheader', 'rs-number', t('Rank', '排名'));
             header(dual ? t('Strongest', '最强') : t('Stock', '股票'), 0);
@@ -305,10 +318,9 @@
                     cell(line, 'cell', cls, '—');
                     return;
                 }
-                const rounded = Math.abs(move).toFixed(1);
-                const sign = rounded === '0.0' ? '' : move < 0 ? '−' : '+';
-                const color = sign === '+' ? ' rs-up' : sign ? ' rs-down' : '';
-                const value = cell(line, 'cell', cls + color, sign + rounded + '%');
+                const text = formatMove(move);
+                const color = text.startsWith('+') ? ' rs-up' : text.startsWith('−') ? ' rs-down' : '';
+                const value = cell(line, 'cell', cls + color, text);
                 if (primary) value.style.setProperty('--rs-magnitude', (Math.abs(move) / maxMove).toFixed(5));
                 value.title = names[key] + ' · ' + move.toFixed(3) + '%';
             }
@@ -380,8 +392,8 @@
                 rows.filter(r => r[period] > 0).length + t(' ahead of QQQ', ' 只跑赢 QQQ');
             if (n) {
                 groups.append(rankedTable(rows), el('p', 'rs-note', t(
-                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Upside uses the Base-weighted model target and current price. Select a ticker to open TradingView.',
-                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。上涨空间按基础分加权后的模型目标价与当前股价计算。点击股票代码可打开 TradingView。')));
+                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Upside compares the quarterly target with the current price. Select a ticker to open TradingView.',
+                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。上涨空间按季度目标价与当前股价计算。点击股票代码可打开 TradingView。')));
             } else {
                 groups.append(el('p', 'rs-note', t('No matching listings have both closing prices for this period.',
                     '本期没有同时具备起止收盘价的股票。')));
@@ -484,7 +496,7 @@
                 renderRanks();
                 controlsForSelection();
             } else {
-                // Price and Base changes should preserve the table order, focus and comparison chart.
+                // Price and scenario changes preserve the table order, focus and comparison chart.
                 const byTicker = new Map(next.companies.map(r => [r.ticker, r]));
                 companies = companies.map(row => byTicker.get(row.ticker));
                 for (const cell of groups.querySelectorAll('.rs-upside[data-ticker]')) {
@@ -497,5 +509,5 @@
         function setDark(value) { dark = value; renderChart(); }
         return {refresh, refreshScores, hide, open, setDark};
     }
-    root.RelativeStrength = {create, rank};
+    root.RelativeStrength = {create, rank, formatMove};
 })(typeof window === 'undefined' ? module.exports : window);

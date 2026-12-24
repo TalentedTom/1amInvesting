@@ -30,6 +30,16 @@ class RelativeStrengthTests(unittest.TestCase):
     def build(self):
         return rs.build(self.names, self.series, self.dates)
 
+    def test_index_uses_display_class_and_keeps_public_symbols(self):
+        names = rs.index_universe()
+        self.assertEqual(len(names), 500)
+        self.assertEqual(names['BRK.B'], 'BRK-B')
+        self.assertEqual(names['BF.B'], 'BF-B')
+        self.assertEqual(names['JPM'], 'JPM')
+        self.assertEqual(rs.listing('CBOE'), ('BTS', 'USD'))
+        self.assertIn('GOOGL', names)
+        self.assertNotIn('GOOG', names)
+
     def test_sessions(self):
         self.assertEqual((self.start, self.week, self.end),
                          ('2026-11-20', '2026-12-15', '2026-12-22'))

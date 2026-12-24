@@ -41,6 +41,22 @@ def universe():
     return names
 
 
+def index_universe(path=Path(__file__).resolve().parents[1] / 'sp500-data.js'):
+    """Use the display listing for each index issuer. Keep class dots in public tickers."""
+    prefix, sep, payload = path.read_text(encoding='utf-8').partition('=')
+    if not sep or prefix.strip() != 'window.SP500_DATA':
+        raise ValueError('Invalid S&P 500 roster')
+    names = {}
+    for symbols, *_ in json.loads(payload.strip().removesuffix(';'))['companies']:
+        ticker = symbols[0]
+        if not re.fullmatch(r'[A-Z]{1,6}(?:\.[AB])?', ticker) or ticker in names:
+            raise ValueError('Unexpected S&P 500 listing')
+        names[ticker] = ticker.replace('.', '-')
+    if len(names) != 500:
+        raise ValueError('Incomplete S&P 500 roster')
+    return names
+
+
 def session(day):
     """Regular US exchange holidays. An early close is a trading day."""
     if day.weekday() > 4:
@@ -109,6 +125,8 @@ def history(symbol, end):
 
 
 def listing(symbol):
+    if symbol == 'CBOE':
+        return 'BTS', 'USD'
     return LISTINGS.get(symbol.rpartition('.')[2], US) if '.' in symbol else US
 
 
@@ -203,8 +221,14 @@ def main():
     if args.previous and json.loads(args.previous.read_bytes())['asOf'] >= dates[-1]:
         print('The last completed session is already published.')
         return
-    names = universe()
-    data = build(names, collect(names, dates[-1]), dates)
+    portfolio = universe()
+    index = index_universe()
+    names = {**index, **portfolio}
+    series = collect(names, dates[-1])
+    # Check the original universe independently so broad index coverage cannot mask gaps.
+    build(portfolio, series, dates)
+    build(index, series, dates)
+    data = build(names, series, dates)
     encoded = json.dumps(data, allow_nan=False, separators=(',', ':'))
     if len(encoded) > 2 * 1024 * 1024 or len(data['rows']) > 20000:
         raise ValueError('Score feed exceeds website limit')

@@ -39,7 +39,7 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
 .sp-grid { background:var(--bg-panel); border:1px solid var(--border); border-radius:14px; overflow:hidden }
 .sp-grid button { cursor:pointer; min-width:0; color:inherit; background:none; border:none; font:inherit; padding:0 }
 .sp-grid button:focus-visible { outline:2px solid var(--sp-accent); outline-offset:-2px; border-radius:6px }
-.sp-row { display:grid; grid-template-columns:minmax(0,2.7fr) 1fr 1fr 1.1fr 1fr; align-items:center; min-height:57px; padding:0 20px 0 6px; font-size:.95rem; text-align:right; font-weight:600 }
+.sp-row { display:grid; grid-template-columns:minmax(0,2.55fr) 1fr 1fr 1.08fr 1fr 1fr 1fr; align-items:center; min-height:57px; padding:0 20px 0 6px; font-size:.95rem; text-align:right; font-weight:600 }
 .sp-grid .sp-head { background:color-mix(in srgb,var(--text-secondary) 8%,var(--bg-panel)); color:var(--text-secondary); font-size:.8rem; min-height:44px }
 .sp-head [role=columnheader]:first-child { text-align:left; padding-left:42px }
 .sp-head button { min-height:43px; width:100%; text-align:inherit }
@@ -48,6 +48,16 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
 .sp-head [aria-sort] { color:var(--sp-accent); box-shadow:inset 0 -2px currentColor }
 .sp-head [data-sort="cap"], .sp-head [data-sort="upside"] { font-weight:700 }
 .sp-cap { white-space:nowrap }
+.sp-rs { white-space:nowrap; font-variant-numeric:tabular-nums }
+.sp-head .sp-rs { padding-left:6px }
+.sp-head .sp-rs button {
+    width:100%; max-width:84px; min-height:32px; padding:0 3px; border-radius:7px;
+    text-align:center; background:var(--bg-panel); color:var(--sp-accent);
+    border:1px solid color-mix(in srgb,var(--sp-accent) 55%,var(--bg-panel));
+}
+.sp-head .sp-rs[aria-sort] { box-shadow:none }
+.sp-head .sp-rs[aria-sort] button { color:white; background:#a52e5b; border-color:#a52e5b }
+.sp-body .sp-rs { padding-right:10px }
 .sp-head button::after { content:" ↕"; font-size:.88em }
 .sp-head [aria-sort="descending"] button::after { content:" ↓" }
 .sp-head [aria-sort="ascending"] button::after { content:" ↑" }
@@ -72,7 +82,16 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
 @media (max-width:980px) {
     #sp500-browser { width:calc(100% - 28px) }
 }
-@media (max-width:640px) {
+@media (min-width:701px) and (max-width:900px) {
+    .sp-row { padding:0 10px 0 0; font-size:.82rem }
+    .sp-grid .sp-head { font-size:.71rem }
+    .sp-head .sp-rs { padding-left:3px }
+    .sp-grid .sp-star { width:32px }
+    .sp-head [role=columnheader]:first-child { padding-left:32px }
+    .sp-company { gap:6px }
+    .sp-body .sp-rs { padding-right:5px }
+}
+@media (max-width:700px) {
     #sp500-browser { width:calc(100% - 24px); margin-top:10px }
     .sp-top { gap:6px; margin-bottom:8px }
     .sp-top h2 { font-size:1.06rem }
@@ -86,6 +105,15 @@ body.sp500-view :is(.company-browser,.table-container,.dropdown-container,#deep-
     .sp-cap-long { display:none }
     .sp-cap-short { display:inline }
     .sp-head [role=columnheader] { min-width:0 }
+    .sp-row > :first-child { grid-row:1 / span 2 }
+    .sp-row > .sp-rs { grid-column:span 2; text-align:center; padding:0 }
+    .sp-head .sp-rs { padding:3px 3px 5px }
+    .sp-head .sp-rs button { max-width:140px }
+    .sp-head button { min-height:34px }
+    .sp-body .sp-row { padding-block:5px; row-gap:3px; min-height:56px }
+    .sp-body .sp-rs { font-size:.96em }
+    .sp-body .sp-rs::before { content:attr(data-label); font-weight:500; font-size:.9em; margin-right:5px; color:var(--text-secondary) }
+    .sp-context > :first-child { flex-basis:100% }
     .sp-context { margin-block:7px; line-height:1.35 }
     .sp-company .company-logo { display:none }
     .sp-id small { font-size:.68rem }
@@ -122,7 +150,7 @@ body:has(.sp-dialog[open]) { overflow:hidden }
 .sp-quarters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 15px }
 .sp-quarters span { display:flex; justify-content:space-between; padding:9px 4px; border-bottom:1px solid var(--border); font-size:.78rem }
 .sp-selected { background:color-mix(in srgb,var(--accent) 11%,transparent); border-radius:6px; font-weight:700 }
-@media (max-width:640px) {
+@media (max-width:700px) {
     .sp-tools { gap:4px; max-width:59%; min-width:0; flex:1; justify-content:end }
     .sp-tools button,.sp-tools select { padding-inline:6px; font-size:.74rem; max-width:none; min-width:0 }
     .sp-tools button { flex:none }

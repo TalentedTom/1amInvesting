@@ -79,7 +79,28 @@ async function checkStrengthHeaders(page, mobile) {
     assert.equal(await page.locator('.rs-row .rs-symbol').innerText(), 'NVDA');
     assert.equal(await page.locator('.rs-head .rs-upside').count(), 1);
     assert.equal(await upside.getAttribute('data-ticker'), 'NVDA');
-    assert.match(await upside.innerText(), /^[+−]?\d+%$/);
+    const expected = await page.evaluate(() => {
+        const row = window.PORTFOLIO_DATA.en.find(r => r.Ticker === 'NVDA');
+        return Math.round((row['Q1 2028'] / row['Current Price'] - 1) * 100);
+    });
+    assert.equal(Number((await upside.innerText()).replace('−','-').replace('%','')), expected);
+    assert.match(await page.locator('.rs-head .rs-upside').innerText(), /2028/);
+    const weeklyNVDA = await page.locator('.rs-single .rs-reference[role=cell]').innerText();
+    await click(page.locator('.rs-title h2'));
+    await click(page.locator('[data-portfolio-view="sp500"]'));
+    const nvda = page.locator('[data-sp-ticker="NVDA"]');
+    assert.equal(await nvda.locator('[data-period=week]').innerText(), weeklyNVDA);
+    await page.locator('#sc-search input').fill('');
+    for (const period of ['week','month']) {
+        const heading = page.locator('.sp-head button[data-sort="' + period + '"]');
+        await click(heading);
+        assert.equal(await heading.locator('..').getAttribute('aria-sort'), 'descending');
+        const tickers = await page.locator('.sp-row[data-sp-ticker]').evaluateAll(list => list.map(e => e.dataset.spTicker));
+        const scores = new Map(rows.map(r => [r.ticker,r[period]]));
+        const sorted = tickers.map(t => scores.get(t)).filter(Number.isFinite);
+        assert(sorted.length > 1);
+        assert.deepEqual(sorted, [...sorted].sort((a,b) => b-a));
+    }
 }
 
 async function checkStarCycle(page, mobile) {

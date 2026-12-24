@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // The ~1-year-forward quarter that drives Upside + EV Upside (tinted in the UI).
     // Q4 2027 was selected early. January 1 advances only the display window.
     const TARGET_QUARTER = "Q4 2027";
+    // Relative Strength compares the selected quarterly price directly with today's price.
+    const RS_UPSIDE_QUARTER = "Q1 2028";
     const MARKET_CAP = 'Market Cap';
     const simpleCols = [
         "_chart", "Ticker", MARKET_CAP, "EV Upside", "_upsideMix", "Base",
@@ -2608,6 +2610,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (portfolioView !== 'strength' && portfolioView !== 'sp500') buildTable(shown);
             buildCompanyCards(shown);
             if (showIndex) {
+                strength?.refreshScores();
                 indexView.refresh({
                     language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
                     factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
@@ -2632,10 +2635,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
                     strength.refresh({
                         language: currentLang, starred: watchlist, portfolioStars,
-                        horizon: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER,
+                        horizon: RS_UPSIDE_QUARTER,
                         companies: members.map(r => ({
                             ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
-                            upside: parseLooseNumber(scaledEvUpside(r))
+                            upside: Math.round(quarterPctChanges(r).get(RS_UPSIDE_QUARTER))
                         }))
                     });
                     searchJump.hidden = !members.length && searchMatches.length > 0;
@@ -3388,6 +3391,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (strengthHost && window.RelativeStrength) {
         strength = window.RelativeStrength.create(strengthHost, {
             ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol,
+            indexVisible: () => portfolioView === 'sp500',
+            onPublicScores: feed => indexView?.setStrength(feed),
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });
     }

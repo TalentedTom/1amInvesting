@@ -58,7 +58,8 @@ body.strength-view :is(.company-browser, .table-container, .dropdown-container,
 a.rs-symbol::after { content:'↗'; color:var(--text-secondary); font-size:.78em; font-weight:500 }
 a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-offset:3px }
 .rs-symbol:focus-visible,.rs-chart-label:focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
-.rs-head .rs-upside { padding-right:var(--rs-pad) }
+.rs-head .rs-upside { flex-direction:column; justify-content:center; padding-right:var(--rs-pad) }
+.rs-head .rs-upside small { font-size:.9em; font-weight:500; line-height:1.2; margin-top:2px }
 .rs-upside { font-weight:650 }
 .rs-up { color:var(--rs-up) }
 .rs-down { color:var(--rs-down) }

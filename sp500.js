@@ -59,6 +59,13 @@
 
     function create(host, actions) {
         const size = 50;
+        let strength;
+        const score = (row, key) => strength?.scores?.get(row.ticker)?.[key];
+        const isRS = key => key === 'week' || key === 'month';
+        function setStrength(feed) {
+            strength = feed;
+            if (state && !host.hidden) render();
+        }
         let state, rows = [], page = 0, sort = 'cap', asc = false, sector = '', coveredOnly = false;
         const dialog = document.createElement('dialog');
         dialog.className = 'sp-dialog';
@@ -132,6 +139,12 @@
             });
             render();
         }
+        function strengthCell(r, key) {
+            const value = window.RelativeStrength.formatMove(score(r, key));
+            const direction = value.startsWith('+') ? 'sp-up' : value.startsWith('−') ? 'sp-down' : '';
+            const short = key === 'week' ? t('1W','1周') : t('1M','1月');
+            return `<span role="cell" class="sp-rs ${direction}" data-period="${key}" data-label="${short}">${value}</span>`;
+        }
         function rowHtml(r) {
             const symbol=esc(r.ticker), name=esc(r.name), star=state.starred.has(r.ticker);
             const alt=esc(actions.starAction(r.ticker)+' · '+r.ticker);
@@ -147,6 +160,7 @@
                 <span role="cell" title="${label}">${money(r.price)}${r.result?'<sup>†</sup>':''}</span>
                 <span role="cell" class="${r.custom?'sp-custom':''}">${esc(r.target)}</span>
                 <span role="cell" class="${color(r.upside)}">${signed(r.upside)}</span>
+                ${strengthCell(r,'week')}${strengthCell(r,'month')}
             </div>`;
         }
         function render() {
@@ -155,12 +169,12 @@
             const filtered = rows.filter(r => (!sector || r.sector===sector) && (!coveredOnly || covered(r))
                 && (!state.watchlistOnly || state.starred.has(r.ticker)) && state.allowed(r.ticker, r.cap)
                 && (!state.matches || state.matches.has(r.ticker)));
-            const key=r=>sort==='target'?Number(r.target.replaceAll(',','')):r[sort];
+            const key=r=>isRS(sort)?score(r,sort):sort==='target'?Number(r.target.replaceAll(',','')):r[sort];
             filtered.sort((a,b)=>{
                 const x=key(a),y=key(b);
                 if(sort==='ticker') return x.localeCompare(y)*(asc?1:-1);
                 if(Number.isFinite(x)!==Number.isFinite(y)) return Number.isFinite(x)?-1:1;
-                return (x-y)*(asc?1:-1) || a.ticker.localeCompare(b.ticker);
+                return (Number.isFinite(x) ? (x-y)*(asc?1:-1) : 0) || a.ticker.localeCompare(b.ticker);
             });
             actions.reportOrder(filtered.map(r => r.ticker));
             if (dialog.open) updateReportLink();
@@ -170,7 +184,11 @@
             const start=page*size, visible=filtered.slice(start,start+size);
             const capLabel=t('Market cap','市值');
             const headers={ticker:t('Stock','股票'),cap:t('<span class="sp-cap-long">Mkt cap</span><span class="sp-cap-short">Cap</span>','市值'),
-                price:t('Price','股价'),target:t('Target','目标价'),upside:t('Upside','上涨空间')};
+                price:t('Price','股价'),target:t('Target','目标价'),upside:t('Upside','上涨空间'),
+                week:t('1W RS','1周 RS'),month:t('1M RS','1月 RS')};
+            const rsDate = strength ? date(strength.asOf) : strength === undefined ? t('Loading…','加载中…') : t('Unavailable','暂无数据');
+            const rsInfo = t('Stock performance relative to QQQ over 5 and 21 completed trading sessions, in USD.',
+                '以美元计价，比较股票与 QQQ 在最近 5 个和 21 个完整交易日的相对表现。');
             const title=t('S&amp;P 500','标普500');
             const focus=document.activeElement;
             const restore=host.contains(focus) && (focus.closest('[data-sp-ticker]')?.dataset.spTicker || focus.dataset.sort || focus.id);
@@ -187,10 +205,11 @@
                 </div>
             </div>
             <div class="sp-note sp-context"><span>USD · ${esc(quarter(state.horizon))} ${t('model targets','模型目标价')}${state.factor!==1?' × '+state.factor:''} · † ${t('Research reference price','研究参考价')}</span>
+                <span class="sp-date" title="${rsInfo}">${t('RS vs QQQ','相对 QQQ 强度')} · ${rsDate}</span>
                 <span>${t('Market caps as of','市值截至')} ${date(data.asOf)}</span></div>
             <div class="sp-grid" role="table" aria-label="${title}">
                 <div class="sp-row sp-head" role="row">${Object.entries(headers).map(([id,name])=>
-                    `<div role="columnheader" ${sort===id?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button type="button" data-sort="${id}" ${id==='cap'?'aria-label="'+capLabel+'"':''}>${name}</button></div>`).join('')}</div>
+                    `<div role="columnheader" ${isRS(id)?'class="sp-rs" title="'+rsInfo+'"':''} ${sort===id?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button type="button" data-sort="${id}" ${id==='cap'?'aria-label="'+capLabel+'"':''}>${name}</button></div>`).join('')}</div>
                 <div class="sp-body" role="rowgroup">${visible.map(rowHtml).join('')}</div>
             </div>
             ${visible.length?'':`<p class="sp-empty">${t('No companies match these filters.','没有符合筛选条件的公司。')}</p>`}
@@ -229,7 +248,7 @@
             }
             render();
         });
-        return {refresh,open,hide(){if(dialog.open) dialog.close();}};
+        return {refresh,open,setStrength,hide(){if(dialog.open) dialog.close();}};
     }
     function companyName(ticker,lang) {
         const item = member(ticker);
