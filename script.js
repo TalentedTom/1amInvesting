@@ -2625,15 +2625,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
             if (portfolioView === 'market' || portfolioView === 'strength') {
-                // Signals use completed sessions. Only metadata and shared filters cross this boundary.
+                // Rankings use completed sessions. Displayed upside follows the current valuation.
                 const eligible = data.filter(r => !r._synthetic && marketCapFilter.matches(r.Ticker, false)
                     && (!watchlistOnly || watchlist.has(r.Ticker)));
                 if (portfolioView === 'strength') {
                     const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
                     strength.refresh({
                         language: currentLang, starred: watchlist, portfolioStars,
+                        horizon: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER,
                         companies: members.map(r => ({
-                            ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src
+                            ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
+                            upside: parseLooseNumber(scaledEvUpside(r))
                         }))
                     });
                     searchJump.hidden = !members.length && searchMatches.length > 0;

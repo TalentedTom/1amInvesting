@@ -33,7 +33,7 @@ async function checkWordmark(page, theme) {
 async function checkStrengthHeaders(page, mobile) {
     const views = page.locator('.view-switch [data-portfolio-view]');
     assert.deepEqual(await views.evaluateAll(buttons => buttons.map(b => b.dataset.portfolioView)),
-        ['market', 'strength', 'cards', 'table']);
+        ['sp500', 'market', 'strength', 'cards', 'table']);
     const rows = await page.evaluate(() => window.PORTFOLIO_DATA.en.filter(r => r.Ticker && !r._synthetic)
         .map((r, i) => ({ticker:r.Ticker, week:i, month:-i/10})));
     await page.route('**/.netlify/functions/relative-strength', route => route.fulfill({
@@ -46,6 +46,21 @@ async function checkStrengthHeaders(page, mobile) {
     const headers = page.locator('.rs-head button');
     const results = () => page.locator('.rs-board, .rs-summary').allTextContents();
     await headers.nth(3).waitFor();
+    const upside = page.locator('.rs-upside[data-ticker]');
+    assert.equal(await page.locator('.rs-head .rs-upside').count(), 2);
+    assert.equal(await upside.count(), 40);
+    assert.deepEqual(await upside.evaluateAll(cells => cells.map(c => c.dataset.ticker)),
+        await page.locator('.rs-board .rs-symbol').allTextContents());
+    const values = await upside.allTextContents();
+    const ranking = await page.locator('.rs-board .rs-symbol').allTextContents();
+    const filters = page.locator('#market-cap-filter summary');
+    await click(filters);
+    await click(page.locator('.mult-pill[data-mult="30"]'));
+    assert.notDeepEqual(await upside.allTextContents(), values);
+    assert.deepEqual(await page.locator('.rs-board .rs-symbol').allTextContents(), ranking);
+    await click(page.locator('.mult-pill[data-mult="20"]'));
+    await click(filters);
+    assert.deepEqual(await upside.allTextContents(), values);
     const monthly = await results();
     await click(controls.first());
     const weekly = await results();
@@ -62,6 +77,9 @@ async function checkStrengthHeaders(page, mobile) {
     await headers.last().press('Enter');
     assert.equal(await controls.last().getAttribute('aria-pressed'), 'true');
     assert.equal(await page.locator('.rs-row .rs-symbol').innerText(), 'NVDA');
+    assert.equal(await page.locator('.rs-head .rs-upside').count(), 1);
+    assert.equal(await upside.getAttribute('data-ticker'), 'NVDA');
+    assert.match(await upside.innerText(), /^[+−]?\d+%$/);
 }
 
 async function checkStarCycle(page, mobile) {
@@ -193,7 +211,7 @@ async function checkChartStartup(page, origin) {
                         await checkWordmark(page, savedDark ? 'dark' : 'light');
                         const views = page.locator('.view-switch');
                         const selected = views.locator('[aria-pressed="true"]');
-                        assert.equal(await selected.innerText(), zh ? '每日交易思路' : 'Daily Trade Ideas');
+                        assert.equal(await selected.getAttribute('aria-label'), zh ? '每日交易思路' : 'Daily Trade Ideas');
                         assert.equal(await selected.getAttribute('aria-controls'), 'market-browser');
                         if (!process.env.RESEARCH_TEST_ORIGIN) {
                             // The loopback checkout has no released daily feed.
@@ -323,7 +341,8 @@ async function checkChartStartup(page, origin) {
                             assert.equal(await strip.isVisible(), !phone);
                         }
                         const mu = page.locator('[data-card-ticker="MU"]');
-                        await mu.locator('.business-profile').waitFor();
+                        await mu.waitFor();
+                        await mu.locator('.business-profile').waitFor({state:phone ? 'attached' : 'visible'});
                         if (width < 1000) assert(await page.evaluate(()=>innerWidth<=document.documentElement.clientWidth+1),'mobile viewport overflow');
                         const cardProfile = await mu.locator('.business-profile').innerText();
                         assert.match(cardProfile,zh ? /内存/ : /memory/i);

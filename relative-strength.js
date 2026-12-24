@@ -253,6 +253,14 @@
             return b;
         }
 
+        function showUpside(cell, value) {
+            const valid = Number.isFinite(value);
+            cell.classList.toggle('rs-up', valid && value > 0);
+            cell.classList.toggle('rs-down', valid && value < 0);
+            const text = valid ? (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value) + '%' : '—';
+            if (cell.textContent !== text) cell.textContent = text;
+        }
+
         function rankedTable(rows) {
             const dual = !rows.length || rows.length > 20;
             const pairs = dual ? Math.min(20, Math.ceil(rows.length / 2)) : rows.length;
@@ -281,6 +289,8 @@
                     const hint = action + ' · ' + label + (start ? ' · ' + start + ' – ' + feed.asOf : '');
                     col.append(periodButton(key, names[key], hint, side));
                 }
+                const upside = cell(head, 'columnheader', 'rs-value rs-upside', t('Upside', '上涨空间'));
+                upside.title = [options.horizon, t('Base-weighted model upside', '按基础分加权的模型上涨空间')].filter(Boolean).join(' · ');
             }
             cell(head, 'columnheader', 'rs-number', t('Rank', '排名'));
             header(dual ? t('Strongest', '最强') : t('Stock', '股票'), 0);
@@ -310,6 +320,9 @@
                 } else stock.textContent = '—';
                 percentage(line, row, period);
                 percentage(line, row, reference);
+                const upside = cell(line, 'cell', 'rs-value rs-upside');
+                if (row) upside.dataset.ticker = row.ticker;
+                showUpside(upside, row?.upside);
             }
             for (let i = 0; i < pairs; i++) {
                 const line = el('div', 'rs-row');
@@ -367,8 +380,8 @@
                 rows.filter(r => r[period] > 0).length + t(' ahead of QQQ', ' 只跑赢 QQQ');
             if (n) {
                 groups.append(rankedTable(rows), el('p', 'rs-note', t(
-                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Select a ticker to open TradingView.',
-                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。点击股票代码可打开 TradingView。')));
+                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Upside uses the Base-weighted model target and current price. Select a ticker to open TradingView.',
+                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。上涨空间按基础分加权后的模型目标价与当前股价计算。点击股票代码可打开 TradingView。')));
             } else {
                 groups.append(el('p', 'rs-note', t('No matching listings have both closing prices for this period.',
                     '本期没有同时具备起止收盘价的股票。')));
@@ -462,7 +475,7 @@
         }
         function refresh(next) {
             options = next;
-            const key = JSON.stringify([next.language, [...next.starred], [...next.portfolioStars],
+            const key = JSON.stringify([next.language, next.horizon, [...next.starred], [...next.portfolioStars],
                 next.companies.map(r => [r.ticker, r.name, r.logo])]);
             if (signature !== key) {
                 signature = key;
@@ -470,7 +483,15 @@
                 companies = [...next.companies].sort((a, b) => a.ticker.localeCompare(b.ticker, 'en'));
                 renderRanks();
                 controlsForSelection();
-            } else if (!chartKey) renderChart();
+            } else {
+                // Price and Base changes should preserve the table order, focus and comparison chart.
+                const byTicker = new Map(next.companies.map(r => [r.ticker, r]));
+                companies = companies.map(row => byTicker.get(row.ticker));
+                for (const cell of groups.querySelectorAll('.rs-upside[data-ticker]')) {
+                    showUpside(cell, byTicker.get(cell.dataset.ticker)?.upside);
+                }
+                if (!chartKey) renderChart();
+            }
             refreshScores();
         }
         function setDark(value) { dark = value; renderChart(); }
