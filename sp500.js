@@ -98,7 +98,10 @@
             {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
         function updateReportLink() {
             const link = dialog.querySelector('.sp-report');
-            if (link) link.hidden = !actions.hasReport(dialog.dataset.ticker);
+            if (link) {
+                link.hidden = !actions.hasReport(dialog.dataset.ticker);
+                dialog.querySelector('.sp-summary').hidden = link.hidden;
+            }
         }
         function open(ticker,opener) {
             const row = rows.find(r=>r.ticker===ticker);
@@ -112,7 +115,8 @@
             if (description) dialog.innerHTML += `<p class="sp-description">${esc(description)}</p>`;
             dialog.dataset.ticker = ticker;
             const url = window.ReportLinks.share(location.href, ticker, state.language);
-            dialog.innerHTML += `<a class="sp-report" href="${esc(url)}" hidden>${t('Read research','阅读研究报告')} · PDF <span aria-hidden="true">→</span></a>`;
+            dialog.innerHTML += `<a class="sp-report" href="${esc(url)}" hidden>${t('Read research','阅读研究报告')} · PDF <span aria-hidden="true">→</span></a>
+                <a class="sp-summary" href="${esc(url)}" hidden>${t('Research summary','研究摘要')} ↗</a>`;
             if (!result) {
                 dialog.innerHTML += `<p class="sp-note">${t('No published target yet.','暂未发布目标价。')}</p>`;
             } else {
@@ -142,7 +146,13 @@
             state=next;
             const master=masterByIssuer(state.companies,state.nasdaq);
             const i=data.quarters.indexOf(state.horizon);
-            rows=(state.nasdaq ? nasdaqCompanies : companies).map(item=>{
+            const universe=state.nasdaq ? nasdaqCompanies : companies;
+            // The Nasdaq seed records retrieval time, not a trading session.
+            const baseDate=state.nasdaq ? null : data.asOf;
+            const caps=window.HeatMap.indexWeights(universe,state.indexDay,baseDate || '');
+            state.capDate=caps ? state.indexDay.asOf : baseDate;
+            rows=universe.map(seed=>{
+                const item=caps ? {...seed,cap:caps[seed.issuer]} : seed;
                 const current=master.get(item.issuer);
                 if (current) return {...item,...current,master:true};
                 const result=data.results[item.issuer];
@@ -228,7 +238,7 @@
             </div>
             <div class="sp-note sp-context"><span>USD · ${esc(quarter(state.horizon))} ${t('model targets','模型目标价')}${state.factor!==1?' × '+state.factor:''} · † ${t('Research reference price','研究参考价')}</span>
                 <span class="sp-date" title="${rsInfo}">${t('RS vs QQQ','相对 QQQ 强度')} · ${rsDate}</span>
-                <span>${t('Market caps as of','市值截至')} ${date(data.asOf)}</span></div>
+                <span>${t('Market caps as of','市值截至')} ${date(state.capDate)}</span></div>
             <div class="sp-grid" role="table" aria-label="${title}">
                 <div class="sp-row sp-head" role="row">${Object.entries(headers).map(([id,name])=>
                     `<div role="columnheader" ${isRS(id)?'class="sp-rs" title="'+rsInfo+'"':''} ${sort===id?'aria-sort="'+(asc?'ascending':'descending')+'"':''}><button type="button" data-sort="${id}" ${id==='cap'?'aria-label="'+capLabel+'"':''}>${name}</button></div>`).join('')}</div>

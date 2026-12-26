@@ -713,6 +713,9 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
         document.documentElement.lang = currentLang === 'zh-CN' ? 'zh-CN' : 'en';
+        document.querySelectorAll('[data-library]').forEach(a => {
+            a.href = '/' + a.dataset.library + (currentLang === 'zh-CN' ? '/zh/' : '/');
+        });
         window.Mandarin.apply(currentLang);
         document.dispatchEvent(new Event('portfolio:languagechange'));
     }
@@ -3000,6 +3003,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 const tickerEl = e.target.closest('.ticker-symbol.has-deep-dive');
                 if (tickerEl) {
+                    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
                     // Use data-ticker (the canonical symbol) rather than the
                     // visible text — for Taiwanese/Korean rows the visible
                     // text is the company Name, not the ticker. Fall back to
@@ -3199,9 +3204,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const tickerClass = hasEtfInfo ? 'ticker-symbol has-etf-info'
                 : deepDiveAvailable.has(sym) ? 'ticker-symbol has-deep-dive' : 'ticker-symbol';
             const hasReport = deepDiveAvailable.has(sym);
-            const tickerTag = hasEtfInfo || hasReport ? 'button' : 'span';
+            const tickerTag = hasEtfInfo ? 'button' : hasReport ? 'a' : 'span';
             const tickerAttrs = hasEtfInfo ? ' type="button" aria-haspopup="dialog" aria-controls="etf-info-modal"'
-                : hasReport ? ' type="button" aria-haspopup="dialog" aria-controls="deep-dive-modal"' : '';
+                : hasReport ? ` href="/r/${encodeURIComponent(sym)}/${currentLang==='zh-CN'?'zh/':''}" aria-haspopup="dialog" aria-controls="deep-dive-modal"` : '';
             // Hover tooltip shows whichever identity ISN'T displayed:
             // rows showing the bare ticker (US/EU) reveal the company
             // name; rows showing the name (Asian numeric tickers) reveal

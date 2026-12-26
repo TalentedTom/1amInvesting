@@ -272,5 +272,12 @@ window.COMPANY_DESCRIPTIONS = {
     "KO": ["Sells beverage concentrates and syrups to bottlers and markets drinks worldwide.","向装瓶商销售饮料浓缩液和糖浆，并在全球推广旗下饮料。"],
     "COST": ["Runs membership warehouses that sell groceries and other goods in bulk.","经营会员制仓储门店，批量销售食品及日用商品。"],
     "WMT": ["Sells groceries and general merchandise through stores and online marketplaces.","通过实体门店和线上平台销售食品及日用百货。"],
+    "ABNB": ["Connects travelers with hosts offering stays and experiences through Airbnb.","爱彼迎为旅客提供民宿和当地体验预订服务。"],
+    "HCA": ["Operates hospitals and outpatient care centers.","经营医院和门诊医疗中心。"],
+    "EQIX": ["Operates data centers where companies connect to networks and cloud providers.","运营数据中心，帮助企业连接网络和云服务商。"],
+    "IBM": ["Provides enterprise software, consulting and computing infrastructure.","提供企业软件、咨询和计算基础设施服务。"],
+    "FFIV": ["Provides application delivery and security software for networks and cloud environments.","为网络和云环境提供应用交付和安全软件。"],
+    "PANW": ["Provides network security, cloud security and threat detection tools.","提供网络安全、云安全和威胁检测工具。"],
+    "CRWD": ["Protects devices and cloud workloads through its Falcon cybersecurity platform.","通过 Falcon 网络安全平台保护终端设备和云端工作负载。"],
     "DRAM": ["This ETF holds a basket of memory and storage companies.","这只ETF投资于多家内存和数据存储企业。"]
 };

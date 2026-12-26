@@ -3,7 +3,7 @@ import datetime as dt
 import math
 from concurrent.futures import ThreadPoolExecutor, wait
 
-from market_caps import BATCH_SIZE, positive, request_quotes
+from market_caps import BATCH_SIZE, listing_shares, positive, request_quotes
 from relative_strength import TORONTO, index_universe, nasdaq_universe, listing, session
 
 
@@ -53,12 +53,20 @@ def fetch_index_changes(*, timeout=4, deadline=10, now=None):
 
     now = now or dt.datetime.now(dt.timezone.utc)
     day = trading_day(now)
-    changes = {}
+    changes, caps = {}, {}
     for ticker, symbol in names.items():
         pct = move(symbol, quotes.get(symbol, {}), day, now)
         if pct is not None:
             changes[ticker] = pct
+            # Same regular-session listing, same share basis as the portfolio.
+            shares, _ = listing_shares(symbol, quotes)
+            if positive(shares):
+                cap = shares * quotes[symbol]['regularMarketPrice']
+                if positive(cap):
+                    caps[ticker] = round(cap)
     if not changes:
         raise ValueError("No valid US daily changes")
-    # Publish only computed percentages and their session date. No quotes or scoring rows.
-    return {'asOf': day.isoformat(), 'changes': changes}
+    result = {'asOf': day.isoformat(), 'changes': changes}
+    if caps:
+        result['caps'] = caps
+    return result

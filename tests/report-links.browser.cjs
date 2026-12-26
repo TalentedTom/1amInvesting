@@ -46,7 +46,8 @@ async function readerHidden(page) {
         assert.match(previewHtml, /property="og:title" content="Sivers Semiconductors \(SIVE.ST\)/);
         assert.match(previewHtml, /\/r\/SIVE.ST\/cover.png\?v=/);
         await page.goto(base + '/r/SIVE.ST/', {waitUntil:'domcontentloaded'});
-        await page.waitForURL(base + '/?report=SIVE.ST');
+        await page.locator('.primary').click();
+        await page.waitForURL(base + '/?report=SIVE.ST&lang=en');
         await rendered(page);
         await page.goto(base + '/?report=SIVE.ST', {waitUntil:'domcontentloaded'});
         await rendered(page);
@@ -56,12 +57,12 @@ async function readerHidden(page) {
         assert.equal(await page.evaluate(() => navigator.clipboard.readText()), base + '/r/SIVE.ST/');
         await page.locator('#report-share-button').click();
         await page.waitForSelector('#report-share-dialog[open]');
-        assert.ok(await page.locator('#report-share-dialog').evaluate(el => Math.abs(el.getBoundingClientRect().left + el.clientWidth / 2 - innerWidth / 2) < 2));
+        assert.ok(await page.locator('#report-share-dialog').evaluate(el => Math.abs(el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 - document.body.getBoundingClientRect().left - document.body.clientWidth / 2) < 2));
         assert.deepEqual(await page.locator('.share-option').allTextContents(), ['X','Facebook','WhatsApp','LinkedIn','Telegram','Email']);
         assert.equal(await page.locator('#report-dialog-url').inputValue(), base + '/r/SIVE.ST/');
         const [popup] = await Promise.all([page.waitForEvent('popup'), page.locator('.share-x').click()]);
         await popup.waitForLoadState('domcontentloaded');
-        assert.equal(new URL(popup.url()).searchParams.get('url'), base + '/r/SIVE.ST/');
+        assert.equal(new URL(popup.url()).searchParams.get('url'), base + '/r/SIVE.ST/?utm_source=x&utm_medium=social&utm_campaign=report_share');
         await popup.close();
         await page.screenshot({path:path.join(screenshots, 'desktop-share.png')});
         await page.keyboard.press('Escape');
@@ -69,6 +70,7 @@ async function readerHidden(page) {
         assert.equal(await page.locator('#deep-dive-modal').evaluate(el => el.classList.contains('hidden')), false);
         await page.reload({waitUntil:'domcontentloaded'}); await rendered(page);
         await page.getByRole('button', {name:'Back to list',exact:true}).click(); await readerHidden(page);
+        await page.locator('[data-portfolio-view="cards"]').click();
         // Card -> report creates a history entry; back closes, forward reopens it.
         await page.locator('[data-company-open="MU"]').click();
         await page.locator('[data-overview-action="report"]').click(); await rendered(page);
@@ -96,7 +98,7 @@ async function readerHidden(page) {
         assert.equal(await page.locator('#report-dialog-status').innerText(), 'Copy this link to share the report.');
         assert.ok(await page.locator('#report-dialog-url').evaluate(el => el.selectionEnd > el.selectionStart));
         assert.ok(await page.locator('#report-share-dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
-        assert.ok(await page.locator('#report-share-dialog').evaluate(el => Math.abs(el.getBoundingClientRect().left + el.clientWidth / 2 - innerWidth / 2) < 2));
+        assert.ok(await page.locator('#report-share-dialog').evaluate(el => Math.abs(el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2 - document.body.getBoundingClientRect().left - document.body.clientWidth / 2) < 2));
         await page.screenshot({path:path.join(screenshots, 'phone-share.png')});
         await page.keyboard.press('Escape');
         await page.keyboard.press('Escape'); await readerHidden(page);

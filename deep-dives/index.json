@@ -379,6 +379,11 @@
     "version": "0e393b2150effc59",
     "updated": "2026-12-23T07:31:43.120848+00:00"
   },
+  "ABNB": {
+    "format": "pdf",
+    "version": "a839209cf471a7dc",
+    "updated": "2026-12-26T06:10:34.641184+00:00"
+  },
   "ABT": {
     "format": "pdf",
     "version": "136f56e10aa553d1",
@@ -714,6 +719,11 @@
     "version": "ecba1103533e4377",
     "updated": "2026-10-22T12:44:31.329000+00:00"
   },
+  "EQIX": {
+    "format": "pdf",
+    "version": "8a1c4b508d544a1c",
+    "updated": "2026-12-26T06:47:58.239738+00:00"
+  },
   "EROC": {
     "format": "pdf",
     "version": "d57fde129c22ac66",
@@ -808,6 +818,11 @@
     "format": "pdf",
     "version": "82c93beea0a8bade",
     "updated": "2026-12-23T10:23:34.805245+00:00"
+  },
+  "HCA": {
+    "format": "pdf",
+    "version": "19baf42087973bbe",
+    "updated": "2026-12-26T06:29:28.526377+00:00"
   },
   "HD": {
     "format": "pdf",

@@ -3,12 +3,13 @@ const site='https://www.1aminvesting.com/';
 function message(job, from) {
     const zh=job.locale==='zh-CN', lang=zh?'zh-CN':'en';
     const stop=site+'account/?lang='+lang+'#unsubscribe='+job.token;
+    const visit=site+'?lang='+lang+'&utm_source=watchlist&utm_medium=email&utm_campaign=starred_updates';
     const events=[...job.items].sort((a,b)=>a.ticker.localeCompare(b.ticker)||Date.parse(a.at)-Date.parse(b.at));
     const lines=events.map(e=>e.ticker+' · '+ (zh ? e.zh : e.en) +
-        (e.article ? '\n'+site+'?lang='+lang+'#'+encodeURIComponent(e.article) : ''));
+        (e.article ? '\n'+visit+'#'+encodeURIComponent(e.article) : ''));
     const day=job.cutoff.slice(0,10);
     return {from,to:[job.email],subject:(zh?'自选股更新':'Starred company updates')+' · '+day,
-        text:lines.join('\n\n')+'\n\n'+(zh?'查看自选股':'View your watchlist')+' · '+site+'?lang='+lang+
+        text:lines.join('\n\n')+'\n\n'+(zh?'查看自选股':'View your watchlist')+' · '+visit+
         '\n'+(zh?'取消订阅':'Unsubscribe')+' · '+stop};
 }
 async function sendDigests(env, request=fetch, now=new Date()) {

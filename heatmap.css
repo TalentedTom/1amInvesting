@@ -181,3 +181,16 @@ body.hm-expanded { overflow:hidden }
     .hm-full .hm-caption { display:none }
     .hm-full .hm-help { max-height:50px; overflow:auto }
 }
+
+.research-nav { display:flex; align-items:center; justify-content:center; gap:1.3rem; font-size:.82rem; font-weight:600; margin:4px auto }
+.research-nav a,.sp-summary { display:inline-block; padding:7px 3px; color:var(--accent); text-decoration:none }
+.sp-summary { font-size:.88rem; margin-inline-start:1rem }
+.sp-summary[hidden],html[lang="zh-CN"] .research-nav [lang="en"],html[lang="en"] .research-nav [lang="zh-CN"] { display:none }
+.research-nav a:hover,.sp-summary:hover { text-decoration:underline }
+.hm-context .hm-desc { flex:1; min-width:0 }
+.hm-context [data-map=share] { flex-shrink:0 }
+@media (max-width:590px) {
+    .hm-context { flex-wrap:wrap; gap:4px }
+    .hm-context .hm-desc { flex-basis:100% }
+    .hm-context button { min-height:34px }
+}

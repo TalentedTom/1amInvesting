@@ -54,6 +54,16 @@ class DailyMapTests(unittest.TestCase):
         self.assertEqual(result['changes'], {t:5 for t in roster})
         self.assertIn('BRK.B',result['changes'])
 
+    def test_weights_share_quote_validation_and_include_other_share_classes(self):
+        def quotes(batch, timeout):
+            return {s:self.quote(s, sharesOutstanding=5, impliedSharesOutstanding=10,
+                                 currency='CAD' if s == 'AAPL' else 'USD') for s in batch}
+        with patch.object(daily, 'request_quotes', side_effect=quotes):
+            result = daily.fetch_index_changes(now=self.now)
+        self.assertEqual(result['caps']['BRK.B'], 1050)
+        self.assertNotIn('AAPL', result['caps'])
+        self.assertEqual(set(result['caps']), set(result['changes']))
+
     def test_partial_failure_preserves_other_batches(self):
         def quotes(batch, timeout):
             if 'AAPL' in batch:

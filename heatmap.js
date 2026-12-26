@@ -21,6 +21,13 @@
             !/^\d{4}-\d{2}-\d{2}$/.test(feed.asOf) || !Number.isFinite(Date.parse(feed.asOf))) return null;
         return feed;
     }
+    function indexWeights(items, feed, baselineDate) {
+        // Never mix partially loaded market caps with the stored index weights.
+        if (!dailySnapshot(feed) || feed.asOf < baselineDate || !feed.caps ||
+            !items.every(({issuer}) => Number.isFinite(feed.caps[issuer]) && feed.caps[issuer] > 0 &&
+                Number.isFinite(feed.changes[issuer]))) return null;
+        return feed.caps;
+    }
     function dailyMove(state,row) {
         // Keep a dated batch internally consistent even if one listing has no regular trade yet.
         if (state.indexDay) {
@@ -78,9 +85,27 @@
         info:'M12 11v6m0-10v.3M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'
     };
     const icon = id => '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[id]+'"/></svg>';
+    function shareLink(origin, state, detail) {
+        const url=new URL('/',origin);
+        const p=url.searchParams;
+        p.set('heatmap',state.nasdaq?'nasdaq100':'1');
+        p.set('metric',detail.metric);
+        if(detail.sector) p.set('sector',detail.sector);
+        if(detail.industry) p.set('industry',detail.industry);
+        if(detail.onlyData) p.set('covered','1');
+        p.set('lang',state.language);
+        return url.href;
+    }
     function create(host, actions) {
         const esc = root.CompanyCards.escape;
         let state, scores, rows=[], visible=[], metric='upside', sector='', industry='', onlyData=false;
+        const initial=new URLSearchParams(location.search);
+        if(initial.has('heatmap')) {
+            if(metrics.includes(initial.get('metric'))) metric=initial.get('metric');
+            sector=initial.get('sector')||'';
+            industry=initial.get('industry')||'';
+            onlyData=initial.get('covered')==='1';
+        }
         let expanded=false, pan=false, zoom=1, dx=0, dy=0, width=0, height=0;
         let groups=[], cells=[], frame=0, focusKey='', lastFilter;
         const t = (en,cn) => state.language==='zh-CN' ? cn : en;
@@ -116,6 +141,7 @@
         </div>
         <div class="hm-context">
             <span class="hm-desc"></span>
+            <button type="button" data-map="share"></button>
             <button type="button" class="hm-coverage" data-map="coverage"></button>
         </div>
         <div class="hm-help" hidden></div>
@@ -167,6 +193,7 @@
             });
             const subset=rows.filter(r=>(!sector||r.sector===sector)&&(!industry||name(r)===industry));
             const count=subset.filter(r=>Number.isFinite(value(r))).length;
+            tool('share').textContent=t('Share','分享')+' ↗';
             const coverage=tool('coverage');
             coverage.textContent=(onlyData?'✓ ':'')+t('With data','有数据')+'  '+count+' / '+subset.length;
             coverage.title=t('Show only companies with data','仅显示有数据的公司');
@@ -181,9 +208,9 @@
                 : metric==='day'?dayInfo :
                 t('RS vs QQQ','相对 QQQ 强度')+' · '+(scores?actions.date(scores.asOf):scores===undefined?t('Loading…','加载中…'):t('Unavailable','暂无数据'));
             one('.hm-desc').textContent=info;
-            one('.hm-caption').textContent=state.nasdaq ?
-                t('Area by market cap · Retrieved ','面积按市值加权 · 采集于 ')+actions.date(root.NASDAQ100_DATA.retrieved) :
-                t('Area by market cap · ','面积按市值加权 · ')+actions.date(root.SP500_DATA.asOf);
+            one('.hm-caption').textContent=state.capDate ?
+                t('Area by market cap · ','面积按市值加权 · ')+actions.date(state.capDate) :
+                t('Area by market cap · Retrieved ','面积按市值加权 · 采集于 ')+actions.date(root.NASDAQ100_DATA.retrieved);
             const [a,b,c]=thresholds[metric];
             one('.hm-scale').innerHTML='<span>'+t('No data','暂无数据')+'</span>'+[-c,-b,-a,0,a,b,c].map(n=>
                 '<b style="background:'+shade(n,metric,state.language==='zh-CN')+'">'+fmt(n)+'</b>').join('');
@@ -347,6 +374,20 @@
             pointers.clear();
             drag=null;
         }
+        async function share() {
+            const url=shareLink(location.origin,state,{metric,sector,industry,onlyData});
+            try {
+                if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+                    await navigator.share({title: '1amInvesting · '+labels()[metrics.indexOf(metric)],url});
+                    return;
+                }
+                await navigator.clipboard.writeText(url);
+                tool('share').textContent=t('Copied','已复制');
+                setTimeout(()=>{tool('share').textContent=t('Share','分享')+' ↗';},2000);
+            } catch (err) {
+                if(err.name!=='AbortError') window.prompt(t('Copy this map link','复制热力图链接'),url);
+            }
+        }
         picker.onchange=()=>drill(picker.value);
         host.addEventListener('click',e=>{
             const b=e.target.closest('button');
@@ -383,6 +424,7 @@
                 case 'plus': zoomAt(zoom*1.5);break;
                 case 'full': toggleFull();break;
                 case 'info': help.hidden=!help.hidden; toolbar();break;
+                case 'share': share(); break;
                 case 'coverage': onlyData=!onlyData;reset();render();break;
                 case 'pan': case 'select': pan=b.dataset.map==='pan';toolbar();break;
             }
@@ -544,5 +586,5 @@
         viewport.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))cancel();});
         return {refresh,leave};
     }
-    root.HeatMap={create,layout,shade,change,dailySnapshot,dailyMove};
+    root.HeatMap={create,layout,shade,change,dailySnapshot,dailyMove,indexWeights,shareLink};
 })(typeof window==='undefined'?module.exports:window);

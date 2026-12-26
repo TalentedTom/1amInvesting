@@ -44,6 +44,9 @@ BARE_TO_YAHOO = {
 
 def yahoo_candidates(xlsx_ticker: str):
     """Yield Yahoo-side spellings to try for a ticker stored in data.js."""
+    if xlsx_ticker == "ABBN":
+        yield "ABBN.SW"  # ABB's model targets are CHF per Swiss share.
+        return
     yield xlsx_ticker  # most tickers match Yahoo as-is
     swaps = [
         (".SSE", ".SS"),

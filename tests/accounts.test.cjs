@@ -25,7 +25,7 @@ test('production feed includes native-currency model changes and ticker-specific
 test('email stays in the selected language and carries a tokenized sign-in-free unsubscribe',()=>{
     const body=message({email:'test@example.invalid',locale:'zh-CN',cutoff:'2026-11-27',token:'opaque',
         items:[{ticker:'MU',article:'micron',en:'Up',zh:'基础分上调'}]},'from@example.invalid');
-    assert.match(body.text,/基础分上调/);assert.match(body.text,/lang=zh-CN#micron/);
+    assert.match(body.text,/基础分上调/);assert.match(body.text,/lang=zh-CN&utm_source=watchlist&utm_medium=email&utm_campaign=starred_updates#micron/);
     assert.match(body.text,/#unsubscribe=opaque/);assert.deepEqual(body.to,['test@example.invalid']);
 });
 test('a provider error keeps the job pending and provides a stable retry key',async()=>{

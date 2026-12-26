@@ -63,6 +63,33 @@ test('Missing quotes stay distinct from flat returns, language reverses the colo
     }
 });
 
+test('Each index uses one complete, non-regressing set of weights or its saved fallback', () => {
+    const items=[{issuer:'AAPL'}, {issuer:'BRK.B'}];
+    const feed={asOf:'2026-12-24',changes:{AAPL:0,'BRK.B':2},caps:{AAPL:9,'BRK.B':3}};
+    const check=window.HeatMap.indexWeights;
+    assert.equal(check(items,feed,'2026-12-22'),feed.caps);
+    assert.equal(check(items,feed,'2026-12-25'),null);
+    assert.equal(check(items,null,''),null);
+    for(const value of [0,-1,null,Infinity,undefined]) {
+        feed.caps.AAPL=value;
+        assert.equal(check(items,feed,''),null);
+        assert.equal(check(items.slice(1),feed,''),feed.caps);
+    }
+});
+
+test('Share links include the selected index, sector, metric and language only', () => {
+    const box={window:{}, URL};
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../heatmap.js'),'utf8'),box);
+    const url=new URL(box.window.HeatMap.shareLink('https://example.com/?report=ABC#personal',
+        {nasdaq:true,language:'zh-CN',starred:new Set(['ABC'])},
+        {metric:'month',sector:'Financials',industry:'Banks',onlyData:true}));
+    assert.equal(url.searchParams.get('heatmap'),'nasdaq100');
+    assert.equal(url.searchParams.get('sector'),'Financials');
+    assert.equal(url.searchParams.get('lang'),'zh-CN');
+    assert.equal(url.searchParams.get('metric'),'month');
+    assert(!url.href.includes('ABC'));
+});
+
 test('Daily tiles use the dated index feed, preserving zero and excluding stale listings', () => {
     const {dailySnapshot,dailyMove}=window.HeatMap;
     const row={ticker:'BRK.B',issuer:'BRK.B'};

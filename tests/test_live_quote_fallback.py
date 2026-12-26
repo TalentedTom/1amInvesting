@@ -19,6 +19,12 @@ class QuoteFallbackTests(unittest.TestCase):
     def ticker(self, fast=None, info=None):
         return SimpleNamespace(fast_info=fast or BrokenFastInfo(), get_info=Mock(return_value=info or {}))
 
+    def test_abbn_uses_swiss_listing(self):
+        ticker = self.ticker(fast=SimpleNamespace(last_price=70, currency="CHF", previous_close=70))
+        yf = SimpleNamespace(Ticker=Mock(return_value=ticker))
+        self.assertEqual(fetch_one(yf, 'ABBN'), (70, 'CHF', 0))
+        yf.Ticker.assert_called_once_with("ABBN.SW")
+
     def test_aaoi_chart_failure_uses_regular_market_quote(self):
         ticker = self.ticker(info={'regularMarketPrice': 107.46, 'currency': 'USD', 'regularMarketPreviousClose': 122.54})
         yf = SimpleNamespace(Ticker=Mock(return_value=ticker))
