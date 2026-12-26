@@ -23,3 +23,49 @@
 #account-dialog .account-panel {padding-top:8px;line-height:1.5}
 #account-dialog .research-tool-header button {font-size:1.4rem}
 html:has(#account-dialog[open]) {overflow:hidden}
+
+/* Owner analytics shares the account dialog, theme and mobile scrolling. */
+.account-panel #traffic-open {color:var(--accent);font-weight:650}
+#account-dialog.traffic-active {width:min(48rem,calc(100% - 20px));max-width:48rem}
+.account-page main.traffic-active {max-width:48rem}
+.traffic-active .account-panel > :not(#traffic) {display:none!important}
+#traffic {font:500 .92rem/1.45 system-ui,sans-serif;color:var(--text-primary);font-variant-numeric:tabular-nums}
+#traffic .traffic-title {font-size:1.45rem;letter-spacing:-.03em;margin:16px 0 0}
+#traffic h3 {font:650 .95rem/1.4 system-ui,sans-serif;margin:0 0 10px}
+#traffic .traffic-note,#traffic .traffic-date {display:block;font-size:.8rem;color:var(--text-secondary);margin:5px 0 14px}
+.traffic-controls,.traffic-period {display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.traffic-period {padding:3px;border:1px solid var(--border);border-radius:12px}
+#traffic button {font-size:.84rem;font-weight:600;border:0;padding:6px 10px;color:var(--accent);min-height:38px}
+#traffic .traffic-period button {color:var(--text-secondary)}
+#traffic .traffic-period button[aria-pressed=true] {background:#2359bc;color:white}
+#traffic button:hover {box-shadow:0 0 0 1px var(--accent) inset}
+.traffic-stats,.traffic-grid {display:grid;gap:12px;margin:12px 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.traffic-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.traffic-stat,.traffic-trend,.traffic-list {border:1px solid var(--border);border-radius:12px;padding:14px;min-width:0}
+#traffic .bots {--series:#4686ee}
+#traffic .refs {--series:#0caa91}
+#traffic .search {--series:#aa80de}
+.traffic-stat {font-size:.85rem;color:var(--text-secondary);border-top:3px solid var(--series)}
+.traffic-stat strong {display:block;color:var(--text-primary);font-size:1.7rem;letter-spacing:-.03em;margin-top:2px;overflow-wrap:anywhere}
+.traffic-bars {display:flex;align-items:stretch;height:90px;border-bottom:1px solid var(--border)}
+#traffic .traffic-bars button {border-radius:3px;min-width:0;padding:0;flex:1;display:flex;flex-direction:column-reverse;align-items:center;background:transparent}
+.traffic-bars span {width:85%;max-width:42px;background:var(--series);pointer-events:none}
+#traffic .traffic-date {margin:10px 0 0}
+.traffic-rows {max-height:15rem;overflow:auto;padding-right:5px}
+.traffic-row {position:relative;display:flex;justify-content:space-between;gap:6px;padding:8px 0;align-items:center;font-size:.87rem}
+.traffic-name {overflow-wrap:anywhere}
+.traffic-name small {display:block;font-size:.76rem;color:var(--text-secondary)}
+.traffic-line {position:absolute;inset:auto auto 0 0;height:2px;border-radius:2px;background:var(--series,var(--accent));opacity:.8}
+#traffic .traffic-empty {padding:20px 0;text-align:center}
+@media (max-width:620px) {
+    .traffic-grid {grid-template-columns:minmax(0,1fr)}
+    .traffic-stats {gap:5px}
+    .traffic-stat {padding:9px 6px;font-size:.75rem;display:flex;flex-direction:column;justify-content:space-between}
+    .traffic-stat strong {font-size:1.25rem}
+    .traffic-period {order:3;flex-basis:100%}
+    .traffic-period button {flex:1}
+    #traffic button {min-height:44px;padding:6px}
+}
+.traffic-filter {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:650;margin-top:16px}
+.traffic-filter select {min-width:0;max-width:100%;font-size:.85rem}
+#traffic .traffic-controls > button,.account-panel #traffic-open {color:color-mix(in srgb,var(--accent) 60%,var(--text-primary))}
