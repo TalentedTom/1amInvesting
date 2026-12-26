@@ -1,0 +1,124 @@
+/* Research navigation stays separate from the six dashboard views. */
+.hub main .report-trail, .browse-links {
+    display: flex; align-items: center; flex-wrap: wrap;
+    justify-content: flex-start; gap: 4px 22px;
+    margin: 0 0 16px; padding: 0; border: 0;
+    font-size: .875rem; font-weight: 600; color: var(--link);
+}
+.hub main .report-trail a, .browse-links a { padding: 6px 0; }
+.hub main .report-trail a:last-child { margin-left: auto; }
+.hub main .report-trail a:hover, .to-report:hover { text-decoration: underline; }
+.browse-links { margin: 0; }
+.hub main.explore { width: min(1090px, 100% - 2 * var(--edge)); margin-inline: auto; }
+.hub .explore h1 { font-size: clamp(1.7rem,3vw,2.35rem); text-wrap: balance; }
+.explore h2 { font: 600 1.3rem/1.25 var(--font-heading); margin: 26px 0 14px; }
+.explore .lead, .explore p, .explore small { color: var(--text-secondary); }
+.explore .lead { font-size: .95rem; margin: 6px 0 16px; }
+.explore .up, :lang(zh-CN) .explore .down { color: var(--rise); }
+.explore .down, :lang(zh-CN) .explore .up { color: var(--fall); }
+.sector-groups, .sector-list, .pair-links, .pair { display: grid; gap: 12px; }
+.sector-groups { grid-template-columns: repeat(auto-fit,minmax(min(252px,100%),1fr)); }
+.sector-list { grid-template-columns: repeat(auto-fit,minmax(min(330px,100%),1fr)); }
+.sector-groups a, .sector-company, .pair-links a, .pair-stock {
+    border-radius: 12px; background: var(--bg-panel); border: 1px solid var(--border);
+}
+.sector-groups a, .sector-company { padding: 17px; display: flex; flex-direction: column; gap: 10px; }
+.sector-groups a span { margin-top: auto; color: var(--link); font-size: .85rem; }
+.sector-company > div, .stock-name { display: flex; align-items: center; gap: 10px; }
+.sector-company > div > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-secondary); font-size: .88rem; }
+.sector-company p, .business p { font-size: .9rem; text-wrap: pretty; }
+.sector-company .sector-figures {
+    margin-top: auto; border-top: 1px solid var(--border); padding-top: 10px;
+    justify-content: space-between; color: var(--text-secondary); font-size: .75rem;
+}
+.sector-figures b { display: block; color: var(--text-primary); font-size: .91rem; }
+.pair-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 18px; }
+.pair-links a { display: inline-flex; align-items: center; padding: 10px 14px; color: var(--link); font-weight: 600; font-size: .9rem; }
+.pair-links span { font-size: .75rem; color: var(--text-secondary); margin-inline: 7px; }
+:is(.sector-groups a, .sector-company, .pair-links a, .share-options > *, .share-box summary):hover {
+    border-color: var(--accent); background: color-mix(in srgb,var(--accent) 6%,var(--bg-panel));
+}
+.hub .pickers { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; gap: 10px; align-items: end; margin: 19px 0; padding: 0; border: 0; background: transparent; }
+.pickers label, #pair-status, #pair-context { font-size: .83rem; color: var(--text-secondary); }
+.pickers select, .pickers button, .share-options > *, .share-box summary {
+    border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-primary);
+    font: 600 .92rem var(--font-body); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer;
+}
+.pickers select {
+    appearance: none; -webkit-appearance: none; border-radius: 10px;
+    margin-top: 6px; width: 100%; text-overflow: ellipsis; font-size: 1rem;
+    padding-right: 30px; background-color: var(--bg-panel);
+    background-image: linear-gradient(45deg,transparent 50%,var(--text-secondary) 50%),
+                      linear-gradient(135deg,var(--text-secondary) 50%,transparent 50%);
+    background-position: right 16px center, right 11px center;
+    background-size: 5px 5px; background-repeat: no-repeat;
+}
+.pickers option { background: var(--bg-panel); color: var(--text-primary); }
+.pickers button { padding-inline: 24px; color: white; background: #1957c4; }
+.pickers button:hover { background: #12459e; }
+.pair { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 14px; }
+.pair-stock { display: grid; grid-template-rows: subgrid; grid-row: span 5; padding: 20px; min-width: 0; overflow-wrap: anywhere; }
+.pair-stock > div { min-width: 0; }
+.pair-stock .stock-name { font: 600 1.45rem var(--font-heading); color: var(--link); }
+.pair-stock h2 { font-size: 1.05rem; margin: 12px 0 6px; }
+.pair-stock > div:first-child p, .pair-stock small { font-size: .8rem; }
+.pair-stats { margin: 14px 0; }
+.pair-stat, .pair-stock li:not([hidden]) {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 9px 0; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums;
+}
+.pair-stat span, .pair-stock li span { color: var(--text-secondary); font-size: .875rem; }
+.pair-stat:first-child b { color: var(--link); font-size: 1.2rem; }
+.business .to-report { display: inline-block; color: var(--link); padding: 10px 0; font-weight: 600; font-size: .92rem; }
+.pair-stock h3 { margin: 8px 0; font: 600 1.12rem var(--font-heading); }
+.pair-stock .story { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--border); font-size: .88rem; }
+.pair-stock .story span:first-child { color: var(--text-secondary); }
+.pair-stock .story strong { font-size: 1.1rem; color: var(--link); }
+#pair-context { margin-top: 14px; }
+#feed-dates:not(:empty) { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 12px; color: var(--text-secondary); font-size: .78rem; }
+.pair-stock li[hidden], .pair-stock div[hidden] { display: none; }
+.pair-stock > div:last-child { grid-row: 5; }
+.pair-stock .story strong.gain, :lang(zh-CN) .pair-stock .story strong.loss { color: var(--rise); }
+.pair-stock .story strong.loss, :lang(zh-CN) .pair-stock .story strong.gain { color: var(--fall); }
+.pair:empty, .pair:empty + #pair-context, .share-options [hidden], .share-box input[hidden] { display: none; }
+.share-box summary { display: inline-flex; align-items: center; gap: 7px; color: var(--link); list-style: none; }
+.share-box summary::-webkit-details-marker { display: none; }
+.share-box[open] { flex: 1 0 100%; width: 100%; }
+.share-box[open] summary { border-color: var(--accent); }
+.share-content { max-width: 600px; margin-top: 12px; }
+.share-content img { display: block; width: 100%; height: auto; border-radius: 10px; }
+.share-options { display: flex; margin: 10px 0 4px; gap: 8px; flex-wrap: wrap; }
+.hub .share-options > * { display: inline-flex; align-items: center; color: var(--link); padding: 9px 13px; font-size: .88rem; }
+.hub .share-options [hidden] { display: none; }
+.share-box input { width: 100%; }
+.share-box [role=status] { font-size: .85rem; color: var(--link); }
+.week-tools { margin-block: 12px; }
+@media(max-width:720px) {
+    .hub main .report-trail, .browse-links { font-size: .8rem; gap: 4px 14px; }
+    .hub main .report-trail { margin-bottom: 12px; justify-content: space-between; gap: 4px 8px; }
+    .hub main .report-trail a:last-child { margin-left: 0; }
+    .hub .pickers { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .pickers select { padding-left: 9px; }
+    .pickers button { grid-column: 1/-1; }
+    .pair { column-gap: 8px; }
+    .pair-stock { padding: 12px; }
+    .stock-name { gap: 6px; }
+    .pair-stock .stock-name { font-size: 1.05rem; }
+    .pair-stock h2, .pair-stock h3 { font-size: .94rem; }
+    .pair-stock .issuer-logo { width: 26px; height: 26px; }
+    .pair-stat, .pair-stock li:not([hidden]) { flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 0; }
+    .pair-stat span, .pair-stock li span { font-size: .76rem; }
+    .pair-stat:first-child b { font-size: 1.08rem; }
+    .pair-stock p, .pair-stock .story, .business .to-report { font-size: .83rem; }
+    .pair-links a { padding-inline: 10px; font-size: .82rem; }
+    .share-box summary { padding: 10px; font-size: .875rem; }
+    .sector-company { padding: 14px; }
+}
+@media(max-width:379px) {
+    .hub main .report-trail { font-size: .73rem; }
+    .pair-stock { padding: 9px; }
+    .pair-stock .issuer-logo { display: none; }
+    .sector-figures b { font-size: .8rem; }
+    .sector-company .sector-figures { flex-wrap: wrap; gap: 5px; }
+    .sector-figures small { flex-basis: 100%; }
+}

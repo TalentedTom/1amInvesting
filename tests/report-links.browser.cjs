@@ -44,7 +44,7 @@ async function readerHidden(page) {
         });
         const preview = await context.request.get(base + '/r/sive.st/');
         const previewHtml = await preview.text();
-        assert.match(previewHtml, /name="twitter:card" content="summary"/);
+        assert.match(previewHtml, /name="twitter:card" content="summary_large_image"/);
         assert.match(previewHtml, /property="og:title" content="Sivers Semiconductors \(SIVE.ST\)/);
         assert.match(previewHtml, /\/r\/SIVE.ST\/cover.png\?v=/);
         await page.goto(base + '/r/sive.st/', {waitUntil:'domcontentloaded'});

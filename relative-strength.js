@@ -509,5 +509,5 @@
         function setDark(value) { dark = value; renderChart(); }
         return {refresh, refreshScores, hide, open, setDark};
     }
-    root.RelativeStrength = {create, rank, formatMove};
+    root.RelativeStrength = {create, rank, formatMove, scoreSet};
 })(typeof window === 'undefined' ? module.exports : window);

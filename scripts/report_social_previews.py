@@ -134,9 +134,11 @@ def generate_all(repo, manifest):
         localized = folder / "zh" / "index.html"
         if localized.exists() and MARKER in localized.read_text(encoding="utf-8"):
             localized.unlink()
+            (localized.parent / "graphic.png").unlink(missing_ok=True)
             if not any(localized.parent.iterdir()):
                 localized.parent.rmdir()
         page.unlink()
+        (folder / "graphic.png").unlink(missing_ok=True)
         cover = folder / "cover.png"
         if cover.is_file():
             cover.unlink()

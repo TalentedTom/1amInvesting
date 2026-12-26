@@ -86,20 +86,33 @@ def hub(icons, path, zh, body):
     weekly = bilingual("/weekly/",zh)
     library = path == "/research/"
     profile_style = ""
+    sectors = bilingual("/research/sectors/",zh)
+    compare = bilingual("/research/compare/",zh)
     if path.startswith("/r/"):
+        compare += "?a="+path.split("/")[2]
+    shortcuts = f'<a href="{sectors}">{pick("Sectors","行业研究")}</a><a href="{compare}">{pick("Compare","股票对比")}</a>'
+    if path.startswith("/research/") and not library:
+        section = "explore"
+        heading = f'<nav class="report-trail" aria-label="{pick("Research","研究")}"><a href="{directory}">← {pick("Library","研究库")}</a>{shortcuts}<a href="{weekly}">{pick("Weekly","每周回顾")}</a></nav>'
+        if path.startswith("/research/compare/"):
+            profile_style = ('<script src="/relative-strength.js" defer></script>'
+                             '<script src="/market-caps.js" defer></script>'
+                             '<script src="/research-compare.js" defer></script>')
+    elif path.startswith("/r/"):
         section = "profile"
         profile_style = '<link rel="stylesheet" href="/research.css">\n'
         heading = f"""<nav class="report-trail" aria-label="{pick("Research","研究")}">
-<a href="{directory}">← {pick("Research library","公司研究")}</a>
-<a href="{weekly}">{pick("What changed this week","本周估值变化")} →</a></nav>"""
+<a href="{directory}">← {pick("Library","研究库")}</a>{shortcuts}
+<a href="{weekly}">{pick("Weekly","每周回顾")} →</a></nav>"""
     else:
         section = "reports" if library else "roundup"
         other = pick("What changed this week","本周估值变化") if library else pick("Research library","公司研究")
         heading = f"""<div class="hub-heading"><h1>{pick("Research library","公司研究") if library else pick("What changed this week","本周估值变化")}</h1>
-<a href="{weekly if library else directory}">{other} <span aria-hidden="true">→</span></a></div>"""
+<div class="browse-links">{shortcuts}<a href="{weekly if library else directory}">{other} <span aria-hidden="true">→</span></a></div></div>"""
     return f"""<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/research-hub.css">
+<link rel="stylesheet" href="/research-explore.css">
 {profile_style}<script src="/research-hub.js" defer></script>
 </head><body class="light-mode">
 <script>try{{if(localStorage.getItem("theme")==="dark")document.body.classList.remove("light-mode")}}catch(_){{}}</script>
@@ -132,6 +145,10 @@ def page(path, zh, title, description, body, image="/assets/og-card.png", versio
     kind = "article" if version else "website"
     size = ('<meta property="og:image:width" content="600"><meta property="og:image:height" content="600">'
             if version else "")
+    wide = "/graphic.png?v=" in image
+    if wide:
+        size = ('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                f'<meta property="og:image:alt" content="{e(title)}"><meta name="twitter:image:alt" content="{e(title)}">')
     head = f'''<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8">
@@ -148,7 +165,7 @@ def page(path, zh, title, description, body, image="/assets/og-card.png", versio
 <meta property="og:url" content="{e(canonical)}">
 <meta property="og:image" content="{URL}{e(image)}">
 {size}
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="{'summary_large_image' if wide else 'summary'}">
 <meta name="twitter:title" content="{e(title)}">
 <meta name="twitter:description" content="{e(description)}">
 <meta name="twitter:image" content="{URL}{e(image)}">
@@ -213,6 +230,65 @@ def event(row, zh):
             f'<span>{e(text or row["brief"])} ↗</span></a>')
 
 
+def share_panel(zh, image, label, action=None):
+    pick = lambda en,cn: cn if zh else en
+    download = (f'<a class="save-chart" href="{e(image)}" download="{e(label)}.png">'
+                f'{pick("Save image","保存图片")}</a>') if image else ""
+    preview = (f'<img src="{e(image)}" width="1200" height="630" alt="{e(label)}" loading="lazy">') if image else ""
+    return f'''<details class="share-box">
+<summary><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V3m-5 5 5-5 5 5M5 12H3v9h18v-9h-2"/></svg>{action or pick("Share","分享")}</summary>
+<div class="share-content">{preview}<div class="share-options">
+<button type="button" data-native hidden>{pick("Share via…","系统分享…")}</button>
+<button type="button" data-copy>{pick("Copy link","复制链接")}</button>
+{download}<a data-social="x" target="_blank" rel="noopener noreferrer">X</a>
+<a data-social="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+<a data-social="email">{pick("Email","电子邮件")}</a></div>
+<span role="status"></span><input readonly hidden aria-label="{pick("Page link","页面链接")}"></div></details>'''
+
+
+def company_chart(repo, ticker, zh, company, summary, currency, points, date, model_date):
+    from research_graphics import render
+    if not currency:
+        points = []
+    # Six published quarters ending at the comparison horizon where available.
+    cutoff = next((i+1 for i,(q,_) in enumerate(points) if q=="Q1 2028"),len(points))
+    series = [(q[3:]+"年Q"+q[1] if zh else q,n,money(n)) for q,n in points[max(cutoff-6,0):cutoff]]
+    if not series and not summary:
+        return ""
+    label = ("季度估值" if zh else "Quarterly valuation") if series else ("公司研究" if zh else "Company research")
+    date_title = ("模型日期" if zh else "Model date") if model_date else ("报告文件更新" if zh else "Report file updated")
+    stamp = date_title+"  "+date if date else ""
+    file = f"r/{ticker}/"+("zh/" if zh else "")+"graphic.png"
+    sig = render(repo/file,zh,"company",label,stamp,ticker,company,summary if not series else "",currency,series)
+    return f"/{file}?v={sig}"
+
+
+def weekly_chart(repo, zh, chosen, start, end):
+    from research_graphics import render
+    groups = []
+    for sign in (True,False):
+        entries = []
+        for x in chosen:
+            if x["positive"] != sign:
+                continue
+            metric = x["metric"]
+            q = re.search(r"Q([1-4])[ ’'/-]*(?:20)?(\d\d)",metric)
+            if not q or "target" not in metric.lower():
+                continue
+            when = f"20{q[2]}年Q{q[1]}" if zh else f"Q{q[1]} 20{q[2]}"
+            change = x["change"]
+            if zh:
+                change = change.replace("about ", "约").replace("less than ", "低于")
+            entries.append((x["ticker"],when,change))
+        groups.append(entries[:3])
+    if not any(groups):
+        return ""
+    label = "本周模型目标价调整" if zh else "Weekly model target revisions"
+    file = bilingual("weekly/",zh)+"graphic.png"
+    sig = render(repo/file,zh,"week",label,f"{start} – {end} ET",groups)
+    return f"/{file}?v={sig}"
+
+
 class Library:
     def __init__(self, repo, manifest, rows):
         self.repo, self.manifest, self.rows = repo, manifest, rows
@@ -229,6 +305,8 @@ class Library:
             self.latest.setdefault(item["ticker"],item)
         self.listing = {}
         self.logos = js(repo,"company-logos")
+        from research_explore import Explore
+        self.explore = Explore(self,index)
         self.sitemap = {"/", "/research/", "/research/zh/", "/weekly/", "/weekly/zh/"}
 
     def profile(self, ticker, company, entry, zh):
@@ -263,10 +341,14 @@ class Library:
         title = f"{company}（{ticker}）| 1amInvesting 研究报告" if zh else f"{company} ({ticker}) | 1amInvesting Research"
         target = "/?report="+quote(ticker,safe="")+("&amp;lang=zh-CN" if zh else "&amp;lang=en")
         image = path+"cover.png?v="+version
+        points = [(k,v) for k,v in sorted(targets.items(),key=lambda pair:pair[0][3:]+pair[0][1])
+                  if money(v)!="—"]
+        graphic = company_chart(self.repo,ticker,zh,company,summary,currency,points,stamp,model_date)
+        share = share_panel(zh,graphic,ticker+("-zh" if zh else "")+"-research")
         intro = f'''<section class="hero"><div><div class="meta"><b>{e(ticker)}</b>{' · '+e(industry) if industry else ''}</div>
 <h1>{e(company)}</h1><p class="dek">{e(summary)}</p><p class="meta">{date_tag}</p>
 <div class="buttons"><a class="primary" href="{target}">{pick("Read full report","阅读完整报告")} ↗</a>
-<a href="/deep-dives/{quote(ticker)}.pdf?v={version}">{pick("Open PDF","查看 PDF")}</a></div></div>
+<a href="/deep-dives/{quote(ticker)}.pdf?v={version}">{pick("Open PDF","查看 PDF")}</a>{share}</div></div>
 <a href="{target}" class="cover"><img alt="{e(company)} {pick('report cover','报告封面')}" src="{image}" width="600" height="600"></a></section>'''
         latest = self.latest.get(ticker)
         notes = ""
@@ -286,8 +368,6 @@ class Library:
         if case_versions.get(ticker) == version:
             notes += '<section><h2>'+pick("What to watch","关注重点")+'</h2><p>'+e(cases[ticker][zh])+'</p></section>'
         chart = ""
-        points = [(k,v) for k,v in sorted(targets.items(),key=lambda pair:pair[0][3:]+pair[0][1])
-                  if money(v)!="—"]
         if currency and points:
             numbers = [v for _,v in points]
             first, last = points[0], points[-1]
@@ -310,8 +390,10 @@ class Library:
             chart += '</section>'
         elif not notes:
             notes = '<section><h2>'+pick('Research notes','研究要点')+'</h2><p>'+pick("See the full report for the assumptions, evidence and risks behind the analysis.","完整报告列出了分析所依据的假设、证据和风险。")+'</p></section>'
-        links = self.related(ticker,zh)
-        return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,image,version,icons=self.icons)
+        links = self.explore.company(ticker,zh,company,summary,currency,points,stamp,model_date,
+                                     standalone.get("reference") if standalone else None)
+        links += self.related(ticker,zh)
+        return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,graphic or image,version,icons=self.icons)
 
     def related(self,t,zh):
         peers = [k for k in sorted(self.manifest) if k!=t and t in self.industry and self.industry.get(k)==self.industry[t]]
@@ -343,6 +425,7 @@ class Library:
             put(self.repo/bilingual("research/",zh)/"index.html",
                 page("/research/",zh,heading+" | 1amInvesting",desc,content,icons=self.icons))
             self.roundup(zh)
+        self.explore.finish()
         urls = sorted(self.sitemap)
         body = "".join(f'<url><loc>{e(URL+u)}</loc></url>\n' for u in urls)
         put(self.repo/"sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+body+'</urlset>\n')
@@ -357,6 +440,7 @@ class Library:
         desc = pick("The five largest model target revisions by absolute percentage, one per stock.",
                     "按模型目标价单次调整幅度的绝对值排名，每只股票只列一次。")
         content = ''
+        graphic = ''
         if end:
             friday = end+timedelta(days=(4-end.weekday())%7)
             start = friday-timedelta(days=6)
@@ -364,7 +448,10 @@ class Library:
             top={}
             for x in sorted(window,key=lambda x:-x["weight"]):
                 top.setdefault(x["ticker"],x)
-            content = (f'<div class="summary"><span>{start} – {friday} · {pick("Toronto","多伦多")}</span>'
+            graphic = weekly_chart(self.repo,zh,top.values(),start,friday)
+            action = pick("Share weekly graphic","分享本周图表") if graphic else None
+            actions = share_panel(zh,graphic,"1am-"+str(friday)+("-zh" if zh else ""),action)
+            content = (f'<div class="week-tools">{actions}</div><div class="summary"><span>{start} – {friday} · {pick("Toronto","多伦多")}</span>'
                        f'<span>{desc}</span></div><div class="revisions">')
             for t,x in list(top.items())[:5]:
                 title=f'{self.logo(t)}<b>{e(t)}</b>'
@@ -375,4 +462,4 @@ class Library:
             content += '</div>'
         else:
             content += '<p>'+pick("No completed week of published revisions yet.","暂无完整一周的公开调整记录。")+'</p>'
-        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,icons=self.icons))
+        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,graphic or "/assets/og-card.png",icons=self.icons))
