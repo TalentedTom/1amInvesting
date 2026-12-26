@@ -8,8 +8,9 @@ import re
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
+from research_discovery import URL, Discovery, head_links, revision
+
 ET = ZoneInfo("America/Toronto")
-URL = "https://www.1aminvesting.com"
 MARK = "<!-- Generated report share page. -->"
 
 
@@ -138,7 +139,7 @@ def hub(icons, path, zh, body):
 """
 
 
-def page(path, zh, title, description, body, image="/assets/og-card.png", version=None, *, icons):
+def page(path, zh, title, description, body, image="/assets/og-card.png", version=None, *, icons, report=None, members=None, comparison=False):
     lang = "zh-CN" if zh else "en"
     canonical = URL + bilingual(path, zh)
     meta = f'<meta name="report-version" content="{e(version)}">' if version else ""
@@ -158,7 +159,7 @@ def page(path, zh, title, description, body, image="/assets/og-card.png", versio
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
 <link rel="canonical" href="{e(canonical)}">
-{paths(path, zh)}<meta property="og:type" content="{kind}">
+{paths(path, zh)}{head_links(canonical, zh, title, description, image, report, members, comparison)}<meta property="og:type" content="{kind}">
 <meta property="og:site_name" content="1amInvesting">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(description)}">
@@ -201,7 +202,7 @@ def headlines(repo):
             if not re.search(r'model target|ceiling|valuation|price target',metric,re.I):
                 continue
             out.append(dict(day=day, stamp=posted[key], ticker=ticker, change=change, metric=metric,
-                            key=key, brief=brief, zh=catalog.get(' '.join(brief.split())),
+                            key=key, metric_zh=metric_zh(metric), brief=brief, zh=catalog.get(' '.join(brief.split())),
                             weight=float(n[2]), positive=n[1]=="+"))
     return sorted(out,key=lambda x:x["stamp"],reverse=True)
 
@@ -216,12 +217,14 @@ def quarter(q, zh):
     return q[3:]+" 年第"+q[1]+"季度" if zh else q
 
 
+def metric_zh(metric):
+    m = re.search(r"Q([1-4])[ ’'/-]*(?:20)?(\d\d)",metric)
+    return (f"20{m[2]} 年第{m[1]}季度" if m else "")+"模型目标价调整"
+
+
 def event(row, zh):
     text = row["zh"] if zh else row["brief"]
-    metric = row['metric']
-    if zh:
-        m = re.search(r"Q([1-4])[ ’'/-]*(?:20)?(\d\d)",metric)
-        metric = (f"20{m[2]} 年第{m[1]}季度" if m else "")+"模型目标价调整"
+    metric = row['metric_zh'] if zh else row['metric']
     tone = "gain" if row["positive"] else "loss"
     lang = "zh-CN" if zh else "en"
     return (f'<a class="story" href="/?lang={lang}#{e(row["key"])}">'
@@ -293,6 +296,7 @@ class Library:
     def __init__(self, repo, manifest, rows):
         self.repo, self.manifest, self.rows = repo, manifest, rows
         self.icons = site_icons(repo)
+        self.discovery = Discovery()
         self.descriptions = js(repo,"company-descriptions")
         self.snap = js(repo,"model-snapshots")
         index = js(repo,"sp500-data")
@@ -351,6 +355,10 @@ class Library:
 <a href="/deep-dives/{quote(ticker)}.pdf?v={version}">{pick("Open PDF","查看 PDF")}</a>{share}</div></div>
 <a href="{target}" class="cover"><img alt="{e(company)} {pick('report cover','报告封面')}" src="{image}" width="600" height="600"></a></section>'''
         latest = self.latest.get(ticker)
+        # Share the rounded values displayed by the page, including negative targets.
+        public_targets = [{"quarter":q, "value":float(money(n).replace(",",""))} for q,n in points]
+        report = self.discovery.record(ticker,zh,company,summary,version,model_date,
+                                       stamp if not model_date else None,currency,public_targets,latest)
         notes = ""
         if latest:
             notes = "<section><h2>"+pick("Latest published revision","最近一次公开调整")+"</h2>"+event(latest,zh)+"</section>"
@@ -393,7 +401,7 @@ class Library:
         links = self.explore.company(ticker,zh,company,summary,currency,points,stamp,model_date,
                                      standalone.get("reference") if standalone else None)
         links += self.related(ticker,zh)
-        return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,graphic or image,version,icons=self.icons)
+        return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,graphic or image,version,icons=self.icons,report=report)
 
     def related(self,t,zh):
         peers = [k for k in sorted(self.manifest) if k!=t and t in self.industry and self.industry.get(k)==self.industry[t]]
@@ -413,7 +421,9 @@ class Library:
             desc = pick("Find a stock by company name or ticker, then explore its model targets and original research.",
                         "按公司名称或股票代码查找研究报告，查看模型目标价与完整分析。")
             items = []
+            members = []
             for t in sorted(self.manifest):
+                members.append((t+" · "+self.listing[t,zh],bilingual("/r/"+t+"/",zh)))
                 label = self.listing[t,zh]
                 items.append(f'<a href="{bilingual("/r/"+t+"/",zh)}" data-alias="{e(self.listing[t,not zh])}">'
                              f'{self.logo(t)}<span class="company"><b>{e(t)}</b><span>{e(label)}</span></span></a>')
@@ -423,9 +433,10 @@ class Library:
 <div class="directory">{"".join(items)}</div>
 <p id="no-results" hidden>{pick("No reports match. Try another company or ticker.","没有匹配的研究报告，请尝试其他公司名称或股票代码。")}</p>'''
             put(self.repo/bilingual("research/",zh)/"index.html",
-                page("/research/",zh,heading+" | 1amInvesting",desc,content,icons=self.icons))
+                page("/research/",zh,heading+" | 1amInvesting",desc,content,icons=self.icons,members=members))
             self.roundup(zh)
         self.explore.finish()
+        self.discovery.finish(self,put)
         urls = sorted(self.sitemap)
         body = "".join(f'<url><loc>{e(URL+u)}</loc></url>\n' for u in urls)
         put(self.repo/"sitemap.xml",'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+body+'</urlset>\n')
@@ -441,6 +452,7 @@ class Library:
                     "按模型目标价单次调整幅度的绝对值排名，每只股票只列一次。")
         content = ''
         graphic = ''
+        members = []
         if end:
             friday = end+timedelta(days=(4-end.weekday())%7)
             start = friday-timedelta(days=6)
@@ -453,7 +465,12 @@ class Library:
             actions = share_panel(zh,graphic,"1am-"+str(friday)+("-zh" if zh else ""),action)
             content = (f'<div class="week-tools">{actions}</div><div class="summary"><span>{start} – {friday} · {pick("Toronto","多伦多")}</span>'
                        f'<span>{desc}</span></div><div class="revisions">')
-            for t,x in list(top.items())[:5]:
+            featured = list(top.items())[:5]
+            self.discovery.week = {
+                "period":{"from":start.isoformat(), "through":friday.isoformat(), "timezone":"America/Toronto"},
+                "revisions":[revision(row) for _,row in featured]}
+            for t,x in featured:
+                members.append((t+" "+x["change"],"/?lang="+("zh-CN" if zh else "en")+"#"+x["key"]))
                 title=f'{self.logo(t)}<b>{e(t)}</b>'
                 if t in self.manifest:
                     title=f'<a href="{bilingual("/r/"+t+"/",zh)}">{self.logo(t)}<span class="company"><b>{e(t)}</b><span>{e(self.listing[t,zh])}</span></span></a>'
@@ -462,4 +479,4 @@ class Library:
             content += '</div>'
         else:
             content += '<p>'+pick("No completed week of published revisions yet.","暂无完整一周的公开调整记录。")+'</p>'
-        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,graphic or "/assets/og-card.png",icons=self.icons))
+        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,graphic or "/assets/og-card.png",icons=self.icons,members=members))

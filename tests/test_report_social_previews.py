@@ -100,6 +100,53 @@ class ReportSocialPreviewTests(unittest.TestCase):
                     link=weekly_chart(repo,zh,entries,date(2026,12,19),date(2026,12,25))
                     self.assertTrue((repo/link.split("?")[0].lstrip("/")).is_file())
 
+    def test_discovery_uses_only_visible_report_fields_and_safe_json(self):
+        import re
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp)
+            title = 'Example </script> & Research'
+            rows = {"en":[{"Ticker":"MU","Name":title,"Base":75,"Port":"private",
+                           "Q1 2028":100.123456,"Q2 2028":-0.04612,"Q3 2028":None,
+                           "Artifact Updated":"2026-12-10 private-model.xlsx"}]}
+            (repo/"data.js").write_text("window.PORTFOLIO_DATA = "+json.dumps(rows)+";")
+            (repo/"model-snapshots.js").write_text('window.MODELS={"MU":[{"inputs":{"currency":"USD"}}]};')
+            manifest = {"MU":{"format":"pdf","version":"a"*16}}
+            with patch.object(previews,"_render_cover") as render:
+                render.side_effect = lambda pdf,path,*args: path.write_bytes(b"cover")
+                previews.generate_all(repo,manifest)
+                raw=(repo/"research/stocks/mu.json").read_text("utf8")
+                record=json.loads(raw)
+                self.assertNotIn("private",raw)
+                self.assertEqual(record["model_date"],"2026-12-10")
+                self.assertIsNone(record["report_file_date"])
+                self.assertEqual(record["targets"],[{"quarter":"Q1 2028","value":100.12},
+                                                    {"quarter":"Q2 2028","value":-0.0461}])
+                for lang, suffix in [("en",""),("zh-CN","zh/")]:
+                    body=(repo/"r/MU"/suffix/"index.html").read_text("utf8")
+                    schema=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',body)[1])
+                    self.assertEqual(schema["url"],record["pages"][lang])
+                    self.assertEqual(schema["inLanguage"],lang)
+                    self.assertEqual(schema["mainEntity"]["about"]["name"],title)
+                    self.assertEqual(schema["mainEntity"]["encoding"]["contentUrl"],record["pdf"])
+                previews.generate_all(repo, {})
+                self.assertFalse((repo/"research/stocks/mu.json").exists())
+                self.assertEqual(json.loads((repo/"research/catalog.json").read_bytes())["companies"],[])
+
+    def test_revision_links_preserve_qualifiers_and_posting_times(self):
+        from xml.etree import ElementTree as ET
+        from research_discovery import rss,revision
+        row = dict(ticker="MU",change="≈−1.7%",stamp="2026-12-18T13:39:09Z",
+                   metric="Q4’27 model target revision",metric_zh="2027 年第4季度模型目标价调整",
+                   key="public-revision",brief="A & B",zh="假设成本上升。")
+        for zh in [False,True]:
+            feed=ET.fromstring(rss([row],zh))
+            item=feed.find("./channel/item")
+            self.assertIn(row["change"],item.findtext("title"))
+            self.assertEqual(item.findtext("link"),revision(row)["source"]["zh-CN" if zh else "en"])
+            self.assertIn("13:39:09 GMT",item.findtext("pubDate"))
+        row["zh"]=None
+        self.assertIsNone(ET.fromstring(rss([row],True)).find("./channel/item"))
+
     def test_unmanaged_page_and_unsafe_tickers_are_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             repo = Path(temp)

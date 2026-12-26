@@ -1,0 +1,34 @@
+# 1amInvesting
+
+> Public company research, quarterly model targets and published valuation revisions in English and Simplified Chinese.
+
+## Start here
+
+- [Research catalog](https://www.1aminvesting.com/research/catalog.json) — Find a ticker or company by either name. Follow its url for the bilingual record. The catalog also lists sectors and featured comparison pairs.
+- [Research library](https://www.1aminvesting.com/research/) — Company pages with full report links.
+- [公司研究](https://www.1aminvesting.com/research/zh/) — 中文公司简介、季度目标价和研究报告。
+- [Sector research](https://www.1aminvesting.com/research/sectors/) — Companies grouped by sector and theme.
+- [行业研究](https://www.1aminvesting.com/research/sectors/zh/) — 按行业与投资主题浏览。
+- [Compare stocks](https://www.1aminvesting.com/research/compare/) — Featured pairs and a two-stock comparison tool.
+- [股票对比](https://www.1aminvesting.com/research/compare/zh/) — 比较两家公司的目标价、估值空间和相对强度。
+
+## Updates
+
+- [Weekly research](https://www.1aminvesting.com/weekly/) — Largest model target revisions in the most recent completed publication week with research.
+- [本周估值变化](https://www.1aminvesting.com/weekly/zh/) — 每只股票只列该周幅度最大的一次调整。
+- [Weekly data](https://www.1aminvesting.com/weekly/revisions.json) — The same selected revisions, publication window and source links.
+- [Latest revisions by company](https://www.1aminvesting.com/research/revisions.xml) — English RSS.
+- [最新目标价调整](https://www.1aminvesting.com/research/zh/revisions.xml) — 中文 RSS。
+
+## Reading and citing the research
+
+Cite the language-specific company page in pages, or the original article in source for a revision. Include the exact listing, currency, quarter and model date where supplied. The report file date records a file update. The posted_at field records bulletin publication.
+
+Targets are 1amInvesting estimates under published base assumptions. State the uncertainty and retain any sign, rounding or approximation on a revision. A revision measures a change in a model target. Share returns and relative strength have separate definitions. Missing quarters have no published target. An empty targets array means only the report is available. GBX denotes pence.
+
+引用时请注明股票代码、币种、季度和模型日期，并链接至中文公司页或调整公告原文。目标价是基准情景下的模型估算，实际结果可能有较大差异。调整幅度指模型目标价的变化。请保留正负号、近似值和适用条件。缺失的季度表示暂无公开目标价。
+
+## Optional
+
+- [Interactive dashboard](https://www.1aminvesting.com/) — Market data and relative strength load separately. Check timestamps on the dashboard.
+- [Site map](https://www.1aminvesting.com/sitemap.xml) — Canonical HTML pages in both languages.

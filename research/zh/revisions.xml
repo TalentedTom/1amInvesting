@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>1amInvesting · 模型目标价调整</title>
+    <link>https://www.1aminvesting.com/research/zh/</link>
+    <language>zh-CN</language>
+    <description>按发表时间排列的每家公司最近一次模型目标价调整。</description>
+    <atom:link href="https://www.1aminvesting.com/research/zh/revisions.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>ANT −40% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/ANT</guid>
+      <pubDate>Wed, 23 Dec 2026 00:19:59 GMT</pubDate>
+      <description>我们将预期销售额的估值倍数从 10 倍降至 6 倍。</description>
+    </item>
+    <item>
+      <title>AEHR −33% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/AEHR</guid>
+      <pubDate>Wed, 23 Dec 2026 00:19:59 GMT</pubDate>
+      <description>我们将营业利润的估值倍数从 30 倍降至 20 倍。</description>
+    </item>
+    <item>
+      <title>LITE −12% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/LITE</guid>
+      <pubDate>Wed, 23 Dec 2026 00:19:59 GMT</pubDate>
+      <description>在交易完成的情景下，我们调低了 Marvell 利润的估值倍数。</description>
+    </item>
+    <item>
+      <title>CRDO −26.97% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-stronger-cable-sales-still-leave-credo-with-a-lower-forecast-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-stronger-cable-sales-still-leave-credo-with-a-lower-forecast-20261222/CRDO</guid>
+      <pubDate>Tue, 22 Dec 2026 23:41:39 GMT</pubDate>
+      <description>我们将估值倍数从 25 倍调至 20 倍，并下调了利润预期。</description>
+    </item>
+    <item>
+      <title>SIVE.ST +0.30% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#what-wt-s-first-laser-order-means-for-sivers-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#what-wt-s-first-laser-order-means-for-sivers-20261222/SIVE.ST</guid>
+      <pubDate>Tue, 22 Dec 2026 23:41:39 GMT</pubDate>
+      <description>扣除模型中已计入的采购额后，文晔的首笔激光器订单仍让我们上调了销售预期。</description>
+    </item>
+    <item>
+      <title>STM +2.12% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-st-s-aws-laser-deal-matters-more-in-2028-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-st-s-aws-laser-deal-matters-more-in-2028-20261222/STM</guid>
+      <pubDate>Tue, 22 Dec 2026 23:41:39 GMT</pubDate>
+      <description>预计 AWS 的激光器订单将从 2027 年开始贡献收入，2028 年贡献更大。</description>
+    </item>
+    <item>
+      <title>SHMD ≈−14% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-schmid-s-stronger-order-book-may-take-time-to-lift-earnings-20261221</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-schmid-s-stronger-order-book-may-take-time-to-lift-earnings-20261221/SHMD</guid>
+      <pubDate>Tue, 22 Dec 2026 13:33:23 GMT</pubDate>
+      <description>从接单到交付约需一年，新订单能在 2027 年内转化为销售收入的时间更短。</description>
+    </item>
+    <item>
+      <title>IREN ≈+3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#what-it-would-take-for-iren-to-stay-below-650-million-shares-20261221</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#what-it-would-take-for-iren-to-stay-below-650-million-shares-20261221/IREN</guid>
+      <pubDate>Tue, 22 Dec 2026 13:33:23 GMT</pubDate>
+      <description>按更高的发行价估算，IREN 筹集同样的资金所需增发的股份更少。</description>
+    </item>
+    <item>
+      <title>ORCL −2.17% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#oracle-s-buildout-puts-more-weight-on-customer-payments-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#oracle-s-buildout-puts-more-weight-on-customer-payments-20261220/ORCL</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>我们上调了甲骨文增发股份为数据中心建设融资的概率。</description>
+    </item>
+    <item>
+      <title>3363.TWO −15% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/3363.TWO</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>扩大出货量仍需客户批准，产量爬坡放缓的风险上升。</description>
+    </item>
+    <item>
+      <title>2337.TW ≈−4% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/2337.TW</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>根据 11 月销售情况，我们下调了预期售价和出货量。</description>
+    </item>
+    <item>
+      <title>VICR ≈+6% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/VICR</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>新的授权协议提高了符合条件的产品带来授权费收入的可能性。</description>
+    </item>
+    <item>
+      <title>M7U.DE ≈+6% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/M7U.DE</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>我们预计，设备制造商的重复订单将改善盈利能力。</description>
+    </item>
+    <item>
+      <title>BABA ≈−3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#alibaba-s-chip-supply-sets-the-pace-for-cloud-growth-20261219</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#alibaba-s-chip-supply-sets-the-pace-for-cloud-growth-20261219/BABA</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>算力供应受限拖慢云业务增长，商家支出疲软也给利润带来压力。</description>
+    </item>
+    <item>
+      <title>FORM +1.13% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/FORM</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>内存芯片布局变化可能带来探针卡更换需求。</description>
+    </item>
+    <item>
+      <title>TER +0.25% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/TER</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>工厂更换探针卡时通常仍能沿用现有测试机。</description>
+    </item>
+    <item>
+      <title>688008.SH +0.94% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/688008.SH</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>模型假设服务器将配备更多内存模组。</description>
+    </item>
+    <item>
+      <title>KLAC +0.93% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/KLAC</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>提前交付可能提振检测设备销售，内存成本上升则会挤压利润率。</description>
+    </item>
+    <item>
+      <title>301308.SZ −0.06% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/301308.SZ</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>我们预计2027年初中国消费电子需求将带来压力。</description>
+    </item>
+    <item>
+      <title>MU −1.1% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#micron-beats-guidance-as-flash-shipments-take-longer-to-shift-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#micron-beats-guidance-as-flash-shipments-take-longer-to-shift-20261217/MU</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:09 GMT</pubDate>
+      <description>我们预计2028财年闪存出货量和营业利润将低于此前预期，股份回购可部分缓解影响。</description>
+    </item>
+    <item>
+      <title>ANET +0.6% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216/ANET</guid>
+      <pubDate>Thu, 17 Dec 2026 13:36:41 GMT</pubDate>
+      <description>捷普浦那工厂增产可能让交换机提前交付，买方身份尚未公布。</description>
+    </item>
+    <item>
+      <title>VRT +0.1% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216/VRT</guid>
+      <pubDate>Thu, 17 Dec 2026 13:36:41 GMT</pubDate>
+      <description>交换机安装提速可能带动冷却设备需求。</description>
+    </item>
+    <item>
+      <title>JBL +17.3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#jabil-raises-its-sales-outlook-as-ai-factories-fill-faster-20261216</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#jabil-raises-its-sales-outlook-as-ai-factories-fill-faster-20261216/JBL</guid>
+      <pubDate>Thu, 17 Dec 2026 13:36:40 GMT</pubDate>
+      <description>AI 订单增加、零部件供应改善，推动捷普上调业绩预期。</description>
+    </item>
+    <item>
+      <title>MITK −23% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#mitek-tops-its-sales-forecast-as-development-spending-rises-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#mitek-tops-its-sales-forecast-as-development-spending-rises-20261215/MITK</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>研发成本上升和订阅制转型可能压低利润率。</description>
+    </item>
+    <item>
+      <title>SPCX −4% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#spacex-s-equipment-lease-puts-the-focus-on-when-customers-start-paying-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#spacex-s-equipment-lease-puts-the-focus-on-when-customers-start-paying-20261215/SPCX</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>设备付款进度可能快于向客户计费的进度。</description>
+    </item>
+    <item>
+      <title>EXPE ≈−2% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#expedia-s-growing-partner-business-may-cost-more-to-support-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#expedia-s-growing-partner-business-may-cost-more-to-support-20261215/EXPE</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>我们预计未来两年旅游合作伙伴支持成本将加速增长。</description>
+    </item>
+    <item>
+      <title>FSLR +1% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#first-solar-s-buyback-lifts-the-q4-2027-estimate-by-about-1-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#first-solar-s-buyback-lifts-the-q4-2027-estimate-by-about-1-20261215/FSLR</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>回购有望在年底前使股数减少100万股。</description>
+    </item>
+    <item>
+      <title>FIVN −3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#a-higher-share-count-trims-five9-s-valuation-outlook-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#a-higher-share-count-trims-five9-s-valuation-outlook-20261215/FIVN</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>员工获授股票可能摊薄每股收益。</description>
+    </item>
+    <item>
+      <title>AIXA.DE −19% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#aixtron-could-reach-our-earlier-100-estimate-a-year-later-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#aixtron-could-reach-our-earlier-100-estimate-a-year-later-20261215/AIXA.DE</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>供应商和安装团队可能需要更多时间完成订单。</description>
+    </item>
+    <item>
+      <title>SHLS −3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#shoals-valuation-depends-on-the-timing-of-the-array-merger-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#shoals-valuation-depends-on-the-timing-of-the-array-merger-20261215/SHLS</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>与ARRAY完成合并的时间影响估值。</description>
+    </item>
+    <item>
+      <title>CIEN −0.87% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#ciena-s-order-growth-puts-delivery-costs-in-focus-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#ciena-s-order-growth-puts-delivery-costs-in-focus-20261215/CIEN</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>若部署延误，Ciena仍需承担支持成本。</description>
+    </item>
+    <item>
+      <title>COHR ≈+0.3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#coherent-s-next-test-is-shipping-enough-high-power-lasers-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#coherent-s-next-test-is-shipping-enough-high-power-lasers-20261213/COHR</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>新的光学方案获客户选用，增强了我们对交付的信心。</description>
+    </item>
+    <item>
+      <title>SMTC ≈−2% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#semtech-s-margin-depends-on-how-quickly-optical-parts-clear-testing-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#semtech-s-margin-depends-on-how-quickly-optical-parts-clear-testing-20261213/SMTC</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>测试时间延长可能导致光学产品在相关工程费用发生后才实现销售。</description>
+    </item>
+    <item>
+      <title>AVGO −2.4% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#broadcom-s-chip-costs-matter-more-than-the-delivery-schedule-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#broadcom-s-chip-costs-matter-more-than-the-delivery-schedule-20261213/AVGO</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>芯片成本上升、软件利润率提升空间缩小，令估值下调。</description>
+    </item>
+    <item>
+      <title>SOI.PA −1% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#soitec-s-2028-orders-matter-more-than-the-weaker-phone-outlook-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#soitec-s-2028-orders-matter-more-than-the-weaker-phone-outlook-20261213/SOI.PA</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>手机销量下滑可能削弱对芯片材料的需求。</description>
+    </item>
+    <item>
+      <title>285A.T −3.6% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#kioxia-s-2027-outlook-depends-on-what-customers-pay-for-enterprise-storage-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#kioxia-s-2027-outlook-depends-on-what-customers-pay-for-enterprise-storage-20261213/285A.T</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>消费需求疲软可能增强NAND大客户的议价能力。</description>
+    </item>
+    <item>
+      <title>TSEM −3% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#tower-s-photonics-forecast-depends-on-how-quickly-customers-accept-new-wafers-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#tower-s-photonics-forecast-depends-on-how-quickly-customers-accept-new-wafers-20261213/TSEM</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>客户可能需要更多时间认证新的光子产品生产线。</description>
+    </item>
+    <item>
+      <title>DELL ≈−6% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#dell-s-server-revenue-surged-even-as-unit-sales-fell-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#dell-s-server-revenue-surged-even-as-unit-sales-fell-20261213/DELL</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>我们预计服务器价格将部分回落，数据中心筹备时间将延长。</description>
+    </item>
+    <item>
+      <title>SHAZ +114% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#how-financing-affects-our-sharonai-valuation-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#how-financing-affects-our-sharonai-valuation-20261212/SHAZ</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>估值由营业利润的20倍改为销售额的6倍，推高了每股估值。</description>
+    </item>
+    <item>
+      <title>NBIS −5% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#lower-issue-prices-could-make-nebius-s-expansion-more-expensive-for-shareholders-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#lower-issue-prices-could-make-nebius-s-expansion-more-expensive-for-shareholders-20261212/NBIS</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>假设发行价降低，建设新数据中心就需要增发更多股份。</description>
+    </item>
+    <item>
+      <title>000660.KS ≈−5% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212/000660.KS</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>预计NAND涨价放缓，营业利润预估随之下调。</description>
+    </item>
+    <item>
+      <title>SKHY ≈−5% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212/SKHY</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>预计NAND涨价放缓，营业利润预估随之下调。</description>
+    </item>
+    <item>
+      <title>005930.KS −0.86% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#samsung-s-2027-memory-forecast-depends-on-output-per-wafer-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#samsung-s-2027-memory-forecast-depends-on-output-per-wafer-20261212/005930.KS</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>三星每片晶圆产出的可用DRAM存储位可能低于预期。</description>
+    </item>
+    <item>
+      <title>SNDK −2% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#sandisk-s-data-center-demand-can-hold-up-as-consumer-pricing-weakens-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#sandisk-s-data-center-demand-can-hold-up-as-consumer-pricing-weakens-20261212/SNDK</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>我们认为边缘计算和消费级存储产品价格持续上涨的可能性下降。</description>
+    </item>
+    <item>
+      <title>LPK.DE +0.69% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#lpkf-s-glass-equipment-forecast-hinges-on-when-customers-accept-machines-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#lpkf-s-glass-equipment-forecast-hinges-on-when-customers-accept-machines-20261212/LPK.DE</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>成本节约计划调整与日本潜在订单的利好超过了验收推迟的风险。</description>
+    </item>
+    <item>
+      <title>AAOI −0.09% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#aaoi-s-800g-order-puts-factory-space-and-cash-flow-in-focus-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#aaoi-s-800g-order-puts-factory-space-and-cash-flow-in-focus-20261212/AAOI</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>新增800G订单可能挤占利润率更高的1.6T模块产能。</description>
+    </item>
+    <item>
+      <title>MRVL +11% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#marvell-raises-its-sales-outlook-as-credo-expands-optical-connectivity-20261202</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#marvell-raises-its-sales-outlook-as-credo-expands-optical-connectivity-20261202/MRVL</guid>
+      <pubDate>Thu, 03 Dec 2026 13:29:52 GMT</pubDate>
+      <description>数据中心销售额预期上升，推高了2027年第四季度的估值。</description>
+    </item>
+    <item>
+      <title>AMD +0.34% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#amd-discloses-the-shares-tied-to-its-taalas-acquisition-20261127</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#amd-discloses-the-shares-tied-to-its-taalas-acquisition-20261127/AMD</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>服务器核心数增加、订单强劲，模型上调了2027年EPYC销售额达到400亿美元的概率。</description>
+    </item>
+    <item>
+      <title>301666.SZ −15.74% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#dapustor-targets-early-2027-samples-for-its-next-generation-of-enterprise-drives-20261127</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#dapustor-targets-early-2027-samples-for-its-next-generation-of-enterprise-drives-20261127/301666.SZ</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>中国云服务商削减固态硬盘采购计划，模型预计售价下跌的时间随之提前。</description>
+    </item>
+    <item>
+      <title>P −11.48% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#everpure-raises-its-full-year-outlook-after-storage-sales-accelerate-20261126</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#everpure-raises-its-full-year-outlook-after-storage-sales-accelerate-20261126/P</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>模型下调了订阅业务毛利预测，并上调了研发费用预测，预计盈利随之下降。</description>
+    </item>
+    <item>
+      <title>HPE +4.46% · 2027 年第4季度模型目标价调整</title>
+      <link>https://www.1aminvesting.com/?lang=zh-CN#hpe-expects-ai-systems-and-networking-to-lift-fiscal-2027-sales-20261126</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=zh-CN#hpe-expects-ai-systems-and-networking-to-lift-fiscal-2027-sales-20261126/HPE</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>2027财年销售指引上调，模型随之调高营业利润预测。</description>
+    </item>
+  </channel>
+</rss>

@@ -119,13 +119,14 @@ class Explore:
         chips += [comparison_link(a,b,zh) for a,b in self.pairs if t in (a,b)][:3]
         return f'<section><h2>{pick("Compare & explore","同行与行业对比")}</h2><div class="buttons">{"".join(chips)}</div></section><template id="peer">{panel}</template>'
 
-    def publish(self,path,zh,title,desc,body):
+    def publish(self,path,zh,title,desc,body,members,comparison=False):
         url = bilingual(path,zh)
         self.lib.sitemap.add(url)
         out = self.lib.repo/url.lstrip("/")/"index.html"
         if out.exists() and MARK not in out.read_text("utf8"):
             raise ValueError("Unmanaged research destination")
-        put(out,page(path,zh,title+" | 1amInvesting",desc,body,icons=self.lib.icons))
+        put(out,page(path,zh,title+" | 1amInvesting",desc,body,icons=self.lib.icons,
+                     members=members,comparison=comparison))
 
     def sectors(self,zh):
         pick = lambda en,cn: cn if zh else en
@@ -158,12 +159,14 @@ class Explore:
 <div class="sector-figures">{targets}<small>{e(unit)}</small></div></a>''')
             details = pick("Explore "+label.lower()+" companies, business descriptions, model targets and reports.",
                            "查看"+label+"相关公司的业务简介、模型目标价和完整研究报告。")
-            self.publish(path,zh,head,details,html+'<div class="sector-list">'+"".join(cards)+'</div>')
+            members = [(t+" · "+self.lib.listing[t,zh],profile_path(t,zh)) for t in tickers]
+            self.publish(path,zh,head,details,html+'<div class="sector-list">'+"".join(cards)+'</div>',members)
         html = f'<h1>{title}</h1><p class="lead">{desc}</p>'
         for key,subtitle in [(True,pick("Investment themes","投资主题")),(False,pick("Sectors","行业"))]:
             if groups[key]:
                 html += f'<h2>{subtitle}</h2><div class="sector-groups">{"".join(groups[key])}</div>'
-        self.publish(SECTORS_PATH,zh,title,desc,html)
+        members = [(group[zh],bilingual(SECTORS_PATH+slug+"/",zh)) for slug,group in self.groups.items()]
+        self.publish(SECTORS_PATH,zh,title,desc,html,members)
 
     def comparisons(self,zh):
         pick = lambda en,cn: cn if zh else en
@@ -184,14 +187,16 @@ class Explore:
         close = f'''</div><div id="pair-context"><p>{foot}</p></div>
 <h2>{pick("Featured comparisons","精选对比")}</h2><div class="pair-links" id="pairs">{links}</div>'''
         base = f'<h1>{label}</h1><p class="lead">{desc}</p>'
-        self.publish(COMPARE,zh,label,desc,base+controls+after+close)
+        members = [(a+pick(" vs "," 对比 ")+b,bilingual(pair_path(a,b),zh)) for a,b in self.pairs]
+        self.publish(COMPARE,zh,label,desc,base+controls+after+close,members)
         for a,b in self.pairs:
             names = [self.lib.listing[t,zh] for t in (a,b)]
             head = f"{a} "+pick("vs","对比")+f" {b}"
             body = f'<h1>{e(head)}</h1>'+controls+after+"".join(self.records[t,zh][3] for t in (a,b))+close
             title = pick(f"{names[0]} ({a}) vs {names[1]} ({b}) | Stock comparison",
                          f"{names[0]}（{a}）与{names[1]}（{b}）股票对比")
-            self.publish(pair_path(a,b),zh,title,head+" · "+desc,body)
+            stocks = [(t+" · "+self.lib.listing[t,zh],profile_path(t,zh)) for t in (a,b)]
+            self.publish(pair_path(a,b),zh,title,head+" · "+desc,body,stocks,comparison=True)
 
     def finish(self):
         for zh in (False,True):

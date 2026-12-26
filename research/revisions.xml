@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>1amInvesting · Model target revisions</title>
+    <link>https://www.1aminvesting.com/research/</link>
+    <language>en</language>
+    <description>Latest published model target revision per company, ordered by posting time.</description>
+    <atom:link href="https://www.1aminvesting.com/research/revisions.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>ANT −40% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/ANT</guid>
+      <pubDate>Wed, 23 Dec 2026 00:19:59 GMT</pubDate>
+      <description>We cut the multiple on projected sales from 10× to 6×.</description>
+    </item>
+    <item>
+      <title>AEHR −33% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/AEHR</guid>
+      <pubDate>Wed, 23 Dec 2026 00:19:59 GMT</pubDate>
+      <description>We lowered the operating profit multiple from 30× to 20×.</description>
+    </item>
+    <item>
+      <title>LITE −12% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/LITE</guid>
+      <pubDate>Wed, 23 Dec 2026 00:19:59 GMT</pubDate>
+      <description>We value Marvell earnings at a lower multiple if the deal closes.</description>
+    </item>
+    <item>
+      <title>CRDO −26.97% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-stronger-cable-sales-still-leave-credo-with-a-lower-forecast-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-stronger-cable-sales-still-leave-credo-with-a-lower-forecast-20261222/CRDO</guid>
+      <pubDate>Tue, 22 Dec 2026 23:41:39 GMT</pubDate>
+      <description>We cut the valuation multiple from 25× to 20× and lowered our profit estimate.</description>
+    </item>
+    <item>
+      <title>SIVE.ST +0.30% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#what-wt-s-first-laser-order-means-for-sivers-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#what-wt-s-first-laser-order-means-for-sivers-20261222/SIVE.ST</guid>
+      <pubDate>Tue, 22 Dec 2026 23:41:39 GMT</pubDate>
+      <description>WT’s first laser order lifts our sales forecast after allowing for purchases already in the model.</description>
+    </item>
+    <item>
+      <title>STM +2.12% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-st-s-aws-laser-deal-matters-more-in-2028-20261222</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-st-s-aws-laser-deal-matters-more-in-2028-20261222/STM</guid>
+      <pubDate>Tue, 22 Dec 2026 23:41:39 GMT</pubDate>
+      <description>AWS laser orders should start contributing to sales in 2027, with more expected in 2028.</description>
+    </item>
+    <item>
+      <title>SHMD ≈−14% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-schmid-s-stronger-order-book-may-take-time-to-lift-earnings-20261221</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-schmid-s-stronger-order-book-may-take-time-to-lift-earnings-20261221/SHMD</guid>
+      <pubDate>Tue, 22 Dec 2026 13:33:23 GMT</pubDate>
+      <description>A year-long delivery cycle leaves less time to turn new orders into 2027 sales.</description>
+    </item>
+    <item>
+      <title>IREN ≈+3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#what-it-would-take-for-iren-to-stay-below-650-million-shares-20261221</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#what-it-would-take-for-iren-to-stay-below-650-million-shares-20261221/IREN</guid>
+      <pubDate>Tue, 22 Dec 2026 13:33:23 GMT</pubDate>
+      <description>A higher assumed share sale price means IREN could raise the same funds with fewer new shares.</description>
+    </item>
+    <item>
+      <title>ORCL −2.17% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#oracle-s-buildout-puts-more-weight-on-customer-payments-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#oracle-s-buildout-puts-more-weight-on-customer-payments-20261220/ORCL</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>We raised the probability that Oracle will issue shares to fund data center construction.</description>
+    </item>
+    <item>
+      <title>3363.TWO −15% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/3363.TWO</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>Customers still need to approve larger shipments, raising the risk of a slower production ramp.</description>
+    </item>
+    <item>
+      <title>2337.TW ≈−4% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/2337.TW</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>November sales led us to lower expected selling prices and shipments.</description>
+    </item>
+    <item>
+      <title>VICR ≈+6% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/VICR</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>A new license increases the likelihood of royalties on eligible products.</description>
+    </item>
+    <item>
+      <title>M7U.DE ≈+6% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#delivery-timing-weighs-on-foci-as-vicor-secures-a-new-license-20261220/M7U.DE</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>We expect repeat orders from equipment makers to improve profitability.</description>
+    </item>
+    <item>
+      <title>BABA ≈−3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#alibaba-s-chip-supply-sets-the-pace-for-cloud-growth-20261219</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#alibaba-s-chip-supply-sets-the-pace-for-cloud-growth-20261219/BABA</guid>
+      <pubDate>Mon, 21 Dec 2026 07:41:37 GMT</pubDate>
+      <description>Limited computing capacity slows cloud growth, while softer merchant spending weighs on profit.</description>
+    </item>
+    <item>
+      <title>FORM +1.13% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/FORM</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>New memory chip layouts could require replacement probe cards.</description>
+    </item>
+    <item>
+      <title>TER +0.25% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/TER</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>Factories can often keep existing testers when they replace probe cards.</description>
+    </item>
+    <item>
+      <title>688008.SH +0.94% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/688008.SH</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>Our model assumes servers will use more memory modules.</description>
+    </item>
+    <item>
+      <title>KLAC +0.93% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/KLAC</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>Earlier deliveries could raise inspection equipment sales, though higher memory costs weigh on margins.</description>
+    </item>
+    <item>
+      <title>301308.SZ −0.06% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#why-faster-memory-can-lift-probe-card-demand-before-testers-sell-20261217/301308.SZ</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:10 GMT</pubDate>
+      <description>We expect pressure from Chinese consumer electronics demand in early 2027.</description>
+    </item>
+    <item>
+      <title>MU −1.1% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#micron-beats-guidance-as-flash-shipments-take-longer-to-shift-20261217</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#micron-beats-guidance-as-flash-shipments-take-longer-to-shift-20261217/MU</guid>
+      <pubDate>Fri, 18 Dec 2026 13:39:09 GMT</pubDate>
+      <description>We expect lower flash shipments and operating profit in fiscal 2028, partly offset by share repurchases.</description>
+    </item>
+    <item>
+      <title>ANET +0.6% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216/ANET</guid>
+      <pubDate>Thu, 17 Dec 2026 13:36:41 GMT</pubDate>
+      <description>Jabil’s Pune ramp could bring switch deliveries forward, though the buyer remains unnamed.</description>
+    </item>
+    <item>
+      <title>VRT +0.1% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#what-jabil-s-switch-ramp-means-for-sivers-and-arista-20261216/VRT</guid>
+      <pubDate>Thu, 17 Dec 2026 13:36:41 GMT</pubDate>
+      <description>Faster switch installations could lift demand for cooling equipment.</description>
+    </item>
+    <item>
+      <title>JBL +17.3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#jabil-raises-its-sales-outlook-as-ai-factories-fill-faster-20261216</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#jabil-raises-its-sales-outlook-as-ai-factories-fill-faster-20261216/JBL</guid>
+      <pubDate>Thu, 17 Dec 2026 13:36:40 GMT</pubDate>
+      <description>Stronger AI orders and better component availability led Jabil to raise its outlook.</description>
+    </item>
+    <item>
+      <title>MITK −23% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#mitek-tops-its-sales-forecast-as-development-spending-rises-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#mitek-tops-its-sales-forecast-as-development-spending-rises-20261215/MITK</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>Higher development costs and a shift to subscriptions could squeeze margins.</description>
+    </item>
+    <item>
+      <title>SPCX −4% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#spacex-s-equipment-lease-puts-the-focus-on-when-customers-start-paying-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#spacex-s-equipment-lease-puts-the-focus-on-when-customers-start-paying-20261215/SPCX</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>Equipment payments could outpace customer billing.</description>
+    </item>
+    <item>
+      <title>EXPE ≈−2% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#expedia-s-growing-partner-business-may-cost-more-to-support-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#expedia-s-growing-partner-business-may-cost-more-to-support-20261215/EXPE</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>We expect travel partner support costs to grow faster for two years.</description>
+    </item>
+    <item>
+      <title>FSLR +1% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#first-solar-s-buyback-lifts-the-q4-2027-estimate-by-about-1-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#first-solar-s-buyback-lifts-the-q4-2027-estimate-by-about-1-20261215/FSLR</guid>
+      <pubDate>Wed, 16 Dec 2026 13:35:28 GMT</pubDate>
+      <description>The buyback could reduce the share count by one million by year-end.</description>
+    </item>
+    <item>
+      <title>FIVN −3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#a-higher-share-count-trims-five9-s-valuation-outlook-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#a-higher-share-count-trims-five9-s-valuation-outlook-20261215/FIVN</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>Employee share awards could dilute earnings per share.</description>
+    </item>
+    <item>
+      <title>AIXA.DE −19% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#aixtron-could-reach-our-earlier-100-estimate-a-year-later-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#aixtron-could-reach-our-earlier-100-estimate-a-year-later-20261215/AIXA.DE</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>Suppliers and installers may need more time to fill orders.</description>
+    </item>
+    <item>
+      <title>SHLS −3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#shoals-valuation-depends-on-the-timing-of-the-array-merger-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#shoals-valuation-depends-on-the-timing-of-the-array-merger-20261215/SHLS</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>The timing of the ARRAY merger affects the estimate.</description>
+    </item>
+    <item>
+      <title>CIEN −0.87% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#ciena-s-order-growth-puts-delivery-costs-in-focus-20261215</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#ciena-s-order-growth-puts-delivery-costs-in-focus-20261215/CIEN</guid>
+      <pubDate>Tue, 15 Dec 2026 13:42:36 GMT</pubDate>
+      <description>Deployment delays could leave Ciena paying ongoing support costs.</description>
+    </item>
+    <item>
+      <title>COHR ≈+0.3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#coherent-s-next-test-is-shipping-enough-high-power-lasers-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#coherent-s-next-test-is-shipping-enough-high-power-lasers-20261213/COHR</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>A new optics design win increased confidence in deliveries.</description>
+    </item>
+    <item>
+      <title>SMTC ≈−2% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#semtech-s-margin-depends-on-how-quickly-optical-parts-clear-testing-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#semtech-s-margin-depends-on-how-quickly-optical-parts-clear-testing-20261213/SMTC</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Longer testing could push optical product sales past the associated engineering costs.</description>
+    </item>
+    <item>
+      <title>AVGO −2.4% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#broadcom-s-chip-costs-matter-more-than-the-delivery-schedule-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#broadcom-s-chip-costs-matter-more-than-the-delivery-schedule-20261213/AVGO</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Higher chip costs and less room for software margin gains lowered the estimate.</description>
+    </item>
+    <item>
+      <title>SOI.PA −1% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#soitec-s-2028-orders-matter-more-than-the-weaker-phone-outlook-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#soitec-s-2028-orders-matter-more-than-the-weaker-phone-outlook-20261213/SOI.PA</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Lower phone sales could weaken demand for chip materials.</description>
+    </item>
+    <item>
+      <title>285A.T −3.6% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#kioxia-s-2027-outlook-depends-on-what-customers-pay-for-enterprise-storage-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#kioxia-s-2027-outlook-depends-on-what-customers-pay-for-enterprise-storage-20261213/285A.T</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Weak consumer demand could give large NAND buyers more bargaining power.</description>
+    </item>
+    <item>
+      <title>TSEM −3% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#tower-s-photonics-forecast-depends-on-how-quickly-customers-accept-new-wafers-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#tower-s-photonics-forecast-depends-on-how-quickly-customers-accept-new-wafers-20261213/TSEM</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Customers may need more time to approve new photonics production lines.</description>
+    </item>
+    <item>
+      <title>DELL ≈−6% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#dell-s-server-revenue-surged-even-as-unit-sales-fell-20261213</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#dell-s-server-revenue-surged-even-as-unit-sales-fell-20261213/DELL</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>We expect some server price gains to fade and data center preparation to take longer.</description>
+    </item>
+    <item>
+      <title>SHAZ +114% · Q4’27 valuation method change</title>
+      <link>https://www.1aminvesting.com/?lang=en#how-financing-affects-our-sharonai-valuation-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#how-financing-affects-our-sharonai-valuation-20261212/SHAZ</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Switching from 20× operating profit to 6× sales lifted the estimate.</description>
+    </item>
+    <item>
+      <title>NBIS −5% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#lower-issue-prices-could-make-nebius-s-expansion-more-expensive-for-shareholders-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#lower-issue-prices-could-make-nebius-s-expansion-more-expensive-for-shareholders-20261212/NBIS</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Lower assumed issue prices mean more shares to fund new data centers.</description>
+    </item>
+    <item>
+      <title>000660.KS ≈−5% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212/000660.KS</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Slower projected NAND price growth reduced expected operating profit.</description>
+    </item>
+    <item>
+      <title>SKHY ≈−5% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#slower-nand-price-growth-trims-our-sk-hynix-forecast-20261212/SKHY</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Slower projected NAND price growth reduced expected operating profit.</description>
+    </item>
+    <item>
+      <title>005930.KS −0.86% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#samsung-s-2027-memory-forecast-depends-on-output-per-wafer-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#samsung-s-2027-memory-forecast-depends-on-output-per-wafer-20261212/005930.KS</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Samsung may produce fewer usable DRAM bits per wafer than forecast.</description>
+    </item>
+    <item>
+      <title>SNDK −2% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#sandisk-s-data-center-demand-can-hold-up-as-consumer-pricing-weakens-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#sandisk-s-data-center-demand-can-hold-up-as-consumer-pricing-weakens-20261212/SNDK</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>We see less chance of sustained price increases in edge and consumer storage.</description>
+    </item>
+    <item>
+      <title>LPK.DE +0.69% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#lpkf-s-glass-equipment-forecast-hinges-on-when-customers-accept-machines-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#lpkf-s-glass-equipment-forecast-hinges-on-when-customers-accept-machines-20261212/LPK.DE</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Revised cost savings and a potential Japanese order outweigh the risk of delayed acceptance.</description>
+    </item>
+    <item>
+      <title>AAOI −0.09% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#aaoi-s-800g-order-puts-factory-space-and-cash-flow-in-focus-20261212</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#aaoi-s-800g-order-puts-factory-space-and-cash-flow-in-focus-20261212/AAOI</guid>
+      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
+      <description>Extra 800G orders could displace higher-margin 1.6T modules.</description>
+    </item>
+    <item>
+      <title>MRVL +11% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#marvell-raises-its-sales-outlook-as-credo-expands-optical-connectivity-20261202</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#marvell-raises-its-sales-outlook-as-credo-expands-optical-connectivity-20261202/MRVL</guid>
+      <pubDate>Thu, 03 Dec 2026 13:29:52 GMT</pubDate>
+      <description>Higher expected data-center sales lifted the Q4 2027 estimate.</description>
+    </item>
+    <item>
+      <title>AMD +0.34% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#amd-discloses-the-shares-tied-to-its-taalas-acquisition-20261127</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#amd-discloses-the-shares-tied-to-its-taalas-acquisition-20261127/AMD</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>Higher server core counts and strong orders raised the modeled chance of EPYC sales reaching $40 billion in 2027.</description>
+    </item>
+    <item>
+      <title>301666.SZ −15.74% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#dapustor-targets-early-2027-samples-for-its-next-generation-of-enterprise-drives-20261127</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#dapustor-targets-early-2027-samples-for-its-next-generation-of-enterprise-drives-20261127/301666.SZ</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>Chinese cloud providers cut planned SSD orders, bringing the projected price decline forward.</description>
+    </item>
+    <item>
+      <title>P −11.48% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#everpure-raises-its-full-year-outlook-after-storage-sales-accelerate-20261126</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#everpure-raises-its-full-year-outlook-after-storage-sales-accelerate-20261126/P</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>Lower projected subscription gross profit and higher research spending reduced modeled earnings.</description>
+    </item>
+    <item>
+      <title>HPE +4.46% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#hpe-expects-ai-systems-and-networking-to-lift-fiscal-2027-sales-20261126</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#hpe-expects-ai-systems-and-networking-to-lift-fiscal-2027-sales-20261126/HPE</guid>
+      <pubDate>Fri, 27 Nov 2026 13:42:33 GMT</pubDate>
+      <description>Higher fiscal 2027 sales guidance raised projected operating profit.</description>
+    </item>
+  </channel>
+</rss>
