@@ -26,6 +26,15 @@ class ReportSocialPreviewTests(unittest.TestCase):
                 self.assertEqual(mock.call_count, 2)
                 previews.generate_all(repo, manifest)
                 self.assertEqual(mock.call_count, 2)
+                for language, suffix in (("en", ""), ("zh-CN", "zh/")):
+                    for section in ("research", "weekly"):
+                        page = (repo / section / suffix / "index.html").read_text(encoding="utf-8")
+                        self.assertIn('class="hub-views"', page)
+                        for route in ("heatmap=1", "sp500=1", "market=", "rs=", "view=cards", "view=table"):
+                            self.assertIn(f'href="/?{route}&amp;lang={language}"', page)
+                        self.assertIn(f'action="/research/{suffix}"', page)
+                        self.assertIn('data-theme="dark"', page)
+                        self.assertIn('data-theme="light"', page)
                 ant = (repo / "r/ANT/index.html").read_text(encoding="utf-8")
                 self.assertIn('content="Anthropic (ANT) | 1amInvesting Research"', ant)
                 self.assertIn('content="summary"', ant)

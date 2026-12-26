@@ -800,6 +800,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (new URLSearchParams(location.search).has('sp500')) return normalizeView('sp500');
         if (strengthTicker !== null) return normalizeView('strength');
         if (marketTicker === null) {
+            const requested = new URLSearchParams(location.search).get('view');
+            if (requested === 'cards' || requested === 'table') return normalizeView(requested);
             try {
                 const saved = localStorage.getItem(VIEW_STORAGE_KEY);
                 if (['cards', 'table', 'strength', 'sp500', 'heatmap'].includes(saved)) return normalizeView(saved);

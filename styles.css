@@ -582,6 +582,31 @@ body.light-mode .news-headline .news-revision-neutral { color: var(--text-second
     .news-viewport { scroll-behavior: auto; }
 }
 
+/* Secondary research links follow the active view in normal document flow. */
+.research-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 clamp(12px, 3vw, 26px);
+    margin: auto auto 0;
+    width: min(1416px, calc(100% - 32px));
+    border-top: 1px solid var(--border);
+    padding: 4px 0 max(8px, env(safe-area-inset-bottom));
+    font-size: .75rem;
+}
+.research-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    text-underline-offset: 3px;
+}
+.research-nav a:is(:hover, :focus-visible) { color: var(--text-primary); text-decoration: underline; }
+html[lang="zh-CN"] .research-nav [lang="en"],
+html[lang="en"] .research-nav [lang="zh-CN"] { display: none; }
+
 /* Main Content & Table */
 .table-container {
     flex: 1 0 220px;

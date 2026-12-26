@@ -40,7 +40,78 @@ def paths(path, zh):
                    for code, suffix in (("en", ""), ("zh-CN", "zh/"), ("x-default", "")))
 
 
-def page(path, zh, title, description, body, image="/assets/og-card.png", version=None):
+def hub(repo, path, zh, body):
+    """Render primary website navigation for visitors landing directly on either index."""
+    lang = "zh-CN" if zh else "en"
+    pick = lambda en, cn: cn if zh else en
+    home = repo / "index.html"
+    markup = home.read_text("utf8") if home.exists() else ""
+    # Keep the public navigation icons identical to the homepage, including its flags.
+    def icon(key, value):
+        match = re.search(fr'<button [^>]*data-{key}="{value}"[^>]*>\s*(<svg\b.*?</svg>)', markup, re.S)
+        if not match:
+            return ""
+        return re.sub(r'>\s+<', '><', match[1])
+
+    views = [
+        ("heatmap", "heatmap=1", "Heat Map", "热力图", "Map", "热力图"),
+        ("sp500", "sp500=1", "S&P 500", "标普500", "S&P 500", "标普500"),
+        ("market", "market=", "Daily Trade Ideas", "每日交易思路", "Ideas", "交易思路"),
+        ("strength", "rs=", "Relative Strength", "相对强度", "Strength", "相对强度"),
+        ("cards", "view=cards", "Card View", "卡片视图", "Cards", "卡片"),
+        ("table", "view=table", "Table View", "表格视图", "Table", "表格"),
+    ]
+    tabs = ""
+    for key, query, en, cn, short, compact in views:
+        label = e(pick(en, cn))
+        tabs += (f'<a class="{key}" href="/?{query}&amp;lang={lang}" aria-label="{label}">'
+                 f'{icon("portfolio-view",key)}<span>{label}</span>'
+                 f'<span class="compact">{e(pick(short,compact))}</span></a>')
+    flags = ""
+    for code, name in (("en","English"), ("zh-CN","中文")):
+        current = ' aria-current="page"' if code == lang else ''
+        flags += (f'<a class="lang-btn flag-btn" hreflang="{code}" lang="{code}"{current} '
+                  f'href="{bilingual(path,code=="zh-CN")}" aria-label="{name}" title="{name}">'
+                  f'{icon("lang",code) or name}</a>')
+    themes = ""
+    for mode, name in (("dark",pick("Dark mode","深色模式")), ("light",pick("Light mode","浅色模式"))):
+        themes += (f'<button class="lang-btn theme-btn" type="button" data-theme="{mode}" '
+                   f'aria-label="{name}" title="{name}">{icon("theme",mode) or name}</button>')
+    search = pick("Search reports by company or ticker","按公司名称或股票代码搜索报告")
+    directory = bilingual("/research/",zh)
+    weekly = bilingual("/weekly/",zh)
+    library = path == "/research/"
+    other = pick("What changed this week","本周估值变化") if library else pick("Research library","公司研究")
+    return f"""<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/research-hub.css">
+<script src="/research-hub.js" defer></script>
+</head><body class="light-mode">
+<script>try{{if(localStorage.getItem("theme")==="dark")document.body.classList.remove("light-mode")}}catch(_){{}}</script>
+<div class="hub">
+<div class="hub-top">
+<header>
+<a class="brand" href="/?lang={lang}"><img class="wordmark-light" src="/assets/wordmark-light.svg" alt="1am Investing"><img class="wordmark-dark" src="/assets/wordmark-dark.svg" alt="1am Investing"></a>
+<form role="search" action="{directory}" method="get">
+<button class="find" type="submit" aria-label="{pick("Search reports","搜索报告")}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5 5"/></svg></button>
+<input id="filter" type="search" name="q" aria-label="{search}" placeholder="{search}" aria-keyshortcuts="Control+k Meta+k" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+<kbd aria-hidden="true">Ctrl K</kbd>
+</form>
+<div class="preferences"><div class="lang-selector">{flags}</div><div class="lang-selector theme-selector">{themes}</div></div>
+</header>
+<nav aria-label="{pick("Explore companies","浏览公司")}"><span>{pick("Explore companies","浏览公司")}</span><div class="hub-views">{tabs}</div></nav>
+</div>
+<main class="{'reports' if library else 'roundup'}">
+<div class="hub-heading"><h1>{pick("Research library","公司研究") if library else pick("What changed this week","本周估值变化")}</h1>
+<a href="{weekly if library else directory}">{other} <span aria-hidden="true">→</span></a></div>
+{body}</main>
+<footer><a href="/?lang={lang}">← {pick("Explore companies","浏览公司")}</a>
+<span>{pick("Estimates depend on model assumptions. Actual results may differ materially.","估值取决于模型假设，实际结果可能存在重大差异。")}</span></footer>
+</div></body></html>
+"""
+
+
+def page(path, zh, title, description, body, image="/assets/og-card.png", version=None, *, hub_repo=None):
     lang = "zh-CN" if zh else "en"
     canonical = URL + bilingual(path, zh)
     switch = bilingual(path, not zh)
@@ -49,7 +120,7 @@ def page(path, zh, title, description, body, image="/assets/og-card.png", versio
     kind = "article" if version else "website"
     size = ('<meta property="og:image:width" content="600"><meta property="og:image:height" content="600">'
             if version else "")
-    return f'''<!doctype html>
+    head = f'''<!doctype html>
 <html lang="{lang}"><head>
 <meta charset="utf-8">
 {MARK}
@@ -70,7 +141,10 @@ def page(path, zh, title, description, body, image="/assets/og-card.png", versio
 <meta name="twitter:description" content="{e(description)}">
 <meta name="twitter:image" content="{URL}{e(image)}">
 <link rel="icon" href="/assets/favicon.png">
-<script>try{{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")==="dark")}}catch(_){{}}</script>
+'''
+    if hub_repo is not None:
+        return head + hub(hub_repo,path,zh,body)
+    return head + f'''<script>try{{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")==="dark")}}catch(_){{}}</script>
 <link rel="stylesheet" href="/research.css">
 </head><body><header><a class="brand" href="{jump}"><img class="day" src="/assets/wordmark-light.svg" alt="1am Investing"><img class="night" src="/assets/wordmark-dark.svg" alt="1am Investing"></a>
 <nav><a href="{bilingual('/research/', zh)}">{"研究库" if zh else "Research"}</a><a href="{bilingual('/weekly/', zh)}">{"本周变化" if zh else "Weekly"}</a><a hreflang="{'en' if zh else 'zh-CN'}" href="{switch}">{"EN" if zh else "中文"}</a></nav></header>
@@ -150,6 +224,7 @@ class Library:
         for item in self.news:
             self.latest.setdefault(item["ticker"],item)
         self.listing = {}
+        self.logos = js(repo,"company-logos")
         self.sitemap = {"/", "/research/", "/research/zh/", "/weekly/", "/weekly/zh/"}
 
     def profile(self, ticker, company, entry, zh):
@@ -240,6 +315,12 @@ class Library:
         if not links: return ""
         return '<section><h2>'+("同行研究" if zh else "Industry peers")+'</h2><div class="buttons">'+links+'</div></section>'
 
+    def logo(self, ticker):
+        src = self.logos.get(ticker,{}).get("src","")
+        if re.fullmatch(r"assets/company-logos/[A-Za-z0-9_.@+-]+",src) and (self.repo/src).is_file():
+            return f'<img class="issuer-logo" src="/{e(src)}" loading="lazy" width="36" height="36" alt="">'
+        return f'<span class="issuer-logo mono" aria-hidden="true">{e(ticker[:2])}</span>'
+
     def finish(self):
         for zh in (False, True):
             pick = lambda en,cn: cn if zh else en
@@ -248,28 +329,15 @@ class Library:
             items = []
             for t in sorted(self.manifest):
                 label = self.listing[t,zh]
-                items.append(f'<a href="{bilingual("/r/"+t+"/",zh)}" data-alias="{e(self.listing[t,False])}"><b>{e(t)}</b><span>{e(label)}</span></a>')
-            heading = pick("Company research","公司研究")
-            content = f'''<div class="meta">1amInvesting · {len(items)} {pick("reports","份报告")}</div>
-<h1>{heading}</h1><p class="dek">{desc}</p>
-<input type="search" id="filter" aria-label="{pick('Search reports','搜索报告')}" placeholder="{pick('Company or ticker','公司名称或股票代码')}">
-<p id="matches" class="meta" aria-live="polite"></p>
+                items.append(f'<a href="{bilingual("/r/"+t+"/",zh)}" data-alias="{e(self.listing[t,not zh])}">'
+                             f'{self.logo(t)}<span class="company"><b>{e(t)}</b><span>{e(label)}</span></span></a>')
+            heading = pick("Research library","公司研究")
+            count = f'{len(items)} {pick("reports","份报告")}'
+            content = f'''<div class="summary"><span id="matches" role="status">{count}</span><span>{e(desc)}</span></div>
 <div class="directory">{"".join(items)}</div>
-<script>
-const search=document.getElementById('filter'),links=document.querySelectorAll('.directory a');
-search.oninput=()=>{{
- let count=0;
- for(const a of links){{
-  a.hidden=!(a.textContent+' '+a.dataset.alias).toLowerCase().includes(search.value.toLowerCase().trim());
-  if(!a.hidden)count++;
- }}
- document.getElementById('matches').textContent=count+' / '+links.length;
-}};
-// Apply a query entered while the directory was streaming or restored on navigation.
-if(search.value) search.oninput();
-window.addEventListener('pageshow',()=>search.oninput());
-</script>'''
-            put(self.repo/bilingual("research/",zh)/"index.html",page("/research/",zh,heading+" | 1amInvesting",desc,content))
+<p id="no-results" hidden>{pick("No reports match. Try another company or ticker.","没有匹配的研究报告，请尝试其他公司名称或股票代码。")}</p>'''
+            put(self.repo/bilingual("research/",zh)/"index.html",
+                page("/research/",zh,heading+" | 1amInvesting",desc,content,hub_repo=self.repo))
             self.roundup(zh)
         urls = sorted(self.sitemap)
         body = "".join(f'<url><loc>{e(URL+u)}</loc></url>\n' for u in urls)
@@ -282,9 +350,9 @@ window.addEventListener('pageshow',()=>search.oninput());
         latest = today - timedelta(days=(today.weekday()-5)%7+1)
         end = max((x["day"] for x in self.news if x["day"]<=latest),default=None)
         heading = pick("What changed this week","本周估值变化")
-        desc = pick("The five largest individual model target revisions by absolute percentage, limited to one per stock. Each percentage measures a change to our model target.",
-                    "按模型目标价单次调整幅度的绝对值选出前五名，每只股票只列一次。百分比为目标价调整幅度。")
-        content = f'<h1>{heading}</h1>'
+        desc = pick("The five largest model target revisions by absolute percentage, one per stock.",
+                    "按模型目标价单次调整幅度的绝对值排名，每只股票只列一次。")
+        content = ''
         if end:
             friday = end+timedelta(days=(4-end.weekday())%7)
             start = friday-timedelta(days=6)
@@ -292,12 +360,15 @@ window.addEventListener('pageshow',()=>search.oninput());
             top={}
             for x in sorted(window,key=lambda x:-x["weight"]):
                 top.setdefault(x["ticker"],x)
-            content = f'<div class="meta">{start} – {friday} · {pick("Toronto","多伦多")}</div>'+content+f'<p>{desc}</p>'
+            content = (f'<div class="summary"><span>{start} – {friday} · {pick("Toronto","多伦多")}</span>'
+                       f'<span>{desc}</span></div><div class="revisions">')
             for t,x in list(top.items())[:5]:
-                title=e(t)
+                title=f'{self.logo(t)}<b>{e(t)}</b>'
                 if t in self.manifest:
-                    title=f'<a href="{bilingual("/r/"+t+"/",zh)}">{e(t)} · {e(self.listing[t,zh])}</a>'
-                content += f'<section><h2>{title}</h2>{event(x,zh)}</section>'
+                    title=f'<a href="{bilingual("/r/"+t+"/",zh)}">{self.logo(t)}<span class="company"><b>{e(t)}</b><span>{e(self.listing[t,zh])}</span></span></a>'
+                story = event(x,zh).replace(" ↗</span>", "&nbsp;↗</span>")
+                content += f'<section><h2>{title}</h2>{story}</section>'
+            content += '</div>'
         else:
             content += '<p>'+pick("No completed week of published revisions yet.","暂无完整一周的公开调整记录。")+'</p>'
-        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content))
+        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,hub_repo=self.repo))
