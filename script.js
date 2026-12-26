@@ -3206,7 +3206,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const hasReport = deepDiveAvailable.has(sym);
             const tickerTag = hasEtfInfo ? 'button' : hasReport ? 'a' : 'span';
             const tickerAttrs = hasEtfInfo ? ' type="button" aria-haspopup="dialog" aria-controls="etf-info-modal"'
-                : hasReport ? ` href="/r/${encodeURIComponent(sym)}/${currentLang==='zh-CN'?'zh/':''}" aria-haspopup="dialog" aria-controls="deep-dive-modal"` : '';
+                : hasReport ? ` href="/r/${encodeURIComponent(sym.toLowerCase())}/${currentLang==='zh-CN'?'zh/':''}" aria-haspopup="dialog" aria-controls="deep-dive-modal"` : '';
             // Hover tooltip shows whichever identity ISN'T displayed:
             // rows showing the bare ticker (US/EU) reveal the company
             // name; rows showing the name (Asian numeric tickers) reveal

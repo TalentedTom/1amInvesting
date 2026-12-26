@@ -20,14 +20,14 @@ test('reader routes preserve existing news permalinks and other page parameters'
 });
 test('copied links omit filters, article fragments and version hashes', () => {
     assert.equal(links.share('https://www.1aminvesting.com/?view=table&v=old#story', 'SIVE.ST'),
-        'https://www.1aminvesting.com/r/SIVE.ST/');
+        'https://www.1aminvesting.com/r/sive.st/');
     assert.equal(links.share('https://example.com/?report=MU&v=new#other', 'SIVE.ST'),
-        'https://example.com/r/SIVE.ST/');
+        'https://example.com/r/sive.st/');
 });
 test('X and email use anonymous campaign tags on the public report link', () => {
     const title = 'Sivers & partners · Research';
     const targets = links.social('https://www.1aminvesting.com/?v=old#story', 'SIVE.ST', title);
-    const link = 'https://www.1aminvesting.com/r/SIVE.ST/';
+    const link = 'https://www.1aminvesting.com/r/sive.st/';
     assert.deepEqual(targets.map(t => t.id), ['x','facebook','whatsapp','linkedin','telegram','email']);
     const x = new URL(targets[0].url);
     assert.equal(x.origin + x.pathname, 'https://x.com/intent/tweet');
@@ -43,7 +43,7 @@ test('X and email use anonymous campaign tags on the public report link', () => 
 
 test('sharing a Chinese report keeps its language on the public link and in social composers', () => {
     const url = 'https://example.com/?report=MU&lang=zh-CN#news';
-    const expected = 'https://example.com/r/MU/zh/';
+    const expected = 'https://example.com/r/mu/zh/';
     assert.equal(links.share(url, 'MU', 'zh-CN'), expected);
     const options = links.social(url, 'MU', '美光研究报告', 'zh-CN');
     assert.equal(new URL(options[0].url).searchParams.get('url'), expected+'?utm_source=x&utm_medium=social&utm_campaign=report_share');

@@ -21,7 +21,7 @@
     function share(href, ticker, language = 'en') {
         const url = new URL(href);
         url.search = ''; url.hash = '';
-        url.pathname = '/r/' + encodeURIComponent(ticker) + (language === 'zh-CN' ? '/zh/' : '/');
+        url.pathname = '/r/' + encodeURIComponent(ticker.toLowerCase()) + (language === 'zh-CN' ? '/zh/' : '/');
         return url.href;
     }
     function social(href, ticker, title, language = 'en') {

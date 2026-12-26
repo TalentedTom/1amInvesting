@@ -31,11 +31,12 @@ def local_day(iso):
 
 
 def bilingual(path, zh):
-    return path + ("zh/" if zh else "")
+    # Netlify redirects directory URLs to lowercase. Asset filenames keep ticker case.
+    return path.lower() + ("zh/" if zh else "")
 
 
 def paths(path, zh):
-    return "".join(f'<link rel="alternate" hreflang="{code}" href="{URL}{path}{suffix}">\n'
+    return "".join(f'<link rel="alternate" hreflang="{code}" href="{URL}{path.lower()}{suffix}">\n'
                    for code, suffix in (("en", ""), ("zh-CN", "zh/"), ("x-default", "")))
 
 
@@ -193,6 +194,8 @@ class Library:
         if latest:
             notes = "<section><h2>"+pick("Latest published revision","最近一次公开调整")+"</h2>"+event(latest,zh)+"</section>"
         cases = {
+            "REGN": ("Regeneron has finished repaying Sanofi for earlier development costs. How much of the extra profit from Dupixent will go toward new research and offset lost market share in eye treatments?",
+                     "再生元已向赛诺菲还清早期研发费用。达必妥带来的新增利润能在多大程度上支撑新药研发，弥补眼科药物市场份额下滑的影响？"),
             "ABNB": ("More bookings can lift sales while higher costs and taxes absorb the gain. Watch whether growth in bookings improves earnings per share.",
                      "预订量增加能带动营收，但成本和税负上升可能抵消增量利润。需关注每股收益能否随预订量增长。"),
             "HCA": ("Higher reimbursement rates and more complex cases could lift revenue per admission. Staffing costs and changes in insurance coverage could absorb those gains.",
@@ -200,7 +203,7 @@ class Library:
             "EQIX": ("Higher prices for data center capacity can lift operating income. Construction spending and dividends could still leave a funding gap.",
                      "数据中心提价有望带动营业利润增长，但建设支出和分红仍可能造成资金缺口。"),
         }
-        case_versions = {"ABNB":"a839209cf471a7dc","HCA":"19baf42087973bbe","EQIX":"8a1c4b508d544a1c"}
+        case_versions = {"REGN":"a2f02ac8addf03e3","ABNB":"a839209cf471a7dc","HCA":"19baf42087973bbe","EQIX":"8a1c4b508d544a1c"}
         if case_versions.get(ticker) == version:
             notes += '<section><h2>'+pick("What to watch","关注重点")+'</h2><p>'+e(cases[ticker][zh])+'</p></section>'
         chart = ""
