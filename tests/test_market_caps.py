@@ -157,11 +157,13 @@ class MarketCapTests(unittest.TestCase):
                  patch.object(fetch_live, 'load_data_js', return_value={'en': [{'Ticker': 'MU'}]}), \
                  patch.object(fetch_live, 'build_live_payload', return_value=(payload, stats)), \
                  patch.object(market_caps, 'fetch_market_caps', side_effect=TimeoutError('provider unavailable')), \
+                 patch('index_changes.fetch_index_changes', side_effect=TimeoutError()), \
                  contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(fetch_live.main(), 0)
             saved = json.loads(output.read_text())
             self.assertEqual(saved['tickers']['MU']['price'], '$100')
             self.assertNotIn('market_caps', saved)
+            self.assertNotIn('index_day', saved)
 
 
 if __name__ == '__main__':

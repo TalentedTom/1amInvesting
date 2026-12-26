@@ -427,6 +427,15 @@ def main():
     except Exception as exc:
         print(f"Market-cap refresh unavailable; price publication continues: {exc}")
 
+    # Independent of the portfolio totals, scores and success floor.
+    try:
+        from index_changes import fetch_index_changes
+        daily = fetch_index_changes()
+        payload["index_day"] = daily
+        print(f"US daily changes: {len(daily['changes'])} available for {daily['asOf']}")
+    except Exception as exc:
+        print(f"Index changes unavailable ({type(exc).__name__}). Continuing with portfolio quotes.")
+
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     # Compact JSON — file is served via CDN, every byte counts on mobile.

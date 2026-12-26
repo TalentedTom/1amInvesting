@@ -16,6 +16,20 @@
         return parseFloat(value.trim().replace('−','-'));
     }
 
+    function dailySnapshot(feed) {
+        if (!feed?.changes || typeof feed.changes!=='object' || Array.isArray(feed.changes) ||
+            !/^\d{4}-\d{2}-\d{2}$/.test(feed.asOf) || !Number.isFinite(Date.parse(feed.asOf))) return null;
+        return feed;
+    }
+    function dailyMove(state,row) {
+        // Keep a dated batch internally consistent even if one listing has no regular trade yet.
+        if (state.indexDay) {
+            const value=state.indexDay.changes[row.ticker];
+            return Number.isFinite(value) ? value : null;
+        }
+        return change(state.quotes?.[row.ticker]?.change_pct ?? state.quotes?.[row.issuer]?.change_pct);
+    }
+
     // Squarify successive strips along the shorter side. Keep subpixel boundaries
     // so a very small constituent never loses its share to rounding.
     function layout(items, x, y, w, h) {
@@ -75,7 +89,7 @@
         const labels = () => [t('Upside %','上涨空间'),t('1W RS','1周 RS'),t('1M RS','1月 RS'),t('Today %','今日涨跌')];
         function value(r,k=metric) {
             if (k==='upside') return r.upside;
-            if (k==='day') return change(state.quotes?.[r.ticker]?.change_pct ?? state.quotes?.[r.issuer]?.change_pct);
+            if (k==='day') return dailyMove(state,r);
             return scores?.scores?.get(r.ticker)?.[k];
         }
         function fmt(v,k=metric) {
@@ -159,9 +173,12 @@
             coverage.setAttribute('aria-pressed',String(onlyData));
             const stamp = state.quoteTime ? new Date(state.quoteTime).toLocaleString(t('en-US','zh-CN'),{
                 timeZone:'America/Toronto',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' ET' : '—';
+            const dayInfo = state.indexDay ?
+                actions.date(state.indexDay.asOf)+t(' · Change from previous close',' · 较前一交易日收盘价涨跌') :
+                t('Portfolio quotes · Updated ','自选股票行情 · 更新于 ')+stamp;
             const info = metric==='upside' ? actions.quarter(state.horizon)+t(' model targets',' 模型目标价')+
                 (state.factor===1?'':' × '+state.factor)+t(' · Includes research reference prices',' · 含研究参考价')
-                : metric==='day'?t('Latest session · Feed updated ','最近交易日 · 更新于 ')+stamp :
+                : metric==='day'?dayInfo :
                 t('RS vs QQQ','相对 QQQ 强度')+' · '+(scores?actions.date(scores.asOf):scores===undefined?t('Loading…','加载中…'):t('Unavailable','暂无数据'));
             one('.hm-desc').textContent=info;
             one('.hm-caption').textContent=state.nasdaq ?
@@ -527,5 +544,5 @@
         viewport.addEventListener('lostpointercapture',e=>{if(pointers.has(e.pointerId))cancel();});
         return {refresh,leave};
     }
-    root.HeatMap={create,layout,shade,change};
+    root.HeatMap={create,layout,shade,change,dailySnapshot,dailyMove};
 })(typeof window==='undefined'?module.exports:window);

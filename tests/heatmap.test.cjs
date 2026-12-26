@@ -62,3 +62,17 @@ test('Missing quotes stay distinct from flat returns, language reverses the colo
         assert.notEqual(shade(5,metric,false),shade(-5,metric,false));
     }
 });
+
+test('Daily tiles use the dated index feed, preserving zero and excluding stale listings', () => {
+    const {dailySnapshot,dailyMove}=window.HeatMap;
+    const row={ticker:'BRK.B',issuer:'BRK.B'};
+    const state={quotes:{'BRK.B':{change_pct:'+1.5%'}}};
+    assert.equal(dailyMove(state,row),1.5);
+    assert.equal(dailySnapshot({asOf:'bad',changes:{}}),null);
+    state.indexDay=dailySnapshot({asOf:'2026-12-24',changes:{'BRK.B':0}});
+    assert.equal(dailyMove(state,row),0);
+    state.indexDay.changes['BRK.B']=-4.03;
+    assert.equal(dailyMove(state,row),-4.03);
+    delete state.indexDay.changes['BRK.B'];
+    assert.equal(dailyMove(state,row),null);
+});

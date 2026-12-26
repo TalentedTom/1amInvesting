@@ -785,7 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const heatHost = document.getElementById('heatmap-browser');
     let mapIndex = new URLSearchParams(location.search).get('heatmap') === 'nasdaq100' ? 'nasdaq100' : '1';
     const indexActive = () => portfolioView === 'sp500' || portfolioView === 'heatmap';
-    let strength, indexView, latestQuotes;
+    let strength, indexView, latestQuotes, indexDay;
     const normalizeView = view => view === 'heatmap' && heatHost && window.HeatMap && window.SP500
         ? 'heatmap' : view === 'sp500' && indexHost && window.SP500
         ? 'sp500' : view === 'market' && marketHost && window.MarketOpportunities
@@ -2271,6 +2271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const full = window.PORTFOLIO_DATA;
         if (!full || !full.en || !live || !live.tickers) return false;
         latestQuotes = live.tickers;
+        indexDay = window.HeatMap?.dailySnapshot(live.index_day);
         marketCapFilter?.setQuotes(live.tickers);
         let touched = marketCapFilter?.setSnapshot(live.market_caps) || false;
         for (let i = 0; i < full.en.length; i++) {
@@ -2634,7 +2635,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (showIndex) {
                 strength?.refreshScores();
                 indexView.refresh({
-                    heatmap: portfolioView === 'heatmap', nasdaq, quotes: latestQuotes, quoteTime: lastLiveDataMs,
+                    heatmap: portfolioView === 'heatmap', nasdaq, indexDay, quotes: latestQuotes, quoteTime: lastLiveDataMs,
                     language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
                     factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
                     allowed: (ticker, cap) => marketCapFilter.matchesAmount(ticker.replace('.', '-'), cap),
