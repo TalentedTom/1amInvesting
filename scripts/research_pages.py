@@ -40,18 +40,22 @@ def paths(path, zh):
                    for code, suffix in (("en", ""), ("zh-CN", "zh/"), ("x-default", "")))
 
 
-def hub(repo, path, zh, body):
-    """Render primary website navigation for visitors landing directly on either index."""
-    lang = "zh-CN" if zh else "en"
-    pick = lambda en, cn: cn if zh else en
+def site_icons(repo):
+    """Extract the homepage icons once for the whole set of research pages."""
     home = repo / "index.html"
     markup = home.read_text("utf8") if home.exists() else ""
-    # Keep the public navigation icons identical to the homepage, including its flags.
+    pattern = r'<button [^>]*data-(portfolio-view|lang|theme)="([^"]+)"[^>]*>\s*(<svg\b.*?</svg>)'
+    return {(key, value): re.sub(r'>\s+<', '><', svg)
+            for key, value, svg in re.findall(pattern, markup, re.S)}
+
+
+def hub(icons, path, zh, body):
+    """Share dashboard navigation across the directory, weekly roundup and reports."""
+    lang = "zh-CN" if zh else "en"
+    pick = lambda en, cn: cn if zh else en
+
     def icon(key, value):
-        match = re.search(fr'<button [^>]*data-{key}="{value}"[^>]*>\s*(<svg\b.*?</svg>)', markup, re.S)
-        if not match:
-            return ""
-        return re.sub(r'>\s+<', '><', match[1])
+        return icons.get((key, value), "")
 
     views = [
         ("heatmap", "heatmap=1", "Heat Map", "热力图", "Map", "热力图"),
@@ -81,11 +85,22 @@ def hub(repo, path, zh, body):
     directory = bilingual("/research/",zh)
     weekly = bilingual("/weekly/",zh)
     library = path == "/research/"
-    other = pick("What changed this week","本周估值变化") if library else pick("Research library","公司研究")
+    profile_style = ""
+    if path.startswith("/r/"):
+        section = "profile"
+        profile_style = '<link rel="stylesheet" href="/research.css">\n'
+        heading = f"""<nav class="report-trail" aria-label="{pick("Research","研究")}">
+<a href="{directory}">← {pick("Research library","公司研究")}</a>
+<a href="{weekly}">{pick("What changed this week","本周估值变化")} →</a></nav>"""
+    else:
+        section = "reports" if library else "roundup"
+        other = pick("What changed this week","本周估值变化") if library else pick("Research library","公司研究")
+        heading = f"""<div class="hub-heading"><h1>{pick("Research library","公司研究") if library else pick("What changed this week","本周估值变化")}</h1>
+<a href="{weekly if library else directory}">{other} <span aria-hidden="true">→</span></a></div>"""
     return f"""<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/research-hub.css">
-<script src="/research-hub.js" defer></script>
+{profile_style}<script src="/research-hub.js" defer></script>
 </head><body class="light-mode">
 <script>try{{if(localStorage.getItem("theme")==="dark")document.body.classList.remove("light-mode")}}catch(_){{}}</script>
 <div class="hub">
@@ -101,9 +116,8 @@ def hub(repo, path, zh, body):
 </header>
 <nav aria-label="{pick("Explore companies","浏览公司")}"><span>{pick("Explore companies","浏览公司")}</span><div class="hub-views">{tabs}</div></nav>
 </div>
-<main class="{'reports' if library else 'roundup'}">
-<div class="hub-heading"><h1>{pick("Research library","公司研究") if library else pick("What changed this week","本周估值变化")}</h1>
-<a href="{weekly if library else directory}">{other} <span aria-hidden="true">→</span></a></div>
+<main class="{section}">
+{heading}
 {body}</main>
 <footer><a href="/?lang={lang}">← {pick("Explore companies","浏览公司")}</a>
 <span>{pick("Estimates depend on model assumptions. Actual results may differ materially.","估值取决于模型假设，实际结果可能存在重大差异。")}</span></footer>
@@ -111,11 +125,9 @@ def hub(repo, path, zh, body):
 """
 
 
-def page(path, zh, title, description, body, image="/assets/og-card.png", version=None, *, hub_repo=None):
+def page(path, zh, title, description, body, image="/assets/og-card.png", version=None, *, icons):
     lang = "zh-CN" if zh else "en"
     canonical = URL + bilingual(path, zh)
-    switch = bilingual(path, not zh)
-    jump = "/?lang=" + lang
     meta = f'<meta name="report-version" content="{e(version)}">' if version else ""
     kind = "article" if version else "website"
     size = ('<meta property="og:image:width" content="600"><meta property="og:image:height" content="600">'
@@ -142,16 +154,7 @@ def page(path, zh, title, description, body, image="/assets/og-card.png", versio
 <meta name="twitter:image" content="{URL}{e(image)}">
 <link rel="icon" href="/assets/favicon.png">
 '''
-    if hub_repo is not None:
-        return head + hub(hub_repo,path,zh,body)
-    return head + f'''<script>try{{document.documentElement.classList.toggle("dark",localStorage.getItem("theme")==="dark")}}catch(_){{}}</script>
-<link rel="stylesheet" href="/research.css">
-</head><body><header><a class="brand" href="{jump}"><img class="day" src="/assets/wordmark-light.svg" alt="1am Investing"><img class="night" src="/assets/wordmark-dark.svg" alt="1am Investing"></a>
-<nav><a href="{bilingual('/research/', zh)}">{"研究库" if zh else "Research"}</a><a href="{bilingual('/weekly/', zh)}">{"本周变化" if zh else "Weekly"}</a><a hreflang="{'en' if zh else 'zh-CN'}" href="{switch}">{"EN" if zh else "中文"}</a></nav></header>
-<main>{body}</main><footer><a href="{jump}">{"查看全部股票" if zh else "Explore stocks"} ↗</a>
-<span>{"估值取决于模型假设，实际结果可能存在重大差异。" if zh else "Estimates depend on model assumptions. Actual results may differ materially."}</span></footer>
-</body></html>
-'''
+    return head + hub(icons, path, zh, body)
 
 
 def headlines(repo):
@@ -213,6 +216,7 @@ def event(row, zh):
 class Library:
     def __init__(self, repo, manifest, rows):
         self.repo, self.manifest, self.rows = repo, manifest, rows
+        self.icons = site_icons(repo)
         self.descriptions = js(repo,"company-descriptions")
         self.snap = js(repo,"model-snapshots")
         index = js(repo,"sp500-data")
@@ -307,7 +311,7 @@ class Library:
         elif not notes:
             notes = '<section><h2>'+pick('Research notes','研究要点')+'</h2><p>'+pick("See the full report for the assumptions, evidence and risks behind the analysis.","完整报告列出了分析所依据的假设、证据和风险。")+'</p></section>'
         links = self.related(ticker,zh)
-        return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,image,version)
+        return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,image,version,icons=self.icons)
 
     def related(self,t,zh):
         peers = [k for k in sorted(self.manifest) if k!=t and t in self.industry and self.industry.get(k)==self.industry[t]]
@@ -337,7 +341,7 @@ class Library:
 <div class="directory">{"".join(items)}</div>
 <p id="no-results" hidden>{pick("No reports match. Try another company or ticker.","没有匹配的研究报告，请尝试其他公司名称或股票代码。")}</p>'''
             put(self.repo/bilingual("research/",zh)/"index.html",
-                page("/research/",zh,heading+" | 1amInvesting",desc,content,hub_repo=self.repo))
+                page("/research/",zh,heading+" | 1amInvesting",desc,content,icons=self.icons))
             self.roundup(zh)
         urls = sorted(self.sitemap)
         body = "".join(f'<url><loc>{e(URL+u)}</loc></url>\n' for u in urls)
@@ -371,4 +375,4 @@ class Library:
             content += '</div>'
         else:
             content += '<p>'+pick("No completed week of published revisions yet.","暂无完整一周的公开调整记录。")+'</p>'
-        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,hub_repo=self.repo))
+        put(self.repo/bilingual("weekly/",zh)/"index.html",page("/weekly/",zh,heading+" | 1amInvesting",desc,content,icons=self.icons))

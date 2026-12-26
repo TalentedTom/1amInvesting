@@ -27,9 +27,15 @@ class ReportSocialPreviewTests(unittest.TestCase):
                 previews.generate_all(repo, manifest)
                 self.assertEqual(mock.call_count, 2)
                 for language, suffix in (("en", ""), ("zh-CN", "zh/")):
-                    for section in ("research", "weekly"):
+                    for section in ("research", "weekly", "r/ANT", "r/TWO"):
                         page = (repo / section / suffix / "index.html").read_text(encoding="utf-8")
                         self.assertIn('class="hub-views"', page)
+                        self.assertEqual(page.count("<h1>"), 1)
+                        if section.startswith("r/"):
+                            self.assertIn('<main class="profile">', page)
+                            self.assertIn(f'href="/weekly/{suffix}"', page)
+                            self.assertIn(f'href="/research/{suffix}"', page)
+                            self.assertIn(f'href="/{section.lower()}/zh/"', page)
                         for route in ("heatmap=1", "sp500=1", "market=", "rs=", "view=cards", "view=table"):
                             self.assertIn(f'href="/?{route}&amp;lang={language}"', page)
                         self.assertIn(f'action="/research/{suffix}"', page)
