@@ -262,6 +262,9 @@ search.oninput=()=>{{
  }}
  document.getElementById('matches').textContent=count+' / '+links.length;
 }};
+// Apply a query entered while the directory was streaming or restored on navigation.
+if(search.value) search.oninput();
+window.addEventListener('pageshow',()=>search.oninput());
 </script>'''
             put(self.repo/bilingual("research/",zh)/"index.html",page("/research/",zh,heading+" | 1amInvesting",desc,content))
             self.roundup(zh)

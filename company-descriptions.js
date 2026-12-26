@@ -274,6 +274,7 @@ window.COMPANY_DESCRIPTIONS = {
     "WMT": ["Sells groceries and general merchandise through stores and online marketplaces.","通过实体门店和线上平台销售食品及日用百货。"],
     "ABNB": ["Connects travelers with hosts offering stays and experiences through Airbnb.","爱彼迎为旅客提供民宿和当地体验预订服务。"],
     "HCA": ["Operates hospitals and outpatient care centers.","经营医院和门诊医疗中心。"],
+    "REGN": ["Develops antibody medicines for conditions including eye disease and eczema.","再生元研发用于治疗眼病、湿疹等疾病的抗体药物。"],
     "EQIX": ["Operates data centers where companies connect to networks and cloud providers.","运营数据中心，帮助企业连接网络和云服务商。"],
     "IBM": ["Provides enterprise software, consulting and computing infrastructure.","提供企业软件、咨询和计算基础设施服务。"],
     "FFIV": ["Provides application delivery and security software for networks and cloud environments.","为网络和云环境提供应用交付和安全软件。"],
