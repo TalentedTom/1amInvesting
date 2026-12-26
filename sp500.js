@@ -9,6 +9,13 @@
         Materials:'原材料', 'Real Estate':'房地产', Utilities:'公用事业'
     };
     const chinese = {
+        ACN:'埃森哲', ADP:'自动数据处理', BA:'波音', BKNG:'缤客控股', BMY:'百时美施贵宝', BX:'黑石集团',
+        CB:'安达保险', CME:'芝商所', COP:'康菲石油', CRM:'赛富时', FTNT:'飞塔', ISRG:'直觉外科',
+        LMT:'洛克希德·马丁', LOW:'劳氏', MCK:'麦克森', MDT:'美敦力', NEM:'纽蒙特', PFE:'辉瑞', PGR:'前进保险',
+        PH:'派克汉尼汾', PLD:'普洛斯', SBUX:'星巴克', SCHW:'嘉信理财', SO:'南方电力', SPGI:'标普全球',
+        SYK:'史赛克', T:'美国电话电报公司', TJX:'TJX公司', UBER:'优步', VRTX:'福泰制药',
+        MELI:'美客多', PDD:'拼多多控股', CCEP:'可口可乐欧洲太平洋伙伴', FER:'法罗里奥', TRI:'汤森路透',
+        MDLN:'梅德林', MSTR:'微策略',
         ABBV:'艾伯维', ABT:'雅培', AMGN:'安进', AXP:'美国运通', BAC:'美国银行', 'BRK.B':'伯克希尔·哈撒韦',
         C:'花旗集团', CVX:'雪佛龙', DIS:'迪士尼', GE:'通用电气航空', GEV:'通用电气维尔诺瓦', GILD:'吉利德科学',
         GS:'高盛', HD:'家得宝', JNJ:'强生', JPM:'摩根大通', LIN:'林德', LLY:'礼来', MA:'万事达卡',
@@ -26,23 +33,32 @@
         for (const ticker of symbols) bySymbol.set(ticker, item);
         return item;
     });
-    const member = ticker => bySymbol.get(canonical(ticker));
+    // Keep the two rosters independent. Shared issuers use the same models, quotes and reports.
+    const ndx = window.NASDAQ100_DATA;
+    const nasdaqCompanies = Object.entries(ndx?.caps || {}).map(([issuer,cap]) => {
+        const existing = bySymbol.get(issuer);
+        if (existing) return {...existing,cap};
+        const [name,sector] = ndx.extra[issuer];
+        return {issuer,symbols:[issuer],name,sector,cap};
+    });
+    const ndxSymbols = new Map(nasdaqCompanies.flatMap(item => item.symbols.map(s => [s,item])));
+    const member = (ticker,nasdaq=false) => (nasdaq ? ndxSymbols : bySymbol).get(canonical(ticker));
     const monogram = t => `<span class="company-logo sp-mono" aria-hidden="true">${esc(t.slice(0,2))}</span>`;
     const translate = (item, zh) => zh && chinese[item.issuer] || item.name;
     // Resolve one listing per issuer. An index alias never receives another class's targets.
-    function masterByIssuer(rows) {
+    function masterByIssuer(rows,nasdaq) {
         const map = new Map();
         for (const row of rows) {
             const ticker = row.ticker || row.Ticker;
-            const issuer = member(ticker)?.issuer;
+            const issuer = member(ticker,nasdaq)?.issuer;
             if (issuer && (!map.has(issuer) || issuer === canonical(ticker))) map.set(issuer,row);
         }
         return map;
     }
-    function search(query, rows, lang) {
-        const master = masterByIssuer(rows);
+    function search(query, rows, lang, nasdaq=false) {
+        const master = masterByIssuer(rows,nasdaq);
         const out = [];
-        for (const item of companies) {
+        for (const item of nasdaq ? nasdaqCompanies : companies) {
             const row = master.get(item.issuer);
             const ticker = row?.Ticker || item.issuer;
             const name = row?.Name || translate(item,lang === 'zh-CN');
@@ -59,12 +75,12 @@
 
     function create(host, actions) {
         const size = 50;
-        let strength;
+        let strength, heat;
         const score = (row, key) => strength?.scores?.get(row.ticker)?.[key];
         const isRS = key => key === 'week' || key === 'month';
         function setStrength(feed) {
             strength = feed;
-            if (state && !host.hidden) render();
+            if (state && (!host.hidden || actions.heatHost?.hidden === false)) render();
         }
         let state, rows = [], page = 0, sort = 'cap', asc = false, sector = '', coveredOnly = false;
         const dialog = document.createElement('dialog');
@@ -124,9 +140,9 @@
         function refresh(next) {
             if (state?.query!==next.query || state?.watchlistOnly!==next.watchlistOnly) page=0;
             state=next;
-            const master=masterByIssuer(state.companies);
+            const master=masterByIssuer(state.companies,state.nasdaq);
             const i=data.quarters.indexOf(state.horizon);
-            rows=companies.map(item=>{
+            rows=(state.nasdaq ? nasdaqCompanies : companies).map(item=>{
                 const current=master.get(item.issuer);
                 if (current) return {...item,...current,master:true};
                 const result=data.results[item.issuer];
@@ -166,9 +182,15 @@
         function render() {
             const covered = row => !!(row.master || row.result);
             const count = rows.filter(covered).length;
-            const filtered = rows.filter(r => (!sector || r.sector===sector) && (!coveredOnly || covered(r))
-                && (!state.watchlistOnly || state.starred.has(r.ticker)) && state.allowed(r.ticker, r.cap)
-                && (!state.matches || state.matches.has(r.ticker)));
+            const eligible = rows.filter(r => (!state.watchlistOnly || state.starred.has(r.ticker))
+                && state.allowed(r.ticker, r.cap) && (!state.matches || state.matches.has(r.ticker)));
+            if (state.heatmap) {
+                heat ??= window.HeatMap.create(actions.heatHost, {open, sectorName, quarter, date, selectIndex:actions.selectIndex, reportOrder:actions.reportOrder});
+                if (dialog.open) updateReportLink();
+                heat.refresh(eligible, state, strength);
+                return;
+            }
+            const filtered = eligible.filter(r => (!sector || r.sector===sector) && (!coveredOnly || covered(r)));
             const key=r=>isRS(sort)?score(r,sort):sort==='target'?Number(r.target.replaceAll(',','')):r[sort];
             filtered.sort((a,b)=>{
                 const x=key(a),y=key(b);
@@ -248,7 +270,7 @@
             }
             render();
         });
-        return {refresh,open,setStrength,hide(){if(dialog.open) dialog.close();}};
+        return {refresh,open,setStrength,leaveMap(){heat?.leave();},hide(){if(dialog.open) dialog.close();}};
     }
     function companyName(ticker,lang) {
         const item = member(ticker);

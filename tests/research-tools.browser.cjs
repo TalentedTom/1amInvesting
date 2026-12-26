@@ -42,7 +42,7 @@ async function checkDesktopNavigation(page) {
     );
     await page.evaluate(() => window.scrollTo(0, 0));
     const initial = await positions();
-    for (const view of ['sp500', 'market', 'strength', 'cards', 'table']) {
+    for (const view of ['sp500', 'heatmap', 'market', 'strength', 'cards', 'table']) {
         await page.locator('[data-portfolio-view="' + view + '"]').click();
         const distance = await page.evaluate(table => {
             const scroller = table ? document.querySelector('.table-wrapper') : document.scrollingElement;
@@ -58,7 +58,7 @@ async function checkDesktopNavigation(page) {
 async function checkStrengthHeaders(page, mobile) {
     const views = page.locator('.view-switch [data-portfolio-view]');
     assert.deepEqual(await views.evaluateAll(buttons => buttons.map(b => b.dataset.portfolioView)),
-        ['sp500', 'market', 'strength', 'cards', 'table']);
+        ['heatmap', 'sp500', 'market', 'strength', 'cards', 'table']);
     const rows = await page.evaluate(() => window.PORTFOLIO_DATA.en.filter(r => r.Ticker && !r._synthetic)
         .map((r, i) => ({ticker:r.Ticker, week:i, month:-i/10})));
     await page.route('**/.netlify/functions/relative-strength', route => route.fulfill({
@@ -138,7 +138,10 @@ async function checkStarCycle(page, mobile) {
     const card = page.locator('[data-card-star="MU"]');
     const table = page.locator('[data-star-ticker="MU"]');
     const red = 'rgb(255, 48, 69)';
-    const fill = star => star.locator('svg').evaluateAll(els => getComputedStyle(els[0]).fill);
+    const fill = async star => {
+        await star.scrollIntoViewIfNeeded();
+        return star.locator('svg').evaluate(el => getComputedStyle(el).fill);
+    };
     const color = star => star.evaluateAll(els => getComputedStyle(els[0]).color);
     const count = () => button.locator('.watchlist-count').textContent();
     const initial = Number(await count());

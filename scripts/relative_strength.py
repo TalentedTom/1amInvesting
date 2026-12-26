@@ -57,6 +57,17 @@ def index_universe(path=Path(__file__).resolve().parents[1] / 'sp500-data.js'):
     return names
 
 
+def nasdaq_universe(path=Path(__file__).resolve().parents[1] / 'nasdaq100-data.js'):
+    """Use one public listing per Nasdaq-100 issuer, including shared S&P 500 names."""
+    prefix, sep, payload = path.read_text(encoding='utf-8').partition('=')
+    if not sep or prefix.strip() != 'window.NASDAQ100_DATA':
+        raise ValueError('Invalid Nasdaq-100 roster')
+    tickers = json.loads(payload.strip().removesuffix(';'))['caps']
+    if len(tickers) != 100 or not all(re.fullmatch(r'[A-Z]{1,6}', t) for t in tickers):
+        raise ValueError('Incomplete Nasdaq-100 roster')
+    return {t: t for t in tickers}
+
+
 def session(day):
     """Regular US exchange holidays. An early close is a trading day."""
     if day.weekday() > 4:
@@ -223,7 +234,7 @@ def main():
         return
     portfolio = universe()
     index = index_universe()
-    names = {**index, **portfolio}
+    names = {**nasdaq_universe(), **index, **portfolio}
     series = collect(names, dates[-1])
     # Check the original universe independently so broad index coverage cannot mask gaps.
     build(portfolio, series, dates)

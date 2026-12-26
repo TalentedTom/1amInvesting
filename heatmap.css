@@ -1,0 +1,183 @@
+/* S&P heat map lives alongside the index and uses the same filter controls. */
+.view-switch [data-portfolio-view="heatmap"] { --view-color:#036a92; --view-light:#71d8ff }
+@media (min-width:981px) and (max-width:1430px) {
+    .explore-toolbar .view-switch button { padding-inline:9px; font-size:.78rem; gap:5px }
+    .explore-toolbar .company-heading { flex:1 1 0 }
+    .explore-toolbar .explore-title { font-size:1.12rem }
+}
+@media (min-width:981px) and (max-width:1199px) {
+    .explore-toolbar .view-switch button { padding-inline:6px; gap:4px }
+    .explore-toolbar .view-switch svg { display:none }
+}
+@media (max-width:980px) {
+    .explore-toolbar .view-switch { grid-template-columns:1fr 1fr 1.4fr 1.45fr 1fr 1fr }
+}
+@media (max-width:768px) {
+    .explore-toolbar .view-switch { grid-template-columns:.83fr 1.14fr .86fr 1.19fr .85fr .83fr; gap:3px }
+    .explore-toolbar .view-switch button { font-size:clamp(10px,2.65vw,13px); letter-spacing:-.02em }
+}
+@media (max-width:359px) {
+    .explore-toolbar .view-switch { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+    .explore-toolbar .view-switch button { flex-direction:row; font-size:.73rem; min-height:34px }
+}
+#heatmap-browser {
+    --hm-line:var(--border); --hm-active:#08698d; --hm-cyan:#83deff;
+    width:calc(100% - 64px); min-width:0; margin:14px auto 32px;
+    color:var(--text-primary); font-family:var(--font-body); font-variant-numeric:tabular-nums;
+}
+.light-mode #heatmap-browser { --hm-cyan:#00597e }
+#heatmap-browser [hidden], #heatmap-browser[hidden] { display:none }
+#heatmap-browser :is(button,select) { font-family:inherit; color:inherit; cursor:pointer }
+#heatmap-browser :is(button,select):focus-visible, .hm-frame:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.hm-toolbar, .hm-tools, .hm-path, .hm-index, .hm-metrics, .hm-context, .hm-footer, .hm-scale {
+    display:flex; align-items:center; gap:8px;
+}
+.hm-toolbar, .hm-context, .hm-footer { justify-content:space-between; flex-wrap:wrap }
+.hm-toolbar { gap:10px }
+.hm-toolbar button, .hm-scope select, .hm-context button {
+    padding:0 10px; min-height:36px; background:none; border:none; border-radius:7px; font-weight:650; font-size:.84rem;
+    display:inline-flex; justify-content:center; align-items:center; white-space:nowrap;
+}
+.hm-toolbar svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round }
+.hm-toolbar button:disabled { opacity:.35; cursor:default }
+.hm-tools, .hm-index, .hm-metrics { padding:3px; border:1px solid var(--hm-line); background:var(--bg-panel); border-radius:11px; gap:2px }
+.hm-tools i { width:1px; height:18px; margin:0 2px; background:var(--hm-line) }
+.hm-tools button { padding:0; width:35px }
+.hm-tools [data-map=home] { width:54px; font-size:.76rem; font-variant-numeric:tabular-nums }
+.hm-metrics button { padding-inline:15px }
+#heatmap-browser :is(.hm-index,.hm-metrics) button[aria-pressed=true] { color:#fff; background:var(--hm-active) }
+#heatmap-browser .hm-tools [aria-pressed=true], #heatmap-browser .hm-coverage[aria-pressed=true] {
+    color:var(--hm-cyan); background:color-mix(in srgb,var(--hm-cyan) 14%,transparent)
+}
+.hm-path { min-width:0; gap:6px; flex:1 1 185px }
+.hm-path button { background:var(--bg-panel); border:1px solid var(--border); padding:6px; min-width:34px }
+.hm-scope { position:relative; max-width:100%; min-width:90px; flex-shrink:1 }
+.hm-scope select {
+    appearance:none; -webkit-appearance:none; max-width:100%; width:100%; padding:0 24px 0 0;
+    font:700 1.28rem var(--font-heading); letter-spacing:-.03em; text-overflow:ellipsis;
+    field-sizing:content;
+}
+.hm-scope option { background:var(--bg-panel); font-size:.9rem }
+.hm-scope span { pointer-events:none; position:absolute; top:1px; right:3px; font-size:1.25rem; color:var(--text-secondary) }
+.hm-branch { font-size:.83rem; font-weight:600; color:var(--hm-cyan); white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+.hm-branch:not(:empty)::before { content:' / '; color:var(--text-secondary) }
+.hm-context, .hm-footer, .hm-help { font-size:.78rem; color:var(--text-secondary); line-height:1.45 }
+.hm-help { padding:10px 14px; margin-bottom:8px; background:var(--bg-panel); border:1px solid var(--border); border-radius:8px }
+.hm-context { margin:6px 0; flex-wrap:nowrap }
+.hm-context button { border:1px solid var(--hm-line); min-height:29px; font-size:.77rem }
+.hm-coverage::before { content:''; display:block; width:9px; height:9px; border:1px solid currentColor; border-radius:3px; margin-right:6px }
+.hm-coverage[aria-pressed=true]::before { display:none }
+.hm-frame {
+    height:clamp(460px,calc(100dvh - var(--navigation-height, 165px) - 164px),870px);
+    position:relative; isolation:isolate; overflow:hidden; background:#141e2c; border-radius:9px;
+    touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; color:#fff;
+}
+.hm-frame.hm-zoomed, .hm-full .hm-frame { touch-action:none }
+.hm-layer { position:absolute; inset:0; overflow:hidden }
+.hm-layer button {
+    display:flex; left:0; top:0; position:absolute; margin:0; padding:0; border:0; border-radius:0; background:none;
+    align-items:center; line-height:1.06; overflow:hidden; white-space:nowrap; box-sizing:border-box; color:white;
+}
+.hm-heading {
+    justify-content:space-between; gap:2px; text-transform:uppercase; font-weight:720; letter-spacing:.014em;
+    box-shadow:inset 0 1px #435063; background:#192433 !important;
+}
+.hm-heading span { overflow:hidden; text-overflow:ellipsis; margin-left:5px }
+.hm-heading b { font-weight:500; color:#b0c1d6; font-size:1.25em; margin-right:5px }
+.hm-tile {
+    flex-direction:column; justify-content:center; gap:.09em; box-shadow:inset 0 0 0 .52px #0c1623;
+    font-weight:700; text-shadow:0 1px 2px #03243947; letter-spacing:-.025em;
+}
+.hm-tile strong { font-weight:760 }
+.hm-tile span { font-weight:620 }
+.hm-missing, .hm-scale span::before {
+    background-color:#273343 !important;
+    background-image:repeating-linear-gradient(135deg,#ffffff05 0 1px,transparent 1px 6px) !important;
+}
+#heatmap-browser .hm-tile.hm-missing { color:#adbdcd }
+.hm-missing span, .hm-small > *, .hm-symbol span { display:none }
+#heatmap-browser .hm-frame.hm-pan .hm-tile { cursor:grab }
+#heatmap-browser .hm-frame.hm-pan:active .hm-tile { cursor:grabbing }
+#heatmap-browser .hm-layer button:focus-visible { outline:2px solid white; outline-offset:-2px; z-index:2 }
+@media (hover:hover) {
+    .hm-toolbar button:enabled:hover,.hm-context button:hover { background:color-mix(in srgb,var(--hm-cyan) 12%,transparent) }
+    .hm-layer button:hover { box-shadow:inset 0 0 0 2px white; filter:brightness(1.14); z-index:1 }
+}
+.hm-tip,.hm-box { position:absolute; pointer-events:none; z-index:4 }
+.hm-tip {
+    width:min(296px,94%); background:#0b1526f7; border:1px solid #64748b; box-shadow:0 6px 22px #0005;
+    color:#f5f9ff; padding:12px 14px; border-radius:9px; font-size:.83rem; line-height:1.45;
+}
+.hm-tip > span,.hm-tip small { display:block; color:#c2d2e5; font-size:.75rem; margin-top:3px }
+.hm-tip small { color:#85ddff; margin-top:6px }
+.hm-tip div { display:grid; grid-template-columns:repeat(4,1fr); margin:10px 0; gap:4px }
+.hm-tip div span { font-size:.68rem; color:#bfcee2 }
+.hm-tip b { display:block; color:white; font-size:.8rem }
+.hm-box { border:2px solid white; background:#51b7ff42; box-shadow:0 0 0 3000px #08101d52 }
+.hm-empty { position:absolute; inset:40% 10% auto; text-align:center; font-size:.95rem }
+.hm-footer { margin:9px 0 0; gap:6px 12px }
+.hm-scale { gap:1px; font-size:.7rem }
+.hm-scale b { min-width:45px; text-align:center; padding:3px 5px; font-weight:650; color:white }
+.hm-scale b:first-of-type { border-radius:4px 0 0 4px }
+.hm-scale b:last-of-type { border-radius:0 4px 4px 0 }
+.hm-scale span { margin-right:7px; display:flex; gap:5px; align-items:center; white-space:nowrap }
+.hm-scale span::before { content:''; width:13px; height:13px; border-radius:3px }
+body.hm-expanded { overflow:hidden }
+#heatmap-browser.hm-full {
+    background:var(--bg-dark); position:fixed; z-index:150; inset:0; margin:0; width:100%; height:100dvh;
+    padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+    display:flex; flex-direction:column;
+}
+.hm-full .hm-frame { min-height:0; flex:1 1 auto; height:auto }
+@media (max-width:1140px) {
+    .hm-toolbar { gap:5px }
+    .hm-index button, .hm-metrics button { padding-inline:7px; font-size:.78rem }
+    .hm-tools button { width:32px }
+    .hm-path { flex-basis:155px }
+    .hm-scope select { font-size:1.08rem }
+}
+@media (max-width:900px) {
+    #heatmap-browser { width:calc(100% - 24px); margin-top:8px }
+    .hm-frame { height:clamp(410px,calc(100svh - 278px),750px) }
+    .hm-tools [data-map=pan],.hm-tools [data-map=select],.hm-tools i:first-of-type { display:none }
+    .hm-tools { padding:0; gap:0 }
+    .hm-index { padding:2px }
+    .hm-index button { padding-inline:7px; font-size:.76rem; min-height:34px }
+    .hm-tools button { min-height:36px }
+    .hm-tools [data-map=home] { width:44px }
+    .hm-metrics { order:3; width:100%; margin-top:2px }
+    .hm-metrics button { flex:1 1 0; padding-inline:2px; min-height:34px }
+    .hm-context,.hm-caption,.hm-help,.hm-context button { font-size:.7rem }
+    .hm-context button { padding-inline:6px; min-height:32px }
+    .hm-context { margin:5px 0 }
+    .hm-scale { width:100%; font-size:clamp(9px,2.4vw,11px) }
+    .hm-scale b { min-width:0; flex:1; padding-inline:1px }
+    .hm-caption { order:2 }
+    .hm-footer { margin-top:6px }
+    .hm-branch { display:none }
+    .hm-heading span { margin-left:3px }
+}
+@media (max-width:650px) {
+    .hm-path { order:4; flex:1 1 100% }
+    .hm-path .hm-scope select { font-size:.88rem; min-height:34px }
+    .hm-branch { display:block }
+    .hm-frame { height:clamp(390px,calc(100svh - 320px),730px) }
+}
+@media (max-width:405px) {
+    .hm-index button { font-size:.7rem; padding-inline:5px }
+    .hm-tools button { width:28px }
+    .hm-tools [data-map=home] { width:39px }
+}
+@media (max-width:380px) {
+    .hm-tools button { width:28px }
+    .hm-path { flex-basis:100% }
+    .hm-metrics button { font-size:.7rem }
+    .hm-scope select { font-size:.96rem }
+}
+@media (max-height:510px) {
+    .hm-full .hm-toolbar { gap:4px }
+    .hm-full .hm-metrics { order:0; width:auto; flex:1 }
+    .hm-full .hm-context { margin:2px 0 }
+    .hm-full .hm-caption { display:none }
+    .hm-full .hm-help { max-height:50px; overflow:auto }
+}

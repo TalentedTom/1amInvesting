@@ -40,6 +40,14 @@ class RelativeStrengthTests(unittest.TestCase):
         self.assertIn('GOOGL', names)
         self.assertNotIn('GOOG', names)
 
+    def test_nasdaq_roster(self):
+        tickers = rs.nasdaq_universe()
+        self.assertEqual(len(tickers), 100)
+        self.assertIn('GOOGL', tickers)
+        self.assertNotIn('GOOG', tickers)
+        self.assertEqual(tickers['MELI'], 'MELI')
+        self.assertEqual(tickers['AAPL'], 'AAPL')
+
     def test_sessions(self):
         self.assertEqual((self.start, self.week, self.end),
                          ('2026-11-20', '2026-12-15', '2026-12-22'))

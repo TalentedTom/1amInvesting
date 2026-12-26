@@ -635,7 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N.en, {
         cards_title: 'Explore companies', cards_intro: 'Compare model upside and what is driving it. Open a company for its quarterly targets and research.',
-        sp500_view: 'S&P 500', market_short: 'Ideas', strength_short: 'Strength', cards_short: 'Cards', table_short: 'Table',
+        heatmap_view: 'Heat Map', heatmap_short: 'Map', sp500_view: 'S&P 500', market_short: 'Ideas', strength_short: 'Strength', cards_short: 'Cards', table_short: 'Table',
         cards_view_label: 'Choose your view', cards_view: 'Card View', table_view: 'Table View', market_view: 'Daily Trade Ideas', strength_view: 'Relative Strength',
         cards_search: 'Search by company or ticker', search_jump: 'View results ({n})', clear_search: 'Clear search',
         cards_sort: 'Sort by', cards_sort_ev: 'Upside: highest first',
@@ -654,7 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N['zh-CN'], {
         cards_title: '浏览公司', cards_intro: '比较模型上涨空间及其主要驱动。点击公司查看季度目标价和研究报告。',
-        sp500_view: '标普500', market_short: '交易思路', strength_short: '相对强度', cards_short: '卡片', table_short: '表格',
+        heatmap_view: '热力图', heatmap_short: '热力图', sp500_view: '标普500', market_short: '交易思路', strength_short: '相对强度', cards_short: '卡片', table_short: '表格',
         cards_view_label: '选择浏览方式', cards_view: '卡片视图', table_view: '表格视图', market_view: '每日交易思路', strength_view: '相对强度',
         cards_search: '搜索公司名称或股票代码', search_jump: '查看结果（{n}）', clear_search: '清空搜索',
         cards_sort: '排序', cards_sort_ev: '上涨空间：从高到低', cards_sort_ev_low: '上涨空间：从低到高', cards_sort_upside: '未加权上涨倍数：从高到低',
@@ -766,7 +766,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let cardBrowser = null;
     let marketCapFilter = null;
     function marketCapLabels() {
-        const index = portfolioView === 'sp500';
+        const index = indexActive();
         return {filters: tr('filters_title'), region: tr('filters_region'), allRegions: tr('filters_all_regions'), regionNote: tr('filters_region_note'),
             regions: Object.fromEntries(['usa', 'china', 'europe', 'eastasia', 'other'].map(r => [r, tr('filters_' + r)])),
             indexStamp: index ? tr('index_cap_date', {date: window.SP500_DATA.asOf}) : '',
@@ -782,19 +782,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const strengthHost = document.getElementById('strength-browser');
     const strengthTicker = new URLSearchParams(location.search).get('rs');
     const indexHost = document.getElementById('sp500-browser');
-    let strength, indexView;
-    const normalizeView = view => view === 'sp500' && indexHost && window.SP500
+    const heatHost = document.getElementById('heatmap-browser');
+    let mapIndex = new URLSearchParams(location.search).get('heatmap') === 'nasdaq100' ? 'nasdaq100' : '1';
+    const indexActive = () => portfolioView === 'sp500' || portfolioView === 'heatmap';
+    let strength, indexView, latestQuotes;
+    const normalizeView = view => view === 'heatmap' && heatHost && window.HeatMap && window.SP500
+        ? 'heatmap' : view === 'sp500' && indexHost && window.SP500
         ? 'sp500' : view === 'market' && marketHost && window.MarketOpportunities
         ? 'market' : view === 'strength' && strengthHost && window.RelativeStrength
         ? 'strength' : view === 'table' ? 'table' : 'cards';
     let opportunities;
     let portfolioView = (() => {
+        if (new URLSearchParams(location.search).has('heatmap')) return normalizeView('heatmap');
         if (new URLSearchParams(location.search).has('sp500')) return normalizeView('sp500');
         if (strengthTicker !== null) return normalizeView('strength');
         if (marketTicker === null) {
             try {
                 const saved = localStorage.getItem(VIEW_STORAGE_KEY);
-                if (['cards', 'table', 'strength', 'sp500'].includes(saved)) return normalizeView(saved);
+                if (['cards', 'table', 'strength', 'sp500', 'heatmap'].includes(saved)) return normalizeView(saved);
             } catch (_) {}
         }
         return normalizeView('market');
@@ -810,11 +815,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (strengthHost) strengthHost.hidden = !showStrength;
         if (!showStrength) strength?.hide();
         const showIndex = portfolioView === 'sp500';
-        document.body.classList.toggle('sp500-view', showIndex);
+        const showHeat = portfolioView === 'heatmap';
+        document.body.classList.toggle('sp500-view', indexActive());
         if (indexHost) indexHost.hidden = !showIndex;
-        if (!showIndex) indexView?.hide();
+        if (heatHost) heatHost.hidden = !showHeat;
+        if (!showHeat) indexView?.leaveMap();
+        if (!indexActive()) indexView?.hide();
         const url = new URL(location.href);
-        if (refresh && (showIndex || ['market', 'rs', 'sp500'].some(key => url.searchParams.has(key)))) {
+        if (refresh && (indexActive() || ['market', 'rs', 'sp500', 'heatmap'].some(key => url.searchParams.has(key)))) {
+            if (showHeat) url.searchParams.set('heatmap', mapIndex);
+            else url.searchParams.delete('heatmap');
             if (showIndex) url.searchParams.set('sp500', '1');
             else url.searchParams.delete('sp500');
             url.searchParams.delete('market');
@@ -1662,7 +1672,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : '';
             return `<div class="stock-suggestion">
                 <button type="button" class="sc-search-result" data-ticker="${symbol}" aria-haspopup="dialog" aria-controls="company-overview" title="${escape(name)}">
-                    ${portfolioView === 'sp500' && !window.COMPANY_LOGOS?.[ticker]
+                    ${indexActive() && !window.COMPANY_LOGOS?.[ticker]
                         ? window.SP500.monogram(ticker) : logo({name, logo: companyLogoSrc(ticker)})}
                     <span class="sc-search-result-ticker">${symbol}</span>
                     <span class="sc-search-result-name">${escape(name)}</span>
@@ -1722,7 +1732,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const {ticker, searchReport} = button.dataset;
             clearSearch();
             searchInput.focus({preventScroll: true});
-            if (ticker && portfolioView === 'sp500') return indexView.open(ticker, searchInput);
+            if (ticker && indexActive()) return indexView.open(ticker, searchInput);
             if (ticker && portfolioView === 'market' && opportunities?.open(ticker)) return;
             if (ticker && portfolioView === 'strength' && strength?.open(ticker)) return;
             if (ticker) cardBrowser.openCompany(ticker, searchInput);
@@ -2260,6 +2270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyLiveData(live) {
         const full = window.PORTFOLIO_DATA;
         if (!full || !full.en || !live || !live.tickers) return false;
+        latestQuotes = live.tickers;
         marketCapFilter?.setQuotes(live.tickers);
         let touched = marketCapFilter?.setSnapshot(live.market_caps) || false;
         for (let i = 0; i < full.en.length; i++) {
@@ -2609,19 +2620,21 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            const showIndex = portfolioView === 'sp500';
-            const inIndex = row => window.SP500.member(row.Ticker);
+            const showIndex = indexActive();
+            const nasdaq = portfolioView === 'heatmap' && mapIndex === 'nasdaq100';
+            const inIndex = row => window.SP500.member(row.Ticker, nasdaq);
             searchMatches = !companyQuery ? [] : showIndex
-                ? window.SP500.search(companyQuery, data, currentLang)
+                ? window.SP500.search(companyQuery, data, currentLang, nasdaq)
                 : matchingStocks(companyQuery, enData);
             const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
             const candidates = showIndex ? validData.filter(inIndex) : validData;
             const shown = matched ? candidates.filter(r => matched.has(r.Ticker)) : candidates;
-            if (portfolioView !== 'strength' && portfolioView !== 'sp500') buildTable(shown);
+            if (portfolioView !== 'strength' && !showIndex) buildTable(shown);
             buildCompanyCards(shown);
             if (showIndex) {
                 strength?.refreshScores();
                 indexView.refresh({
+                    heatmap: portfolioView === 'heatmap', nasdaq, quotes: latestQuotes, quoteTime: lastLiveDataMs,
                     language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
                     factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
                     allowed: (ticker, cap) => marketCapFilter.matchesAmount(ticker.replace('.', '-'), cap),
@@ -2725,7 +2738,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
         // List views only need company details for the selected listing.
-        const lazyCards = portfolioView === 'strength' || portfolioView === 'sp500';
+        const lazyCards = portfolioView === 'strength' || indexActive();
         const included = lazyCards && new Set(shown.map(row => row.Ticker));
         const cards = lazyCards ? [] : shown.map(asCard);
         // Search can open any listing without resetting the visitor's filters.
@@ -3385,6 +3398,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (indexHost && window.SP500) {
         indexView = window.SP500.create(indexHost, {
+            heatHost,
+            selectIndex(nasdaq) {
+                mapIndex = nasdaq ? 'nasdaq100' : '1';
+                const url = new URL(location.href);
+                url.searchParams.set('heatmap', mapIndex);
+                history.replaceState(history.state, '', url);
+                renderData();
+                if (companyQuery) renderSearchResults();
+            },
             toggleWatchlist, starAction,
             hasReport: ticker => deepDiveAvailable.has(ticker),
             report: openDeepDive,
@@ -3401,7 +3423,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (strengthHost && window.RelativeStrength) {
         strength = window.RelativeStrength.create(strengthHost, {
             ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol,
-            indexVisible: () => portfolioView === 'sp500',
+            indexVisible: indexActive,
             onPublicScores: feed => indexView?.setStrength(feed),
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });

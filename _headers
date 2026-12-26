@@ -36,6 +36,18 @@
 /sp500.css
   Cache-Control: no-store
 
+/nasdaq100-data.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sp500-industries.js
+  Cache-Control: no-store
+
+/heatmap.js
+  Cache-Control: no-store
+
+/heatmap.css
+  Cache-Control: no-store
+
 /report-reader.js
   Cache-Control: no-store
 

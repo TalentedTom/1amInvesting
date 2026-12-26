@@ -1,5 +1,185 @@
 // Public company logos; identities checked against the source exchange.
 window.COMPANY_LOGOS = {
+  "NEM": {
+    "src": "assets/company-logos/NEM.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/newmont--big.svg",
+    "symbol": "NYSE:NEM",
+    "company": "Newmont Corporation"
+  },
+  "ACN": {
+    "src": "assets/company-logos/ACN.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/accenture--big.svg",
+    "symbol": "NYSE:ACN",
+    "company": "Accenture Plc Class A"
+  },
+  "ADP": {
+    "src": "assets/company-logos/ADP.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/automatic-data-processing--big.svg",
+    "symbol": "NASDAQ:ADP",
+    "company": "Automatic Data Processing, Inc."
+  },
+  "BA": {
+    "src": "assets/company-logos/BA.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/boeing--big.svg",
+    "symbol": "NYSE:BA",
+    "company": "Boeing Company"
+  },
+  "BKNG": {
+    "src": "assets/company-logos/BKNG.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/booking--big.svg",
+    "symbol": "NASDAQ:BKNG",
+    "company": "Booking Holdings Inc."
+  },
+  "BMY": {
+    "src": "assets/company-logos/BMY.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/bristol-myers-squibb--big.svg",
+    "symbol": "NYSE:BMY",
+    "company": "Bristol-Myers Squibb Company"
+  },
+  "BX": {
+    "src": "assets/company-logos/BX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/blackstone--big.svg",
+    "symbol": "NYSE:BX",
+    "company": "Blackstone Inc."
+  },
+  "CB": {
+    "src": "assets/company-logos/CB.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/chubb--big.svg",
+    "symbol": "NYSE:CB",
+    "company": "Chubb Limited"
+  },
+  "CME": {
+    "src": "assets/company-logos/CME.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/cme--big.svg",
+    "symbol": "NASDAQ:CME",
+    "company": "CME Group Inc. Class A"
+  },
+  "COP": {
+    "src": "assets/company-logos/COP.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/conocophillips--big.svg",
+    "symbol": "NYSE:COP",
+    "company": "ConocoPhillips"
+  },
+  "CRM": {
+    "src": "assets/company-logos/CRM.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/salesforce--big.svg",
+    "symbol": "NYSE:CRM",
+    "company": "Salesforce, Inc."
+  },
+  "FTNT": {
+    "src": "assets/company-logos/FTNT.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/fortinet--big.svg",
+    "symbol": "NASDAQ:FTNT",
+    "company": "Fortinet, Inc."
+  },
+  "ISRG": {
+    "src": "assets/company-logos/ISRG.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/intuitive-surgical--big.svg",
+    "symbol": "NASDAQ:ISRG",
+    "company": "Intuitive Surgical, Inc."
+  },
+  "LMT": {
+    "src": "assets/company-logos/LMT.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/lockheed-martin--big.svg",
+    "symbol": "NYSE:LMT",
+    "company": "Lockheed Martin Corporation"
+  },
+  "LOW": {
+    "src": "assets/company-logos/LOW.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/lowe-s--big.svg",
+    "symbol": "NYSE:LOW",
+    "company": "Lowe's Companies, Inc."
+  },
+  "MCK": {
+    "src": "assets/company-logos/MCK.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/mckesson--big.svg",
+    "symbol": "NYSE:MCK",
+    "company": "McKesson Corporation"
+  },
+  "MDT": {
+    "src": "assets/company-logos/MDT.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/medtronic--big.svg",
+    "symbol": "NYSE:MDT",
+    "company": "Medtronic Plc"
+  },
+  "PFE": {
+    "src": "assets/company-logos/PFE.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/pfizer--big.svg",
+    "symbol": "NYSE:PFE",
+    "company": "Pfizer Inc."
+  },
+  "PGR": {
+    "src": "assets/company-logos/PGR.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/progressive-ohio--big.svg",
+    "symbol": "NYSE:PGR",
+    "company": "Progressive Corporation"
+  },
+  "PH": {
+    "src": "assets/company-logos/PH.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/parker-hannifin--big.svg",
+    "symbol": "NYSE:PH",
+    "company": "Parker-Hannifin Corporation"
+  },
+  "PLD": {
+    "src": "assets/company-logos/PLD.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/prologis--big.svg",
+    "symbol": "NYSE:PLD",
+    "company": "Prologis, Inc."
+  },
+  "SBUX": {
+    "src": "assets/company-logos/SBUX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/starbucks--big.svg",
+    "symbol": "NASDAQ:SBUX",
+    "company": "Starbucks Corporation"
+  },
+  "SCHW": {
+    "src": "assets/company-logos/SCHW.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/schwab--big.svg",
+    "symbol": "NYSE:SCHW",
+    "company": "Charles Schwab Corp"
+  },
+  "SO": {
+    "src": "assets/company-logos/SO.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/southern--big.svg",
+    "symbol": "NYSE:SO",
+    "company": "Southern Company"
+  },
+  "SPGI": {
+    "src": "assets/company-logos/SPGI.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/s-and-p-global--big.svg",
+    "symbol": "NYSE:SPGI",
+    "company": "S&P Global, Inc."
+  },
+  "SYK": {
+    "src": "assets/company-logos/SYK.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/stryker--big.svg",
+    "symbol": "NYSE:SYK",
+    "company": "Stryker Corporation"
+  },
+  "T": {
+    "src": "assets/company-logos/T.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/at-and-t--big.svg",
+    "symbol": "NYSE:T",
+    "company": "AT&T Inc"
+  },
+  "TJX": {
+    "src": "assets/company-logos/TJX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/tjx-cos--big.svg",
+    "symbol": "NYSE:TJX",
+    "company": "TJX Companies Inc"
+  },
+  "UBER": {
+    "src": "assets/company-logos/UBER.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/uber--big.svg",
+    "symbol": "NYSE:UBER",
+    "company": "Uber Technologies, Inc."
+  },
+  "VRTX": {
+    "src": "assets/company-logos/VRTX.svg",
+    "source": "https://s3-symbol-logo.tradingview.com/vertex-pharmaceutical--big.svg",
+    "symbol": "NASDAQ:VRTX",
+    "company": "Vertex Pharmaceuticals Incorporated"
+  },
   "ADI": {
     "src": "assets/company-logos/ADI.svg",
     "source": "https://s3-symbol-logo.tradingview.com/analog-devices--big.svg",
