@@ -1,6 +1,6 @@
 """Research collections and comparisons share the same public stock records as /r/."""
 from html import escape as e
-from research_pages import MARK, bilingual, event, money, page, put
+from research_pages import FOCUS, MARK, bilingual, event, money, page, put
 
 # Editorial themes can overlap. Index sectors follow the site's public S&P roster.
 THEMES = [
@@ -43,7 +43,10 @@ PANW CRWD, SHOP AMZN, JPM BAC, MS GS, V MA, XOM CVX, KO PEP, HD LOW, WMT COST,
 ABNB BKNG, UNH HCA, LLY PFE, ABBV MRK, GE RTX, NRG NEE, T VZ, FSLR SHLS"""
 COMPARE = "/research/compare/"
 SECTORS_PATH = "/research/sectors/"
-FOCUS = "Q1 2028"
+QUARTER, YEAR = FOCUS.split()
+FOCUS_ZH = f"{YEAR}年{QUARTER}"
+FOCUS_LONG_ZH = f"{YEAR}年第{'一二三四'[int(QUARTER[1])-1]}季度"
+SAME_QUARTERS = tuple(f"{QUARTER} {int(YEAR) + offset}" for offset in (-1, 0, 1))
 
 
 def pair_path(a,b):
@@ -95,9 +98,9 @@ class Explore:
         upside = "—"
         if q_value is not None and reference and reference>0:
             upside = f"{(q_value/reference-1)*100:+.1f}%"
-        stats = stat("target",pick("Q1 2028 target","2028年Q1目标价"),money(q_value))
+        stats = stat("target",pick(f"{FOCUS} target",f"{FOCUS_ZH}目标价"),money(q_value))
         stats += stat("price",pick("Reference price","研究参考价") if reference else pick("Quote","股价"),price)
-        stats += stat("upside",pick("Q1 2028 upside","2028年Q1上涨空间"),upside)
+        stats += stat("upside",pick(f"{FOCUS} upside",f"{FOCUS_ZH}上涨空间"),upside)
         stats += stat("day",pick("Day change","当日涨跌幅"))
         stats += stat("cap",pick("Market cap · USD","市值 · 美元"))
         stats += stat("week",pick("1W RS vs QQQ","相对QQQ · 1周"))
@@ -150,8 +153,8 @@ class Explore:
             for t in tickers:
                 name = self.lib.listing[t,zh]
                 values,unit,summary,_ = self.records[t,zh]
-                targets = "".join(f'<span>{q[3:]} Q1<b>{money(values.get(q))}</b></span>'
-                                  for q in ("Q1 2027",FOCUS,"Q1 2029"))
+                targets = "".join(f'<span>{q[3:]} {q[:2]}<b>{money(values.get(q))}</b></span>'
+                                  for q in SAME_QUARTERS)
                 if not unit:
                     targets = pick("Read full report","阅读完整报告")+" ↗"
                 cards.append(f'''<a class="sector-company" href="{profile_path(t,zh)}">
@@ -174,8 +177,8 @@ class Explore:
         desc = pick("Compare two companies’ quarterly targets, upside, market caps and relative strength against QQQ.",
                     "对比两家公司的季度目标价、上涨空间、市值以及相对 QQQ 的强弱表现。")
         links = "".join(comparison_link(a,b,zh) for a,b in self.pairs)
-        foot = pick("Targets use published base assumptions. Upside compares the Q1 2028 target with the price shown. Quotes may be delayed. RS measures performance against QQQ over 5 and 21 trading sessions. A dash means data is unavailable.",
-                    "目标价采用已发布的基准情景。上涨空间以2028年第一季度目标价与所列股价计算。行情可能延迟。相对强度衡量过去5个及21个交易日相对QQQ的表现。横线表示暂无数据。")
+        foot = pick(f"Targets use published base assumptions. Upside compares the {FOCUS} target with the price shown. Quotes may be delayed. RS measures performance against QQQ over 5 and 21 trading sessions. A dash means data is unavailable.",
+                    f"目标价采用已发布的基准情景。上涨空间以{FOCUS_LONG_ZH}目标价与所列股价计算。行情可能延迟。相对强度衡量过去5个及21个交易日相对QQQ的表现。横线表示暂无数据。")
         home = bilingual(COMPARE,zh)
         options = "".join(f'<option value="{e(t)}">{e(t)} · {e(self.lib.listing[t,zh])}</option>'
                           for t in sorted(self.lib.manifest))

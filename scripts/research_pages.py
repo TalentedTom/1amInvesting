@@ -9,6 +9,9 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from research_discovery import URL, Discovery, head_links, revision
+from score import TARGET_COLS
+
+FOCUS = TARGET_COLS[0]
 
 ET = ZoneInfo("America/Toronto")
 MARK = "<!-- Generated report share page. -->"
@@ -254,7 +257,7 @@ def company_chart(repo, ticker, zh, company, summary, currency, points, date, mo
     if not currency:
         points = []
     # Six published quarters ending at the comparison horizon where available.
-    cutoff = next((i+1 for i,(q,_) in enumerate(points) if q=="Q1 2028"),len(points))
+    cutoff = next((i+1 for i,(q,_) in enumerate(points) if q==FOCUS),len(points))
     series = [(q[3:]+"年Q"+q[1] if zh else q,n,money(n)) for q,n in points[max(cutoff-6,0):cutoff]]
     if not series and not summary:
         return ""

@@ -34,10 +34,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-13.64%",
-            "Entry": 70,
-            "Total": 82,
-            "Upside": "2.8x",
-            "EV Upside": 153
+            "Entry": 100,
+            "Total": 94,
+            "Upside": "4.0x",
+            "EV Upside": 260
         },
         {
             "Rank": 1.0,
@@ -75,8 +75,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-11.85%",
             "Entry": 100,
             "Total": 83,
-            "Upside": "7.1x",
-            "EV Upside": 410
+            "Upside": "8.0x",
+            "EV Upside": 477
         },
         {
             "Rank": 70.0,
@@ -112,10 +112,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-1.80%",
-            "Entry": 8,
-            "Total": 50,
-            "Upside": "1.3x",
-            "EV Upside": 4
+            "Entry": 44,
+            "Total": 64,
+            "Upside": "1.9x",
+            "EV Upside": 48
         },
         {
             "Rank": 57.0,
@@ -151,10 +151,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-4.75%",
-            "Entry": 14,
-            "Total": 58,
-            "Upside": "1.4x",
-            "EV Upside": 24
+            "Entry": 17,
+            "Total": 59,
+            "Upside": "1.5x",
+            "EV Upside": 28
         },
         {
             "Rank": 18.0,
@@ -190,10 +190,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "+3.88%",
-            "Entry": 46,
-            "Total": 72,
-            "Upside": "1.9x",
-            "EV Upside": 74
+            "Entry": 49,
+            "Total": 74,
+            "Upside": "2.0x",
+            "EV Upside": 78
         },
         {
             "Rank": 17.0,
@@ -267,10 +267,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 62,
-            "Total": 68,
-            "Upside": "2.5x",
-            "EV Upside": 80
+            "Entry": 70,
+            "Total": 71,
+            "Upside": "2.8x",
+            "EV Upside": 102
         },
         {
             "Rank": 37.0,
@@ -306,10 +306,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "+0.79%",
-            "Entry": 35,
-            "Total": 57,
-            "Upside": "1.8x",
-            "EV Upside": 27
+            "Entry": 49,
+            "Total": 63,
+            "Upside": "2.0x",
+            "EV Upside": 43
         },
         {
             "Rank": 3.0,
@@ -345,10 +345,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-9.42%",
-            "Entry": 94,
-            "Total": 87,
-            "Upside": "3.8x",
-            "EV Upside": 212
+            "Entry": 103,
+            "Total": 91,
+            "Upside": "4.3x",
+            "EV Upside": 257
         },
         {
             "Rank": 35.0,
@@ -383,10 +383,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 53,
-            "Total": 53,
-            "Upside": "2.1x",
-            "EV Upside": 11
+            "Entry": 55,
+            "Total": 54,
+            "Upside": "2.2x",
+            "EV Upside": 16
         },
         {
             "Rank": 194.0,
@@ -425,7 +425,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 49,
             "Upside": "0.2x",
-            "EV Upside": -87
+            "EV Upside": -83
         },
         {
             "Rank": 83.0,
@@ -461,10 +461,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-4.40%",
-            "Entry": 1,
-            "Total": 47,
-            "Upside": "1.2x",
-            "EV Upside": -5
+            "Entry": 20,
+            "Total": 55,
+            "Upside": "1.5x",
+            "EV Upside": 18
         },
         {
             "Rank": 53.0,
@@ -500,10 +500,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-2.99%",
-            "Entry": 15,
-            "Total": 60,
-            "Upside": "1.4x",
-            "EV Upside": 30
+            "Entry": 18,
+            "Total": 61,
+            "Upside": "1.5x",
+            "EV Upside": 34
         },
         {
             "Rank": 159.0,
@@ -540,8 +540,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.5x",
-            "EV Upside": -64
+            "Upside": "0.7x",
+            "EV Upside": -51
         },
         {
             "Rank": 36.0,
@@ -576,10 +576,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 35,
-            "Total": 59,
+            "Entry": 39,
+            "Total": 61,
             "Upside": "1.8x",
-            "EV Upside": 32
+            "EV Upside": 37
         },
         {
             "Rank": 38.0,
@@ -614,10 +614,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 31,
-            "Total": 59,
-            "Upside": "1.7x",
-            "EV Upside": 33
+            "Entry": 38,
+            "Total": 62,
+            "Upside": "1.8x",
+            "EV Upside": 40
         },
         {
             "Rank": 193.0,
@@ -655,8 +655,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-7.83%",
             "Entry": 0,
             "Total": 46,
-            "Upside": "0.1x",
-            "EV Upside": -90
+            "Upside": "0.2x",
+            "EV Upside": -84
         },
         {
             "Rank": 15.0,
@@ -691,10 +691,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 53,
-            "Total": 70,
-            "Upside": "2.1x",
-            "EV Upside": 73
+            "Entry": 58,
+            "Total": 72,
+            "Upside": "2.3x",
+            "EV Upside": 89
         },
         {
             "Rank": 28.0,
@@ -729,10 +729,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 46,
-            "Total": 62,
-            "Upside": "1.9x",
-            "EV Upside": 40
+            "Entry": 52,
+            "Total": 64,
+            "Upside": "2.1x",
+            "EV Upside": 49
         },
         {
             "Rank": 111.0,
@@ -771,7 +771,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 35,
             "Upside": "1.0x",
-            "EV Upside": -42
+            "EV Upside": -40
         },
         {
             "Rank": 14.0,
@@ -806,10 +806,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 61,
-            "Total": 65,
+            "Entry": 59,
+            "Total": 64,
             "Upside": "2.4x",
-            "EV Upside": 62
+            "EV Upside": 58
         },
         {
             "Rank": 16.0,
@@ -882,10 +882,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 26,
-            "Total": 58,
-            "Upside": "1.6x",
-            "EV Upside": 30
+            "Entry": 34,
+            "Total": 62,
+            "Upside": "1.7x",
+            "EV Upside": 39
         },
         {
             "Rank": 45.0,
@@ -921,10 +921,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-6.31%",
-            "Entry": 23,
-            "Total": 58,
-            "Upside": "1.6x",
-            "EV Upside": 29
+            "Entry": 35,
+            "Total": 63,
+            "Upside": "1.8x",
+            "EV Upside": 44
         },
         {
             "Rank": 41.0,
@@ -960,10 +960,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-1.84%",
-            "Entry": 30,
+            "Entry": 29,
             "Total": 57,
             "Upside": "1.7x",
-            "EV Upside": 26
+            "EV Upside": 24
         },
         {
             "Rank": 92.0,
@@ -999,10 +999,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-1.31%",
-            "Entry": 0,
-            "Total": 47,
+            "Entry": 2,
+            "Total": 48,
             "Upside": "1.2x",
-            "EV Upside": -10
+            "EV Upside": -3
         },
         {
             "Rank": 29.0,
@@ -1037,10 +1037,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 44,
-            "Total": 61,
-            "Upside": "1.9x",
-            "EV Upside": 37
+            "Entry": 51,
+            "Total": 64,
+            "Upside": "2.0x",
+            "EV Upside": 47
         },
         {
             "Rank": 46.0,
@@ -1075,10 +1075,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 23,
-            "Total": 58,
-            "Upside": "1.6x",
-            "EV Upside": 29
+            "Entry": 36,
+            "Total": 64,
+            "Upside": "1.8x",
+            "EV Upside": 46
         },
         {
             "Rank": 96.0,
@@ -1113,10 +1113,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 27,
-            "Upside": "1.2x",
-            "EV Upside": -46
+            "Entry": 4,
+            "Total": 29,
+            "Upside": "1.3x",
+            "EV Upside": -43
         },
         {
             "Rank": 95.0,
@@ -1151,10 +1151,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 36,
-            "Upside": "1.1x",
-            "EV Upside": -31
+            "Entry": 18,
+            "Total": 43,
+            "Upside": "1.5x",
+            "EV Upside": -10
         },
         {
             "Rank": 52.0,
@@ -1190,10 +1190,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-2.41%",
-            "Entry": 22,
-            "Total": 53,
-            "Upside": "1.5x",
-            "EV Upside": 13
+            "Entry": 29,
+            "Total": 55,
+            "Upside": "1.7x",
+            "EV Upside": 21
         },
         {
             "Rank": 66.0,
@@ -1228,10 +1228,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 16,
-            "Total": 44,
+            "Entry": 10,
+            "Total": 41,
             "Upside": "1.4x",
-            "EV Upside": -10
+            "EV Upside": -15
         },
         {
             "Rank": 55.0,
@@ -1266,10 +1266,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 16,
-            "Total": 57,
+            "Entry": 17,
+            "Total": 58,
             "Upside": "1.5x",
-            "EV Upside": 23
+            "EV Upside": 25
         },
         {
             "Rank": 80.0,
@@ -1305,10 +1305,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-14.14%",
-            "Entry": 0,
-            "Total": 56,
-            "Upside": "1.2x",
-            "EV Upside": 12
+            "Entry": 11,
+            "Total": 60,
+            "Upside": "1.4x",
+            "EV Upside": 28
         },
         {
             "Rank": 69.0,
@@ -1343,7 +1343,7 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 8,
+            "Entry": 7,
             "Total": 51,
             "Upside": "1.3x",
             "EV Upside": 6
@@ -1382,10 +1382,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-6.20%",
-            "Entry": 63,
-            "Total": 72,
-            "Upside": "2.5x",
-            "EV Upside": 97
+            "Entry": 68,
+            "Total": 74,
+            "Upside": "2.7x",
+            "EV Upside": 112
         },
         {
             "Rank": 42.0,
@@ -1421,10 +1421,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-2.63%",
-            "Entry": 25,
-            "Total": 60,
-            "Upside": "1.6x",
-            "EV Upside": 33
+            "Entry": 33,
+            "Total": 63,
+            "Upside": "1.7x",
+            "EV Upside": 44
         },
         {
             "Rank": 2.0,
@@ -1461,8 +1461,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 100,
             "Total": 80,
-            "Upside": "4.6x",
-            "EV Upside": 211
+            "Upside": "4.1x",
+            "EV Upside": 176
         },
         {
             "Rank": 59.0,
@@ -1497,10 +1497,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 16,
-            "Total": 53,
-            "Upside": "1.5x",
-            "EV Upside": 14
+            "Entry": 23,
+            "Total": 56,
+            "Upside": "1.6x",
+            "EV Upside": 23
         },
         {
             "Rank": 119.0,
@@ -1537,8 +1537,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 53,
-            "Upside": "0.9x",
-            "EV Upside": -18
+            "Upside": "1.0x",
+            "EV Upside": -13
         },
         {
             "Rank": 115.0,
@@ -1576,7 +1576,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 52,
             "Upside": "1.0x",
-            "EV Upside": -15
+            "EV Upside": -14
         },
         {
             "Rank": 71.0,
@@ -1611,10 +1611,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 6,
-            "Total": 52,
-            "Upside": "1.3x",
-            "EV Upside": 7
+            "Entry": 11,
+            "Total": 54,
+            "Upside": "1.4x",
+            "EV Upside": 13
         },
         {
             "Rank": 120.0,
@@ -1652,8 +1652,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-8.61%",
             "Entry": 0,
             "Total": 59,
-            "Upside": "0.9x",
-            "EV Upside": -7
+            "Upside": "1.1x",
+            "EV Upside": 13
         },
         {
             "Rank": 116.0,
@@ -1690,8 +1690,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.9x",
-            "EV Upside": -31
+            "Upside": "1.1x",
+            "EV Upside": -21
         },
         {
             "Rank": 106.0,
@@ -1728,8 +1728,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 40,
-            "Upside": "1.0x",
-            "EV Upside": -31
+            "Upside": "1.1x",
+            "EV Upside": -24
         },
         {
             "Rank": 137.0,
@@ -1767,7 +1767,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.8x",
-            "EV Upside": -45
+            "EV Upside": -42
         },
         {
             "Rank": 158.0,
@@ -1805,8 +1805,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "+1.48%",
             "Entry": 0,
             "Total": 46,
-            "Upside": "0.6x",
-            "EV Upside": -56
+            "Upside": "0.7x",
+            "EV Upside": -49
         },
         {
             "Rank": 8.0,
@@ -1841,10 +1841,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 80,
+            "Entry": 81,
             "Total": 76,
-            "Upside": "3.2x",
-            "EV Upside": 134
+            "Upside": "3.3x",
+            "EV Upside": 138
         },
         {
             "Rank": 144.0,
@@ -1882,8 +1882,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-7.73%",
             "Entry": 0,
             "Total": 40,
-            "Upside": "0.7x",
-            "EV Upside": -54
+            "Upside": "0.8x",
+            "EV Upside": -49
         },
         {
             "Rank": 49.0,
@@ -1918,10 +1918,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 22,
-            "Total": 56,
-            "Upside": "1.6x",
-            "EV Upside": 22
+            "Entry": 20,
+            "Total": 55,
+            "Upside": "1.5x",
+            "EV Upside": 18
         },
         {
             "Rank": 99.0,
@@ -1959,8 +1959,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-8.79%",
             "Entry": 0,
             "Total": 45,
-            "Upside": "1.1x",
-            "EV Upside": -18
+            "Upside": "1.2x",
+            "EV Upside": -10
         },
         {
             "Rank": 89.0,
@@ -1996,10 +1996,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-3.18%",
-            "Entry": 0,
-            "Total": 51,
-            "Upside": "1.2x",
-            "EV Upside": -2
+            "Entry": 6,
+            "Total": 53,
+            "Upside": "1.3x",
+            "EV Upside": 10
         },
         {
             "Rank": 22.0,
@@ -2034,10 +2034,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 54,
-            "Total": 62,
+            "Entry": 56,
+            "Total": 63,
             "Upside": "2.2x",
-            "EV Upside": 48
+            "EV Upside": 53
         },
         {
             "Rank": 58.0,
@@ -2072,10 +2072,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 17,
-            "Total": 53,
-            "Upside": "1.5x",
-            "EV Upside": 13
+            "Entry": 24,
+            "Total": 56,
+            "Upside": "1.6x",
+            "EV Upside": 22
         },
         {
             "Rank": 84.0,
@@ -2110,10 +2110,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 7,
-            "Total": 35,
-            "Upside": "1.3x",
-            "EV Upside": -31
+            "Entry": 16,
+            "Total": 38,
+            "Upside": "1.5x",
+            "EV Upside": -23
         },
         {
             "Rank": 110.0,
@@ -2149,10 +2149,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-15.00%",
-            "Entry": 0,
-            "Total": 42,
-            "Upside": "1.0x",
-            "EV Upside": -29
+            "Entry": 2,
+            "Total": 43,
+            "Upside": "1.2x",
+            "EV Upside": -14
         },
         {
             "Rank": 74.0,
@@ -2187,10 +2187,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 7,
-            "Total": 49,
-            "Upside": "1.3x",
-            "EV Upside": 1
+            "Entry": 11,
+            "Total": 51,
+            "Upside": "1.4x",
+            "EV Upside": 6
         },
         {
             "Rank": 44.0,
@@ -2225,10 +2225,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 33,
-            "Total": 54,
-            "Upside": "1.7x",
-            "EV Upside": 17
+            "Entry": 41,
+            "Total": 57,
+            "Upside": "1.9x",
+            "EV Upside": 26
         },
         {
             "Rank": 86.0,
@@ -2264,10 +2264,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-7.86%",
-            "Entry": 0,
-            "Total": 45,
+            "Entry": 3,
+            "Total": 46,
             "Upside": "1.2x",
-            "EV Upside": -10
+            "EV Upside": -7
         },
         {
             "Rank": 85.0,
@@ -2303,10 +2303,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "+4.13%",
-            "Entry": 2,
-            "Total": 42,
+            "Entry": 0,
+            "Total": 41,
             "Upside": "1.2x",
-            "EV Upside": -16
+            "EV Upside": -19
         },
         {
             "Rank": 112.0,
@@ -2345,7 +2345,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 39,
             "Upside": "1.0x",
-            "EV Upside": -36
+            "EV Upside": -33
         },
         {
             "Rank": 48.0,
@@ -2381,10 +2381,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-9.51%",
-            "Entry": 22,
-            "Total": 58,
-            "Upside": "1.5x",
-            "EV Upside": 27
+            "Entry": 38,
+            "Total": 64,
+            "Upside": "1.8x",
+            "EV Upside": 48
         },
         {
             "Rank": 75.0,
@@ -2419,10 +2419,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 4,
-            "Total": 50,
+            "Entry": 7,
+            "Total": 51,
             "Upside": "1.3x",
-            "EV Upside": 1
+            "EV Upside": 5
         },
         {
             "Rank": 79.0,
@@ -2457,10 +2457,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 7,
-            "Total": 39,
-            "Upside": "1.3x",
-            "EV Upside": -21
+            "Entry": 13,
+            "Total": 41,
+            "Upside": "1.4x",
+            "EV Upside": -16
         },
         {
             "Rank": 130.0,
@@ -2498,8 +2498,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-2.25%",
             "Entry": 0,
             "Total": 47,
-            "Upside": "0.8x",
-            "EV Upside": -34
+            "Upside": "0.9x",
+            "EV Upside": -32
         },
         {
             "Rank": 129.0,
@@ -2537,8 +2537,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "+5.87%",
             "Entry": 0,
             "Total": 37,
-            "Upside": "0.8x",
-            "EV Upside": -50
+            "Upside": "1.2x",
+            "EV Upside": -27
         },
         {
             "Rank": 121.0,
@@ -2575,8 +2575,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.9x",
-            "EV Upside": -39
+            "Upside": "1.1x",
+            "EV Upside": -27
         },
         {
             "Rank": 101.0,
@@ -2613,8 +2613,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 49,
-            "Upside": "1.1x",
-            "EV Upside": -13
+            "Upside": "1.2x",
+            "EV Upside": -3
         },
         {
             "Rank": 124.0,
@@ -2652,8 +2652,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-5.80%",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.9x",
-            "EV Upside": -35
+            "Upside": "1.0x",
+            "EV Upside": -31
         },
         {
             "Rank": 93.0,
@@ -2688,10 +2688,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
+            "Entry": 1,
             "Total": 41,
             "Upside": "1.2x",
-            "EV Upside": -22
+            "EV Upside": -17
         },
         {
             "Rank": 151.0,
@@ -2728,8 +2728,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 45,
-            "Upside": "0.6x",
-            "EV Upside": -53
+            "Upside": "0.7x",
+            "EV Upside": -47
         },
         {
             "Rank": 103.0,
@@ -2766,8 +2766,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 47,
-            "Upside": "1.1x",
-            "EV Upside": -18
+            "Upside": "1.2x",
+            "EV Upside": -10
         },
         {
             "Rank": 131.0,
@@ -2805,7 +2805,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 45,
             "Upside": "0.8x",
-            "EV Upside": -38
+            "EV Upside": -40
         },
         {
             "Rank": 23.0,
@@ -2844,7 +2844,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 52,
             "Total": 64,
             "Upside": "2.1x",
-            "EV Upside": 49
+            "EV Upside": 51
         },
         {
             "Rank": 73.0,
@@ -2879,10 +2879,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 10,
-            "Total": 44,
-            "Upside": "1.4x",
-            "EV Upside": -9
+            "Entry": 22,
+            "Total": 49,
+            "Upside": "1.6x",
+            "EV Upside": 4
         },
         {
             "Rank": 154.0,
@@ -2919,8 +2919,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.6x",
-            "EV Upside": -57
+            "Upside": "0.7x",
+            "EV Upside": -52
         },
         {
             "Rank": 82.0,
@@ -2955,10 +2955,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 1,
-            "Total": 47,
-            "Upside": "1.2x",
-            "EV Upside": -6
+            "Entry": 11,
+            "Total": 51,
+            "Upside": "1.4x",
+            "EV Upside": 6
         },
         {
             "Rank": 179.0,
@@ -3033,8 +3033,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.5x",
-            "EV Upside": -62
+            "Upside": "0.6x",
+            "EV Upside": -58
         },
         {
             "Rank": 145.0,
@@ -3072,7 +3072,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.7x",
-            "EV Upside": -48
+            "EV Upside": -46
         },
         {
             "Rank": 169.0,
@@ -3109,8 +3109,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.4x",
-            "EV Upside": -69
+            "Upside": "0.5x",
+            "EV Upside": -67
         },
         {
             "Rank": 117.0,
@@ -3147,8 +3147,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.9x",
-            "EV Upside": -35
+            "Upside": "1.0x",
+            "EV Upside": -29
         },
         {
             "Rank": 135.0,
@@ -3186,8 +3186,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-2.02%",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.8x",
-            "EV Upside": -43
+            "Upside": "0.9x",
+            "EV Upside": -35
         },
         {
             "Rank": 184.0,
@@ -3224,8 +3224,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.2x",
-            "EV Upside": -83
+            "Upside": "0.3x",
+            "EV Upside": -82
         },
         {
             "Rank": 172.0,
@@ -3263,8 +3263,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-9.54%",
             "Entry": 0,
             "Total": 36,
-            "Upside": "0.3x",
-            "EV Upside": -82
+            "Upside": "0.8x",
+            "EV Upside": -52
         },
         {
             "Rank": 168.0,
@@ -3302,7 +3302,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 48,
             "Upside": "0.5x",
-            "EV Upside": -60
+            "EV Upside": -57
         },
         {
             "Rank": 138.0,
@@ -3340,7 +3340,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.8x",
-            "EV Upside": -45
+            "EV Upside": -39
         },
         {
             "Rank": 133.0,
@@ -3377,8 +3377,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.8x",
-            "EV Upside": -44
+            "Upside": "0.9x",
+            "EV Upside": -39
         },
         {
             "Rank": 176.0,
@@ -3416,7 +3416,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.4x",
-            "EV Upside": -73
+            "EV Upside": -72
         },
         {
             "Rank": 188.0,
@@ -3454,7 +3454,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.2x",
-            "EV Upside": -86
+            "EV Upside": -83
         },
         {
             "Rank": 187.0,
@@ -3491,8 +3491,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.2x",
-            "EV Upside": -84
+            "Upside": "0.3x",
+            "EV Upside": -81
         },
         {
             "Rank": 149.0,
@@ -3531,7 +3531,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 47,
             "Upside": "0.7x",
-            "EV Upside": -48
+            "EV Upside": -42
         },
         {
             "Rank": 140.0,
@@ -3568,8 +3568,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 39,
-            "Upside": "0.7x",
-            "EV Upside": -55
+            "Upside": "0.8x",
+            "EV Upside": -51
         },
         {
             "Rank": 186.0,
@@ -3606,8 +3606,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 49,
-            "Upside": "0.3x",
-            "EV Upside": -74
+            "Upside": "0.4x",
+            "EV Upside": -70
         },
         {
             "Rank": 146.0,
@@ -3645,7 +3645,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 48,
             "Upside": "0.7x",
-            "EV Upside": -42
+            "EV Upside": -40
         },
         {
             "Rank": 100.0,
@@ -3680,10 +3680,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 38,
-            "Upside": "1.1x",
-            "EV Upside": -30
+            "Entry": 6,
+            "Total": 40,
+            "Upside": "1.3x",
+            "EV Upside": -19
         },
         {
             "Rank": 181.0,
@@ -3721,7 +3721,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 39,
             "Upside": "0.2x",
-            "EV Upside": -86
+            "EV Upside": -85
         },
         {
             "Rank": 156.0,
@@ -3759,7 +3759,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 40,
             "Upside": "0.5x",
-            "EV Upside": -64
+            "EV Upside": -66
         },
         {
             "Rank": 114.0,
@@ -3797,7 +3797,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 41,
             "Upside": "1.0x",
-            "EV Upside": -34
+            "EV Upside": -29
         },
         {
             "Rank": 183.0,
@@ -3836,7 +3836,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.3x",
-            "EV Upside": -81
+            "EV Upside": -77
         },
         {
             "Rank": 65.0,
@@ -3872,10 +3872,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-16.41%",
-            "Entry": 12,
-            "Total": 48,
-            "Upside": "1.4x",
-            "EV Upside": 0
+            "Entry": 0,
+            "Total": 43,
+            "Upside": "0.3x",
+            "EV Upside": -81
         },
         {
             "Rank": "",
@@ -3946,8 +3946,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 45,
-            "Upside": "0.4x",
-            "EV Upside": -69
+            "Upside": "0.5x",
+            "EV Upside": -65
         },
         {
             "Rank": 190.0,
@@ -3985,7 +3985,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 34,
             "Upside": "-0.1x",
-            "EV Upside": -105
+            "EV Upside": -104
         },
         {
             "Rank": 171.0,
@@ -4024,7 +4024,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.4x",
-            "EV Upside": -70
+            "EV Upside": -68
         },
         {
             "Rank": 198.0,
@@ -4061,8 +4061,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 35,
-            "Upside": "-0.7x",
-            "EV Upside": -139
+            "Upside": "-0.5x",
+            "EV Upside": -130
         },
         {
             "Rank": 197.0,
@@ -4099,8 +4099,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 36,
-            "Upside": "-0.6x",
-            "EV Upside": -136
+            "Upside": "-0.5x",
+            "EV Upside": -129
         },
         {
             "Rank": 13.0,
@@ -4135,10 +4135,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 63,
-            "Total": 65,
-            "Upside": "2.5x",
-            "EV Upside": 68
+            "Entry": 65,
+            "Total": 66,
+            "Upside": "2.6x",
+            "EV Upside": 76
         },
         {
             "Rank": 182.0,
@@ -4175,8 +4175,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.3x",
-            "EV Upside": -82
+            "Upside": "0.4x",
+            "EV Upside": -74
         },
         {
             "Rank": 12.0,
@@ -4211,10 +4211,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 64,
-            "Total": 66,
-            "Upside": "2.5x",
-            "EV Upside": 71
+            "Entry": 67,
+            "Total": 67,
+            "Upside": "2.7x",
+            "EV Upside": 81
         },
         {
             "Rank": 24.0,
@@ -4249,10 +4249,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 52,
+            "Entry": 53,
             "Total": 63,
             "Upside": "2.1x",
-            "EV Upside": 46
+            "EV Upside": 49
         },
         {
             "Rank": 4.0,
@@ -4289,8 +4289,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 100,
             "Total": 82,
-            "Upside": "4.1x",
-            "EV Upside": 186
+            "Upside": "4.2x",
+            "EV Upside": 194
         },
         {
             "Rank": 50.0,
@@ -4325,10 +4325,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 23,
-            "Total": 53,
+            "Entry": 25,
+            "Total": 54,
             "Upside": "1.6x",
-            "EV Upside": 15
+            "EV Upside": 17
         },
         {
             "Rank": 31.0,
@@ -4363,10 +4363,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 46,
-            "Total": 59,
-            "Upside": "1.9x",
-            "EV Upside": 30
+            "Entry": 52,
+            "Total": 61,
+            "Upside": "2.1x",
+            "EV Upside": 40
         },
         {
             "Rank": 180.0,
@@ -4403,8 +4403,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 35,
-            "Upside": "0.1x",
-            "EV Upside": -93
+            "Upside": "0.3x",
+            "EV Upside": -84
         },
         {
             "Rank": 152.0,
@@ -4441,8 +4441,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 48,
-            "Upside": "0.6x",
-            "EV Upside": -48
+            "Upside": "0.7x",
+            "EV Upside": -46
         },
         {
             "Rank": 54.0,
@@ -4477,10 +4477,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 19,
-            "Total": 54,
-            "Upside": "1.5x",
-            "EV Upside": 17
+            "Entry": 23,
+            "Total": 56,
+            "Upside": "1.6x",
+            "EV Upside": 22
         },
         {
             "Rank": 51.0,
@@ -4515,10 +4515,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 20,
-            "Total": 55,
-            "Upside": "1.5x",
-            "EV Upside": 19
+            "Entry": 26,
+            "Total": 57,
+            "Upside": "1.6x",
+            "EV Upside": 26
         },
         {
             "Rank": 26.0,
@@ -4553,10 +4553,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 47,
-            "Total": 65,
-            "Upside": "1.9x",
-            "EV Upside": 50
+            "Entry": 51,
+            "Total": 67,
+            "Upside": "2.0x",
+            "EV Upside": 58
         },
         {
             "Rank": 78.0,
@@ -4591,10 +4591,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 4,
-            "Total": 47,
+            "Entry": 9,
+            "Total": 49,
             "Upside": "1.3x",
-            "EV Upside": -5
+            "EV Upside": 0
         },
         {
             "Rank": 64.0,
@@ -4629,10 +4629,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 12,
-            "Total": 50,
-            "Upside": "1.4x",
-            "EV Upside": 4
+            "Entry": 16,
+            "Total": 51,
+            "Upside": "1.5x",
+            "EV Upside": 10
         },
         {
             "Rank": 32.0,
@@ -4667,10 +4667,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 36,
-            "Total": 62,
-            "Upside": "1.8x",
-            "EV Upside": 42
+            "Entry": 42,
+            "Total": 65,
+            "Upside": "1.9x",
+            "EV Upside": 50
         },
         {
             "Rank": 76.0,
@@ -4705,10 +4705,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 6,
-            "Total": 46,
-            "Upside": "1.3x",
-            "EV Upside": -7
+            "Entry": 10,
+            "Total": 47,
+            "Upside": "1.4x",
+            "EV Upside": -3
         },
         {
             "Rank": 88.0,
@@ -4743,10 +4743,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 42,
-            "Upside": "1.2x",
-            "EV Upside": -16
+            "Entry": 6,
+            "Total": 44,
+            "Upside": "1.3x",
+            "EV Upside": -9
         },
         {
             "Rank": 33.0,
@@ -4781,10 +4781,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 44,
-            "Total": 58,
-            "Upside": "1.9x",
-            "EV Upside": 30
+            "Entry": 50,
+            "Total": 61,
+            "Upside": "2.0x",
+            "EV Upside": 37
         },
         {
             "Rank": 174.0,
@@ -4822,7 +4822,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 40,
             "Upside": "0.4x",
-            "EV Upside": -76
+            "EV Upside": -75
         },
         {
             "Rank": 27.0,
@@ -4857,10 +4857,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 52,
+            "Entry": 53,
             "Total": 62,
             "Upside": "2.1x",
-            "EV Upside": 40
+            "EV Upside": 45
         },
         {
             "Rank": 34.0,
@@ -4895,10 +4895,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 46,
-            "Total": 56,
-            "Upside": "1.9x",
-            "EV Upside": 22
+            "Entry": 53,
+            "Total": 59,
+            "Upside": "2.1x",
+            "EV Upside": 33
         },
         {
             "Rank": 47.0,
@@ -4933,10 +4933,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 33,
-            "Total": 50,
-            "Upside": "1.7x",
-            "EV Upside": 7
+            "Entry": 37,
+            "Total": 52,
+            "Upside": "1.8x",
+            "EV Upside": 11
         },
         {
             "Rank": 30.0,
@@ -4971,10 +4971,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 45,
-            "Total": 60,
-            "Upside": "1.9x",
-            "EV Upside": 35
+            "Entry": 54,
+            "Total": 64,
+            "Upside": "2.2x",
+            "EV Upside": 52
         },
         {
             "Rank": 107.0,
@@ -5011,8 +5011,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 47,
-            "Upside": "1.0x",
-            "EV Upside": -20
+            "Upside": "1.1x",
+            "EV Upside": -11
         },
         {
             "Rank": 40.0,
@@ -5047,10 +5047,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 31,
-            "Total": 57,
-            "Upside": "1.7x",
-            "EV Upside": 27
+            "Entry": 38,
+            "Total": 60,
+            "Upside": "1.8x",
+            "EV Upside": 36
         },
         {
             "Rank": 161.0,
@@ -5088,7 +5088,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.5x",
-            "EV Upside": -63
+            "EV Upside": -64
         },
         {
             "Rank": 5.0,
@@ -5123,10 +5123,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 89,
-            "Total": 81,
-            "Upside": "3.5x",
-            "EV Upside": 166
+            "Entry": 100,
+            "Total": 85,
+            "Upside": "4.0x",
+            "EV Upside": 203
         },
         {
             "Rank": 177.0,
@@ -5164,7 +5164,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 41,
             "Upside": "0.3x",
-            "EV Upside": -79
+            "EV Upside": -78
         },
         {
             "Rank": 39.0,
@@ -5199,10 +5199,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 40,
-            "Total": 55,
-            "Upside": "1.8x",
-            "EV Upside": 19
+            "Entry": 44,
+            "Total": 57,
+            "Upside": "1.9x",
+            "EV Upside": 24
         },
         {
             "Rank": 20.0,
@@ -5237,10 +5237,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 54,
+            "Entry": 55,
             "Total": 64,
             "Upside": "2.2x",
-            "EV Upside": 51
+            "EV Upside": 55
         },
         {
             "Rank": 148.0,
@@ -5278,7 +5278,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 45,
             "Upside": "0.7x",
-            "EV Upside": -50
+            "EV Upside": -47
         },
         {
             "Rank": 25.0,
@@ -5313,10 +5313,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 51,
+            "Entry": 53,
             "Total": 64,
-            "Upside": "2.0x",
-            "EV Upside": 46
+            "Upside": "2.1x",
+            "EV Upside": 53
         },
         {
             "Rank": 127.0,
@@ -5354,7 +5354,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 46,
             "Upside": "0.9x",
-            "EV Upside": -33
+            "EV Upside": -29
         },
         {
             "Rank": 143.0,
@@ -5391,8 +5391,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.7x",
-            "EV Upside": -51
+            "Upside": "0.8x",
+            "EV Upside": -47
         },
         {
             "Rank": 153.0,
@@ -5430,7 +5430,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.6x",
-            "EV Upside": -56
+            "EV Upside": -54
         },
         {
             "Rank": 191.0,
@@ -5505,8 +5505,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.0x",
-            "EV Upside": -100
+            "Upside": "0.1x",
+            "EV Upside": -94
         },
         {
             "Rank": 97.0,
@@ -5543,8 +5543,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "1.1x",
-            "EV Upside": -22
+            "Upside": "1.2x",
+            "EV Upside": -18
         },
         {
             "Rank": 132.0,
@@ -5581,8 +5581,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.8x",
-            "EV Upside": -43
+            "Upside": "0.9x",
+            "EV Upside": -35
         },
         {
             "Rank": 162.0,
@@ -5619,8 +5619,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.5x",
-            "EV Upside": -64
+            "Upside": "0.6x",
+            "EV Upside": -58
         },
         {
             "Rank": 67.0,
@@ -5655,10 +5655,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 10,
-            "Total": 49,
+            "Entry": 15,
+            "Total": 51,
             "Upside": "1.4x",
-            "EV Upside": 2
+            "EV Upside": 7
         },
         {
             "Rank": 62.0,
@@ -5693,10 +5693,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 14,
-            "Total": 52,
-            "Upside": "1.4x",
-            "EV Upside": 9
+            "Entry": 17,
+            "Total": 53,
+            "Upside": "1.5x",
+            "EV Upside": 14
         },
         {
             "Rank": 102.0,
@@ -5734,7 +5734,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "1.1x",
-            "EV Upside": -23
+            "EV Upside": -19
         },
         {
             "Rank": 125.0,
@@ -5771,8 +5771,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.9x",
-            "EV Upside": -41
+            "Upside": "1.0x",
+            "EV Upside": -33
         },
         {
             "Rank": 166.0,
@@ -5809,8 +5809,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.5x",
-            "EV Upside": -68
+            "Upside": "0.6x",
+            "EV Upside": -55
         },
         {
             "Rank": 136.0,
@@ -5848,7 +5848,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.8x",
-            "EV Upside": -44
+            "EV Upside": -41
         },
         {
             "Rank": 87.0,
@@ -5883,10 +5883,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 2,
-            "Total": 40,
-            "Upside": "1.2x",
-            "EV Upside": -20
+            "Entry": 9,
+            "Total": 43,
+            "Upside": "1.3x",
+            "EV Upside": -13
         },
         {
             "Rank": 192.0,
@@ -5959,10 +5959,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 17,
-            "Total": 49,
-            "Upside": "1.5x",
-            "EV Upside": 3
+            "Entry": 24,
+            "Total": 52,
+            "Upside": "1.6x",
+            "EV Upside": 10
         },
         {
             "Rank": 165.0,
@@ -6035,10 +6035,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 2,
-            "Total": 47,
-            "Upside": "1.2x",
-            "EV Upside": -5
+            "Entry": 12,
+            "Total": 51,
+            "Upside": "1.4x",
+            "EV Upside": 7
         },
         {
             "Rank": 113.0,
@@ -6076,7 +6076,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 38,
             "Upside": "1.0x",
-            "EV Upside": -38
+            "EV Upside": -37
         },
         {
             "Rank": 105.0,
@@ -6113,8 +6113,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "1.0x",
-            "EV Upside": -24
+            "Upside": "1.1x",
+            "EV Upside": -21
         },
         {
             "Rank": 157.0,
@@ -6151,8 +6151,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.5x",
-            "EV Upside": -64
+            "Upside": "0.6x",
+            "EV Upside": -62
         },
         {
             "Rank": 163.0,
@@ -6189,8 +6189,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 46,
-            "Upside": "0.5x",
-            "EV Upside": -60
+            "Upside": "0.6x",
+            "EV Upside": -57
         },
         {
             "Rank": 108.0,
@@ -6228,7 +6228,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "1.0x",
-            "EV Upside": -26
+            "EV Upside": -24
         },
         {
             "Rank": 167.0,
@@ -6266,7 +6266,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.5x",
-            "EV Upside": -66
+            "EV Upside": -63
         },
         {
             "Rank": 56.0,
@@ -6301,10 +6301,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 23,
-            "Total": 48,
-            "Upside": "1.6x",
-            "EV Upside": 2
+            "Entry": 29,
+            "Total": 51,
+            "Upside": "1.7x",
+            "EV Upside": 8
         },
         {
             "Rank": 142.0,
@@ -6342,7 +6342,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.7x",
-            "EV Upside": -48
+            "EV Upside": -47
         },
         {
             "Rank": 123.0,
@@ -6380,7 +6380,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 45,
             "Upside": "0.9x",
-            "EV Upside": -32
+            "EV Upside": -29
         },
         {
             "Rank": 68.0,
@@ -6415,10 +6415,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 8,
-            "Total": 53,
-            "Upside": "1.3x",
-            "EV Upside": 10
+            "Entry": 13,
+            "Total": 55,
+            "Upside": "1.4x",
+            "EV Upside": 16
         },
         {
             "Rank": 195.0,
@@ -6494,7 +6494,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.7x",
-            "EV Upside": -47
+            "EV Upside": -46
         },
         {
             "Rank": 118.0,
@@ -6532,7 +6532,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 59,
             "Upside": "1.0x",
-            "EV Upside": -6
+            "EV Upside": 2
         },
         {
             "Rank": 104.0,
@@ -6569,8 +6569,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "1.0x",
-            "EV Upside": -23
+            "Upside": "1.1x",
+            "EV Upside": -21
         },
         {
             "Rank": 91.0,
@@ -6608,7 +6608,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 46,
             "Upside": "1.2x",
-            "EV Upside": -11
+            "EV Upside": -8
         },
         {
             "Rank": 11.0,
@@ -6643,10 +6643,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 62,
-            "Total": 68,
-            "Upside": "2.5x",
-            "EV Upside": 78
+            "Entry": 67,
+            "Total": 70,
+            "Upside": "2.7x",
+            "EV Upside": 93
         },
         {
             "Rank": 178.0,
@@ -6721,8 +6721,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.7x",
-            "EV Upside": -52
+            "Upside": "0.8x",
+            "EV Upside": -48
         },
         {
             "Rank": 77.0,
@@ -6757,10 +6757,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 6,
-            "Total": 43,
-            "Upside": "1.3x",
-            "EV Upside": -13
+            "Entry": 13,
+            "Total": 45,
+            "Upside": "1.4x",
+            "EV Upside": -6
         },
         {
             "Rank": 60.0,
@@ -6795,10 +6795,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 15,
-            "Total": 50,
+            "Entry": 14,
+            "Total": 49,
             "Upside": "1.4x",
-            "EV Upside": 6
+            "EV Upside": 4
         },
         {
             "Rank": 98.0,
@@ -6833,10 +6833,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 38,
-            "Upside": "1.1x",
-            "EV Upside": -29
+            "Entry": 13,
+            "Total": 43,
+            "Upside": "1.4x",
+            "EV Upside": -11
         },
         {
             "Rank": 185.0,
@@ -6874,7 +6874,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 47,
             "Upside": "0.3x",
-            "EV Upside": -78
+            "EV Upside": -77
         },
         {
             "Rank": 21.0,
@@ -6909,10 +6909,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 55,
-            "Total": 62,
-            "Upside": "2.2x",
-            "EV Upside": 47
+            "Entry": 60,
+            "Total": 64,
+            "Upside": "2.4x",
+            "EV Upside": 61
         },
         {
             "Rank": 19.0,
@@ -6947,10 +6947,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 47,
-            "Total": 70,
+            "Entry": 49,
+            "Total": 71,
             "Upside": "2.0x",
-            "EV Upside": 67
+            "EV Upside": 69
         },
         {
             "Rank": 134.0,
@@ -6988,7 +6988,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 41,
             "Upside": "0.8x",
-            "EV Upside": -47
+            "EV Upside": -44
         },
         {
             "Rank": 63.0,
@@ -7023,10 +7023,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 14,
-            "Total": 48,
-            "Upside": "1.4x",
-            "EV Upside": -1
+            "Entry": 17,
+            "Total": 49,
+            "Upside": "1.5x",
+            "EV Upside": 3
         },
         {
             "Rank": 122.0,
@@ -7064,7 +7064,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 59,
             "Upside": "0.9x",
-            "EV Upside": -8
+            "EV Upside": -6
         },
         {
             "Rank": 72.0,
@@ -7099,10 +7099,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 5,
+            "Entry": 6,
             "Total": 53,
             "Upside": "1.3x",
-            "EV Upside": 9
+            "EV Upside": 10
         },
         {
             "Rank": 109.0,
@@ -7177,8 +7177,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 40,
-            "Upside": "1.1x",
-            "EV Upside": -24
+            "Upside": "1.0x",
+            "EV Upside": -30
         },
         {
             "Rank": 164.0,
@@ -7216,7 +7216,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 37,
             "Upside": "0.4x",
-            "EV Upside": -76
+            "EV Upside": -73
         },
         {
             "Rank": 90.0,
@@ -7289,10 +7289,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 95,
-            "Total": 78,
-            "Upside": "3.8x",
-            "EV Upside": 155
+            "Entry": 100,
+            "Total": 80,
+            "Upside": "4.1x",
+            "EV Upside": 172
         },
         {
             "Rank": 147.0,
@@ -7329,8 +7329,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.7x",
-            "EV Upside": -50
+            "Upside": "0.8x",
+            "EV Upside": -46
         },
         {
             "Rank": 126.0,
@@ -7367,8 +7367,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 38,
-            "Upside": "0.8x",
-            "EV Upside": -47
+            "Upside": "1.0x",
+            "EV Upside": -39
         },
         {
             "Rank": 170.0,
@@ -7406,7 +7406,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 39,
             "Upside": "0.4x",
-            "EV Upside": -77
+            "EV Upside": -74
         },
         {
             "Rank": 173.0,
@@ -7482,7 +7482,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 36,
             "Upside": "0.0x",
-            "EV Upside": -100
+            "EV Upside": -99
         },
         {
             "Rank": 128.0,
@@ -7596,7 +7596,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 32,
             "Upside": "0.5x",
-            "EV Upside": -74
+            "EV Upside": -73
         },
         {
             "Rank": 1,
@@ -7674,9 +7674,9 @@ window.PORTFOLIO_DATA = {
             "Q4 2029": 110.99098445207109,
             "Q4 2030": "",
             "Upside": "1.7x",
-            "EV Upside": 46.73,
-            "Entry": 30,
-            "Total": 64
+            "EV Upside": 49.89,
+            "Entry": 32,
+            "Total": 65
         }
     ],
     "zh-CN": [
@@ -7714,10 +7714,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-13.64%",
-            "Entry": 70,
-            "Total": 82,
-            "Upside": "2.8x",
-            "EV Upside": 153
+            "Entry": 100,
+            "Total": 94,
+            "Upside": "4.0x",
+            "EV Upside": 260
         },
         {
             "Rank": 1.0,
@@ -7755,8 +7755,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-11.85%",
             "Entry": 100,
             "Total": 83,
-            "Upside": "7.1x",
-            "EV Upside": 410
+            "Upside": "8.0x",
+            "EV Upside": 477
         },
         {
             "Rank": 70.0,
@@ -7792,10 +7792,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-1.80%",
-            "Entry": 8,
-            "Total": 50,
-            "Upside": "1.3x",
-            "EV Upside": 4
+            "Entry": 44,
+            "Total": 64,
+            "Upside": "1.9x",
+            "EV Upside": 48
         },
         {
             "Rank": 57.0,
@@ -7831,10 +7831,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-4.75%",
-            "Entry": 14,
-            "Total": 58,
-            "Upside": "1.4x",
-            "EV Upside": 24
+            "Entry": 17,
+            "Total": 59,
+            "Upside": "1.5x",
+            "EV Upside": 28
         },
         {
             "Rank": 18.0,
@@ -7870,10 +7870,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "+3.88%",
-            "Entry": 46,
-            "Total": 72,
-            "Upside": "1.9x",
-            "EV Upside": 74
+            "Entry": 49,
+            "Total": 74,
+            "Upside": "2.0x",
+            "EV Upside": 78
         },
         {
             "Rank": 17.0,
@@ -7947,10 +7947,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 62,
-            "Total": 68,
-            "Upside": "2.5x",
-            "EV Upside": 80
+            "Entry": 70,
+            "Total": 71,
+            "Upside": "2.8x",
+            "EV Upside": 102
         },
         {
             "Rank": 37.0,
@@ -7986,10 +7986,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "+0.79%",
-            "Entry": 35,
-            "Total": 57,
-            "Upside": "1.8x",
-            "EV Upside": 27
+            "Entry": 49,
+            "Total": 63,
+            "Upside": "2.0x",
+            "EV Upside": 43
         },
         {
             "Rank": 3.0,
@@ -8025,10 +8025,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-9.42%",
-            "Entry": 94,
-            "Total": 87,
-            "Upside": "3.8x",
-            "EV Upside": 212
+            "Entry": 103,
+            "Total": 91,
+            "Upside": "4.3x",
+            "EV Upside": 257
         },
         {
             "Rank": 35.0,
@@ -8063,10 +8063,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 53,
-            "Total": 53,
-            "Upside": "2.1x",
-            "EV Upside": 11
+            "Entry": 55,
+            "Total": 54,
+            "Upside": "2.2x",
+            "EV Upside": 16
         },
         {
             "Rank": 194.0,
@@ -8105,7 +8105,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 49,
             "Upside": "0.2x",
-            "EV Upside": -87
+            "EV Upside": -83
         },
         {
             "Rank": 83.0,
@@ -8141,10 +8141,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-4.40%",
-            "Entry": 1,
-            "Total": 47,
-            "Upside": "1.2x",
-            "EV Upside": -5
+            "Entry": 20,
+            "Total": 55,
+            "Upside": "1.5x",
+            "EV Upside": 18
         },
         {
             "Rank": 53.0,
@@ -8180,10 +8180,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-2.99%",
-            "Entry": 15,
-            "Total": 60,
-            "Upside": "1.4x",
-            "EV Upside": 30
+            "Entry": 18,
+            "Total": 61,
+            "Upside": "1.5x",
+            "EV Upside": 34
         },
         {
             "Rank": 159.0,
@@ -8220,8 +8220,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.5x",
-            "EV Upside": -64
+            "Upside": "0.7x",
+            "EV Upside": -51
         },
         {
             "Rank": 36.0,
@@ -8256,10 +8256,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 35,
-            "Total": 59,
+            "Entry": 39,
+            "Total": 61,
             "Upside": "1.8x",
-            "EV Upside": 32
+            "EV Upside": 37
         },
         {
             "Rank": 38.0,
@@ -8294,10 +8294,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 31,
-            "Total": 59,
-            "Upside": "1.7x",
-            "EV Upside": 33
+            "Entry": 38,
+            "Total": 62,
+            "Upside": "1.8x",
+            "EV Upside": 40
         },
         {
             "Rank": 193.0,
@@ -8335,8 +8335,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-7.83%",
             "Entry": 0,
             "Total": 46,
-            "Upside": "0.1x",
-            "EV Upside": -90
+            "Upside": "0.2x",
+            "EV Upside": -84
         },
         {
             "Rank": 15.0,
@@ -8371,10 +8371,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 53,
-            "Total": 70,
-            "Upside": "2.1x",
-            "EV Upside": 73
+            "Entry": 58,
+            "Total": 72,
+            "Upside": "2.3x",
+            "EV Upside": 89
         },
         {
             "Rank": 28.0,
@@ -8409,10 +8409,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 46,
-            "Total": 62,
-            "Upside": "1.9x",
-            "EV Upside": 40
+            "Entry": 52,
+            "Total": 64,
+            "Upside": "2.1x",
+            "EV Upside": 49
         },
         {
             "Rank": 111.0,
@@ -8451,7 +8451,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 35,
             "Upside": "1.0x",
-            "EV Upside": -42
+            "EV Upside": -40
         },
         {
             "Rank": 14.0,
@@ -8486,10 +8486,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 61,
-            "Total": 65,
+            "Entry": 59,
+            "Total": 64,
             "Upside": "2.4x",
-            "EV Upside": 62
+            "EV Upside": 58
         },
         {
             "Rank": 16.0,
@@ -8562,10 +8562,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 26,
-            "Total": 58,
-            "Upside": "1.6x",
-            "EV Upside": 30
+            "Entry": 34,
+            "Total": 62,
+            "Upside": "1.7x",
+            "EV Upside": 39
         },
         {
             "Rank": 45.0,
@@ -8601,10 +8601,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-6.31%",
-            "Entry": 23,
-            "Total": 58,
-            "Upside": "1.6x",
-            "EV Upside": 29
+            "Entry": 35,
+            "Total": 63,
+            "Upside": "1.8x",
+            "EV Upside": 44
         },
         {
             "Rank": 41.0,
@@ -8640,10 +8640,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-1.84%",
-            "Entry": 30,
+            "Entry": 29,
             "Total": 57,
             "Upside": "1.7x",
-            "EV Upside": 26
+            "EV Upside": 24
         },
         {
             "Rank": 92.0,
@@ -8679,10 +8679,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-1.31%",
-            "Entry": 0,
-            "Total": 47,
+            "Entry": 2,
+            "Total": 48,
             "Upside": "1.2x",
-            "EV Upside": -10
+            "EV Upside": -3
         },
         {
             "Rank": 29.0,
@@ -8717,10 +8717,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 44,
-            "Total": 61,
-            "Upside": "1.9x",
-            "EV Upside": 37
+            "Entry": 51,
+            "Total": 64,
+            "Upside": "2.0x",
+            "EV Upside": 47
         },
         {
             "Rank": 46.0,
@@ -8755,10 +8755,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 23,
-            "Total": 58,
-            "Upside": "1.6x",
-            "EV Upside": 29
+            "Entry": 36,
+            "Total": 64,
+            "Upside": "1.8x",
+            "EV Upside": 46
         },
         {
             "Rank": 96.0,
@@ -8793,10 +8793,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 27,
-            "Upside": "1.2x",
-            "EV Upside": -46
+            "Entry": 4,
+            "Total": 29,
+            "Upside": "1.3x",
+            "EV Upside": -43
         },
         {
             "Rank": 95.0,
@@ -8831,10 +8831,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 36,
-            "Upside": "1.1x",
-            "EV Upside": -31
+            "Entry": 18,
+            "Total": 43,
+            "Upside": "1.5x",
+            "EV Upside": -10
         },
         {
             "Rank": 52.0,
@@ -8870,10 +8870,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-2.41%",
-            "Entry": 22,
-            "Total": 53,
-            "Upside": "1.5x",
-            "EV Upside": 13
+            "Entry": 29,
+            "Total": 55,
+            "Upside": "1.7x",
+            "EV Upside": 21
         },
         {
             "Rank": 66.0,
@@ -8908,10 +8908,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 16,
-            "Total": 44,
+            "Entry": 10,
+            "Total": 41,
             "Upside": "1.4x",
-            "EV Upside": -10
+            "EV Upside": -15
         },
         {
             "Rank": 55.0,
@@ -8946,10 +8946,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 16,
-            "Total": 57,
+            "Entry": 17,
+            "Total": 58,
             "Upside": "1.5x",
-            "EV Upside": 23
+            "EV Upside": 25
         },
         {
             "Rank": 80.0,
@@ -8985,10 +8985,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-14.14%",
-            "Entry": 0,
-            "Total": 56,
-            "Upside": "1.2x",
-            "EV Upside": 12
+            "Entry": 11,
+            "Total": 60,
+            "Upside": "1.4x",
+            "EV Upside": 28
         },
         {
             "Rank": 69.0,
@@ -9023,7 +9023,7 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 8,
+            "Entry": 7,
             "Total": 51,
             "Upside": "1.3x",
             "EV Upside": 6
@@ -9062,10 +9062,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-6.20%",
-            "Entry": 63,
-            "Total": 72,
-            "Upside": "2.5x",
-            "EV Upside": 97
+            "Entry": 68,
+            "Total": 74,
+            "Upside": "2.7x",
+            "EV Upside": 112
         },
         {
             "Rank": 42.0,
@@ -9101,10 +9101,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-2.63%",
-            "Entry": 25,
-            "Total": 60,
-            "Upside": "1.6x",
-            "EV Upside": 33
+            "Entry": 33,
+            "Total": 63,
+            "Upside": "1.7x",
+            "EV Upside": 44
         },
         {
             "Rank": 2.0,
@@ -9141,8 +9141,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 100,
             "Total": 80,
-            "Upside": "4.6x",
-            "EV Upside": 211
+            "Upside": "4.1x",
+            "EV Upside": 176
         },
         {
             "Rank": 59.0,
@@ -9177,10 +9177,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 16,
-            "Total": 53,
-            "Upside": "1.5x",
-            "EV Upside": 14
+            "Entry": 23,
+            "Total": 56,
+            "Upside": "1.6x",
+            "EV Upside": 23
         },
         {
             "Rank": 119.0,
@@ -9217,8 +9217,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 53,
-            "Upside": "0.9x",
-            "EV Upside": -18
+            "Upside": "1.0x",
+            "EV Upside": -13
         },
         {
             "Rank": 115.0,
@@ -9256,7 +9256,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 52,
             "Upside": "1.0x",
-            "EV Upside": -15
+            "EV Upside": -14
         },
         {
             "Rank": 71.0,
@@ -9291,10 +9291,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 6,
-            "Total": 52,
-            "Upside": "1.3x",
-            "EV Upside": 7
+            "Entry": 11,
+            "Total": 54,
+            "Upside": "1.4x",
+            "EV Upside": 13
         },
         {
             "Rank": 120.0,
@@ -9332,8 +9332,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-8.61%",
             "Entry": 0,
             "Total": 59,
-            "Upside": "0.9x",
-            "EV Upside": -7
+            "Upside": "1.1x",
+            "EV Upside": 13
         },
         {
             "Rank": 116.0,
@@ -9370,8 +9370,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.9x",
-            "EV Upside": -31
+            "Upside": "1.1x",
+            "EV Upside": -21
         },
         {
             "Rank": 106.0,
@@ -9408,8 +9408,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 40,
-            "Upside": "1.0x",
-            "EV Upside": -31
+            "Upside": "1.1x",
+            "EV Upside": -24
         },
         {
             "Rank": 137.0,
@@ -9447,7 +9447,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.8x",
-            "EV Upside": -45
+            "EV Upside": -42
         },
         {
             "Rank": 158.0,
@@ -9485,8 +9485,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "+1.48%",
             "Entry": 0,
             "Total": 46,
-            "Upside": "0.6x",
-            "EV Upside": -56
+            "Upside": "0.7x",
+            "EV Upside": -49
         },
         {
             "Rank": 8.0,
@@ -9521,10 +9521,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 80,
+            "Entry": 81,
             "Total": 76,
-            "Upside": "3.2x",
-            "EV Upside": 134
+            "Upside": "3.3x",
+            "EV Upside": 138
         },
         {
             "Rank": 144.0,
@@ -9562,8 +9562,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-7.73%",
             "Entry": 0,
             "Total": 40,
-            "Upside": "0.7x",
-            "EV Upside": -54
+            "Upside": "0.8x",
+            "EV Upside": -49
         },
         {
             "Rank": 49.0,
@@ -9598,10 +9598,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 22,
-            "Total": 56,
-            "Upside": "1.6x",
-            "EV Upside": 22
+            "Entry": 20,
+            "Total": 55,
+            "Upside": "1.5x",
+            "EV Upside": 18
         },
         {
             "Rank": 99.0,
@@ -9639,8 +9639,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-8.79%",
             "Entry": 0,
             "Total": 45,
-            "Upside": "1.1x",
-            "EV Upside": -18
+            "Upside": "1.2x",
+            "EV Upside": -10
         },
         {
             "Rank": 89.0,
@@ -9676,10 +9676,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-3.18%",
-            "Entry": 0,
-            "Total": 51,
-            "Upside": "1.2x",
-            "EV Upside": -2
+            "Entry": 6,
+            "Total": 53,
+            "Upside": "1.3x",
+            "EV Upside": 10
         },
         {
             "Rank": 22.0,
@@ -9714,10 +9714,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 54,
-            "Total": 62,
+            "Entry": 56,
+            "Total": 63,
             "Upside": "2.2x",
-            "EV Upside": 48
+            "EV Upside": 53
         },
         {
             "Rank": 58.0,
@@ -9752,10 +9752,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 17,
-            "Total": 53,
-            "Upside": "1.5x",
-            "EV Upside": 13
+            "Entry": 24,
+            "Total": 56,
+            "Upside": "1.6x",
+            "EV Upside": 22
         },
         {
             "Rank": 84.0,
@@ -9790,10 +9790,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 7,
-            "Total": 35,
-            "Upside": "1.3x",
-            "EV Upside": -31
+            "Entry": 16,
+            "Total": 38,
+            "Upside": "1.5x",
+            "EV Upside": -23
         },
         {
             "Rank": 110.0,
@@ -9829,10 +9829,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-15.00%",
-            "Entry": 0,
-            "Total": 42,
-            "Upside": "1.0x",
-            "EV Upside": -29
+            "Entry": 2,
+            "Total": 43,
+            "Upside": "1.2x",
+            "EV Upside": -14
         },
         {
             "Rank": 74.0,
@@ -9867,10 +9867,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 7,
-            "Total": 49,
-            "Upside": "1.3x",
-            "EV Upside": 1
+            "Entry": 11,
+            "Total": 51,
+            "Upside": "1.4x",
+            "EV Upside": 6
         },
         {
             "Rank": 44.0,
@@ -9905,10 +9905,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 33,
-            "Total": 54,
-            "Upside": "1.7x",
-            "EV Upside": 17
+            "Entry": 41,
+            "Total": 57,
+            "Upside": "1.9x",
+            "EV Upside": 26
         },
         {
             "Rank": 86.0,
@@ -9944,10 +9944,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-7.86%",
-            "Entry": 0,
-            "Total": 45,
+            "Entry": 3,
+            "Total": 46,
             "Upside": "1.2x",
-            "EV Upside": -10
+            "EV Upside": -7
         },
         {
             "Rank": 85.0,
@@ -9983,10 +9983,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "+4.13%",
-            "Entry": 2,
-            "Total": 42,
+            "Entry": 0,
+            "Total": 41,
             "Upside": "1.2x",
-            "EV Upside": -16
+            "EV Upside": -19
         },
         {
             "Rank": 112.0,
@@ -10025,7 +10025,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 39,
             "Upside": "1.0x",
-            "EV Upside": -36
+            "EV Upside": -33
         },
         {
             "Rank": 48.0,
@@ -10061,10 +10061,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-9.51%",
-            "Entry": 22,
-            "Total": 58,
-            "Upside": "1.5x",
-            "EV Upside": 27
+            "Entry": 38,
+            "Total": 64,
+            "Upside": "1.8x",
+            "EV Upside": 48
         },
         {
             "Rank": 75.0,
@@ -10099,10 +10099,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 4,
-            "Total": 50,
+            "Entry": 7,
+            "Total": 51,
             "Upside": "1.3x",
-            "EV Upside": 1
+            "EV Upside": 5
         },
         {
             "Rank": 79.0,
@@ -10137,10 +10137,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 7,
-            "Total": 39,
-            "Upside": "1.3x",
-            "EV Upside": -21
+            "Entry": 13,
+            "Total": 41,
+            "Upside": "1.4x",
+            "EV Upside": -16
         },
         {
             "Rank": 130.0,
@@ -10178,8 +10178,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-2.25%",
             "Entry": 0,
             "Total": 47,
-            "Upside": "0.8x",
-            "EV Upside": -34
+            "Upside": "0.9x",
+            "EV Upside": -32
         },
         {
             "Rank": 129.0,
@@ -10217,8 +10217,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "+5.87%",
             "Entry": 0,
             "Total": 37,
-            "Upside": "0.8x",
-            "EV Upside": -50
+            "Upside": "1.2x",
+            "EV Upside": -27
         },
         {
             "Rank": 121.0,
@@ -10255,8 +10255,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.9x",
-            "EV Upside": -39
+            "Upside": "1.1x",
+            "EV Upside": -27
         },
         {
             "Rank": 101.0,
@@ -10293,8 +10293,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 49,
-            "Upside": "1.1x",
-            "EV Upside": -13
+            "Upside": "1.2x",
+            "EV Upside": -3
         },
         {
             "Rank": 124.0,
@@ -10332,8 +10332,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-5.80%",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.9x",
-            "EV Upside": -35
+            "Upside": "1.0x",
+            "EV Upside": -31
         },
         {
             "Rank": 93.0,
@@ -10368,10 +10368,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
+            "Entry": 1,
             "Total": 41,
             "Upside": "1.2x",
-            "EV Upside": -22
+            "EV Upside": -17
         },
         {
             "Rank": 151.0,
@@ -10408,8 +10408,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 45,
-            "Upside": "0.6x",
-            "EV Upside": -53
+            "Upside": "0.7x",
+            "EV Upside": -47
         },
         {
             "Rank": 103.0,
@@ -10446,8 +10446,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 47,
-            "Upside": "1.1x",
-            "EV Upside": -18
+            "Upside": "1.2x",
+            "EV Upside": -10
         },
         {
             "Rank": 131.0,
@@ -10485,7 +10485,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 45,
             "Upside": "0.8x",
-            "EV Upside": -38
+            "EV Upside": -40
         },
         {
             "Rank": 23.0,
@@ -10524,7 +10524,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 52,
             "Total": 64,
             "Upside": "2.1x",
-            "EV Upside": 49
+            "EV Upside": 51
         },
         {
             "Rank": 73.0,
@@ -10559,10 +10559,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 10,
-            "Total": 44,
-            "Upside": "1.4x",
-            "EV Upside": -9
+            "Entry": 22,
+            "Total": 49,
+            "Upside": "1.6x",
+            "EV Upside": 4
         },
         {
             "Rank": 154.0,
@@ -10599,8 +10599,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.6x",
-            "EV Upside": -57
+            "Upside": "0.7x",
+            "EV Upside": -52
         },
         {
             "Rank": 82.0,
@@ -10635,10 +10635,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 1,
-            "Total": 47,
-            "Upside": "1.2x",
-            "EV Upside": -6
+            "Entry": 11,
+            "Total": 51,
+            "Upside": "1.4x",
+            "EV Upside": 6
         },
         {
             "Rank": 179.0,
@@ -10713,8 +10713,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.5x",
-            "EV Upside": -62
+            "Upside": "0.6x",
+            "EV Upside": -58
         },
         {
             "Rank": 145.0,
@@ -10752,7 +10752,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.7x",
-            "EV Upside": -48
+            "EV Upside": -46
         },
         {
             "Rank": 169.0,
@@ -10789,8 +10789,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.4x",
-            "EV Upside": -69
+            "Upside": "0.5x",
+            "EV Upside": -67
         },
         {
             "Rank": 117.0,
@@ -10827,8 +10827,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.9x",
-            "EV Upside": -35
+            "Upside": "1.0x",
+            "EV Upside": -29
         },
         {
             "Rank": 135.0,
@@ -10866,8 +10866,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-2.02%",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.8x",
-            "EV Upside": -43
+            "Upside": "0.9x",
+            "EV Upside": -35
         },
         {
             "Rank": 184.0,
@@ -10904,8 +10904,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.2x",
-            "EV Upside": -83
+            "Upside": "0.3x",
+            "EV Upside": -82
         },
         {
             "Rank": 172.0,
@@ -10943,8 +10943,8 @@ window.PORTFOLIO_DATA = {
             "Change %": "-9.54%",
             "Entry": 0,
             "Total": 36,
-            "Upside": "0.3x",
-            "EV Upside": -82
+            "Upside": "0.8x",
+            "EV Upside": -52
         },
         {
             "Rank": 168.0,
@@ -10982,7 +10982,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 48,
             "Upside": "0.5x",
-            "EV Upside": -60
+            "EV Upside": -57
         },
         {
             "Rank": 138.0,
@@ -11020,7 +11020,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.8x",
-            "EV Upside": -45
+            "EV Upside": -39
         },
         {
             "Rank": 133.0,
@@ -11057,8 +11057,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.8x",
-            "EV Upside": -44
+            "Upside": "0.9x",
+            "EV Upside": -39
         },
         {
             "Rank": 176.0,
@@ -11096,7 +11096,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.4x",
-            "EV Upside": -73
+            "EV Upside": -72
         },
         {
             "Rank": 188.0,
@@ -11134,7 +11134,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.2x",
-            "EV Upside": -86
+            "EV Upside": -83
         },
         {
             "Rank": 187.0,
@@ -11171,8 +11171,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.2x",
-            "EV Upside": -84
+            "Upside": "0.3x",
+            "EV Upside": -81
         },
         {
             "Rank": 149.0,
@@ -11211,7 +11211,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 47,
             "Upside": "0.7x",
-            "EV Upside": -48
+            "EV Upside": -42
         },
         {
             "Rank": 140.0,
@@ -11248,8 +11248,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 39,
-            "Upside": "0.7x",
-            "EV Upside": -55
+            "Upside": "0.8x",
+            "EV Upside": -51
         },
         {
             "Rank": 186.0,
@@ -11286,8 +11286,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 49,
-            "Upside": "0.3x",
-            "EV Upside": -74
+            "Upside": "0.4x",
+            "EV Upside": -70
         },
         {
             "Rank": 146.0,
@@ -11325,7 +11325,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 48,
             "Upside": "0.7x",
-            "EV Upside": -42
+            "EV Upside": -40
         },
         {
             "Rank": 100.0,
@@ -11360,10 +11360,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 38,
-            "Upside": "1.1x",
-            "EV Upside": -30
+            "Entry": 6,
+            "Total": 40,
+            "Upside": "1.3x",
+            "EV Upside": -19
         },
         {
             "Rank": 181.0,
@@ -11401,7 +11401,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 39,
             "Upside": "0.2x",
-            "EV Upside": -86
+            "EV Upside": -85
         },
         {
             "Rank": 156.0,
@@ -11439,7 +11439,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 40,
             "Upside": "0.5x",
-            "EV Upside": -64
+            "EV Upside": -66
         },
         {
             "Rank": 114.0,
@@ -11477,7 +11477,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 41,
             "Upside": "1.0x",
-            "EV Upside": -34
+            "EV Upside": -29
         },
         {
             "Rank": 183.0,
@@ -11516,7 +11516,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.3x",
-            "EV Upside": -81
+            "EV Upside": -77
         },
         {
             "Rank": 65.0,
@@ -11552,10 +11552,10 @@ window.PORTFOLIO_DATA = {
             "Q3 2030": "",
             "Q4 2030": "",
             "Change %": "-16.41%",
-            "Entry": 12,
-            "Total": 48,
-            "Upside": "1.4x",
-            "EV Upside": 0
+            "Entry": 0,
+            "Total": 43,
+            "Upside": "0.3x",
+            "EV Upside": -81
         },
         {
             "Rank": "",
@@ -11626,8 +11626,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 45,
-            "Upside": "0.4x",
-            "EV Upside": -69
+            "Upside": "0.5x",
+            "EV Upside": -65
         },
         {
             "Rank": 190.0,
@@ -11665,7 +11665,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 34,
             "Upside": "-0.1x",
-            "EV Upside": -105
+            "EV Upside": -104
         },
         {
             "Rank": 171.0,
@@ -11704,7 +11704,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.4x",
-            "EV Upside": -70
+            "EV Upside": -68
         },
         {
             "Rank": 198.0,
@@ -11741,8 +11741,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 35,
-            "Upside": "-0.7x",
-            "EV Upside": -139
+            "Upside": "-0.5x",
+            "EV Upside": -130
         },
         {
             "Rank": 197.0,
@@ -11779,8 +11779,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 36,
-            "Upside": "-0.6x",
-            "EV Upside": -136
+            "Upside": "-0.5x",
+            "EV Upside": -129
         },
         {
             "Rank": 13.0,
@@ -11815,10 +11815,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 63,
-            "Total": 65,
-            "Upside": "2.5x",
-            "EV Upside": 68
+            "Entry": 65,
+            "Total": 66,
+            "Upside": "2.6x",
+            "EV Upside": 76
         },
         {
             "Rank": 182.0,
@@ -11855,8 +11855,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.3x",
-            "EV Upside": -82
+            "Upside": "0.4x",
+            "EV Upside": -74
         },
         {
             "Rank": 12.0,
@@ -11891,10 +11891,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 64,
-            "Total": 66,
-            "Upside": "2.5x",
-            "EV Upside": 71
+            "Entry": 67,
+            "Total": 67,
+            "Upside": "2.7x",
+            "EV Upside": 81
         },
         {
             "Rank": 24.0,
@@ -11929,10 +11929,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 52,
+            "Entry": 53,
             "Total": 63,
             "Upside": "2.1x",
-            "EV Upside": 46
+            "EV Upside": 49
         },
         {
             "Rank": 4.0,
@@ -11969,8 +11969,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 100,
             "Total": 82,
-            "Upside": "4.1x",
-            "EV Upside": 186
+            "Upside": "4.2x",
+            "EV Upside": 194
         },
         {
             "Rank": 50.0,
@@ -12005,10 +12005,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 23,
-            "Total": 53,
+            "Entry": 25,
+            "Total": 54,
             "Upside": "1.6x",
-            "EV Upside": 15
+            "EV Upside": 17
         },
         {
             "Rank": 31.0,
@@ -12043,10 +12043,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 46,
-            "Total": 59,
-            "Upside": "1.9x",
-            "EV Upside": 30
+            "Entry": 52,
+            "Total": 61,
+            "Upside": "2.1x",
+            "EV Upside": 40
         },
         {
             "Rank": 180.0,
@@ -12083,8 +12083,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 35,
-            "Upside": "0.1x",
-            "EV Upside": -93
+            "Upside": "0.3x",
+            "EV Upside": -84
         },
         {
             "Rank": 152.0,
@@ -12121,8 +12121,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 48,
-            "Upside": "0.6x",
-            "EV Upside": -48
+            "Upside": "0.7x",
+            "EV Upside": -46
         },
         {
             "Rank": 54.0,
@@ -12157,10 +12157,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 19,
-            "Total": 54,
-            "Upside": "1.5x",
-            "EV Upside": 17
+            "Entry": 23,
+            "Total": 56,
+            "Upside": "1.6x",
+            "EV Upside": 22
         },
         {
             "Rank": 51.0,
@@ -12195,10 +12195,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 20,
-            "Total": 55,
-            "Upside": "1.5x",
-            "EV Upside": 19
+            "Entry": 26,
+            "Total": 57,
+            "Upside": "1.6x",
+            "EV Upside": 26
         },
         {
             "Rank": 26.0,
@@ -12233,10 +12233,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 47,
-            "Total": 65,
-            "Upside": "1.9x",
-            "EV Upside": 50
+            "Entry": 51,
+            "Total": 67,
+            "Upside": "2.0x",
+            "EV Upside": 58
         },
         {
             "Rank": 78.0,
@@ -12271,10 +12271,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 4,
-            "Total": 47,
+            "Entry": 9,
+            "Total": 49,
             "Upside": "1.3x",
-            "EV Upside": -5
+            "EV Upside": 0
         },
         {
             "Rank": 64.0,
@@ -12309,10 +12309,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 12,
-            "Total": 50,
-            "Upside": "1.4x",
-            "EV Upside": 4
+            "Entry": 16,
+            "Total": 51,
+            "Upside": "1.5x",
+            "EV Upside": 10
         },
         {
             "Rank": 32.0,
@@ -12347,10 +12347,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 36,
-            "Total": 62,
-            "Upside": "1.8x",
-            "EV Upside": 42
+            "Entry": 42,
+            "Total": 65,
+            "Upside": "1.9x",
+            "EV Upside": 50
         },
         {
             "Rank": 76.0,
@@ -12385,10 +12385,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 6,
-            "Total": 46,
-            "Upside": "1.3x",
-            "EV Upside": -7
+            "Entry": 10,
+            "Total": 47,
+            "Upside": "1.4x",
+            "EV Upside": -3
         },
         {
             "Rank": 88.0,
@@ -12423,10 +12423,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 42,
-            "Upside": "1.2x",
-            "EV Upside": -16
+            "Entry": 6,
+            "Total": 44,
+            "Upside": "1.3x",
+            "EV Upside": -9
         },
         {
             "Rank": 33.0,
@@ -12461,10 +12461,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 44,
-            "Total": 58,
-            "Upside": "1.9x",
-            "EV Upside": 30
+            "Entry": 50,
+            "Total": 61,
+            "Upside": "2.0x",
+            "EV Upside": 37
         },
         {
             "Rank": 174.0,
@@ -12502,7 +12502,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 40,
             "Upside": "0.4x",
-            "EV Upside": -76
+            "EV Upside": -75
         },
         {
             "Rank": 27.0,
@@ -12537,10 +12537,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 52,
+            "Entry": 53,
             "Total": 62,
             "Upside": "2.1x",
-            "EV Upside": 40
+            "EV Upside": 45
         },
         {
             "Rank": 34.0,
@@ -12575,10 +12575,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 46,
-            "Total": 56,
-            "Upside": "1.9x",
-            "EV Upside": 22
+            "Entry": 53,
+            "Total": 59,
+            "Upside": "2.1x",
+            "EV Upside": 33
         },
         {
             "Rank": 47.0,
@@ -12613,10 +12613,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 33,
-            "Total": 50,
-            "Upside": "1.7x",
-            "EV Upside": 7
+            "Entry": 37,
+            "Total": 52,
+            "Upside": "1.8x",
+            "EV Upside": 11
         },
         {
             "Rank": 30.0,
@@ -12651,10 +12651,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 45,
-            "Total": 60,
-            "Upside": "1.9x",
-            "EV Upside": 35
+            "Entry": 54,
+            "Total": 64,
+            "Upside": "2.2x",
+            "EV Upside": 52
         },
         {
             "Rank": 107.0,
@@ -12691,8 +12691,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 47,
-            "Upside": "1.0x",
-            "EV Upside": -20
+            "Upside": "1.1x",
+            "EV Upside": -11
         },
         {
             "Rank": 40.0,
@@ -12727,10 +12727,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 31,
-            "Total": 57,
-            "Upside": "1.7x",
-            "EV Upside": 27
+            "Entry": 38,
+            "Total": 60,
+            "Upside": "1.8x",
+            "EV Upside": 36
         },
         {
             "Rank": 161.0,
@@ -12768,7 +12768,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.5x",
-            "EV Upside": -63
+            "EV Upside": -64
         },
         {
             "Rank": 5.0,
@@ -12803,10 +12803,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 89,
-            "Total": 81,
-            "Upside": "3.5x",
-            "EV Upside": 166
+            "Entry": 100,
+            "Total": 85,
+            "Upside": "4.0x",
+            "EV Upside": 203
         },
         {
             "Rank": 177.0,
@@ -12844,7 +12844,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 41,
             "Upside": "0.3x",
-            "EV Upside": -79
+            "EV Upside": -78
         },
         {
             "Rank": 39.0,
@@ -12879,10 +12879,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 40,
-            "Total": 55,
-            "Upside": "1.8x",
-            "EV Upside": 19
+            "Entry": 44,
+            "Total": 57,
+            "Upside": "1.9x",
+            "EV Upside": 24
         },
         {
             "Rank": 20.0,
@@ -12917,10 +12917,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 54,
+            "Entry": 55,
             "Total": 64,
             "Upside": "2.2x",
-            "EV Upside": 51
+            "EV Upside": 55
         },
         {
             "Rank": 148.0,
@@ -12958,7 +12958,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 45,
             "Upside": "0.7x",
-            "EV Upside": -50
+            "EV Upside": -47
         },
         {
             "Rank": 25.0,
@@ -12993,10 +12993,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 51,
+            "Entry": 53,
             "Total": 64,
-            "Upside": "2.0x",
-            "EV Upside": 46
+            "Upside": "2.1x",
+            "EV Upside": 53
         },
         {
             "Rank": 127.0,
@@ -13034,7 +13034,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 46,
             "Upside": "0.9x",
-            "EV Upside": -33
+            "EV Upside": -29
         },
         {
             "Rank": 143.0,
@@ -13071,8 +13071,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.7x",
-            "EV Upside": -51
+            "Upside": "0.8x",
+            "EV Upside": -47
         },
         {
             "Rank": 153.0,
@@ -13110,7 +13110,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.6x",
-            "EV Upside": -56
+            "EV Upside": -54
         },
         {
             "Rank": 191.0,
@@ -13185,8 +13185,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "0.0x",
-            "EV Upside": -100
+            "Upside": "0.1x",
+            "EV Upside": -94
         },
         {
             "Rank": 97.0,
@@ -13223,8 +13223,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "1.1x",
-            "EV Upside": -22
+            "Upside": "1.2x",
+            "EV Upside": -18
         },
         {
             "Rank": 132.0,
@@ -13261,8 +13261,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.8x",
-            "EV Upside": -43
+            "Upside": "0.9x",
+            "EV Upside": -35
         },
         {
             "Rank": 162.0,
@@ -13299,8 +13299,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.5x",
-            "EV Upside": -64
+            "Upside": "0.6x",
+            "EV Upside": -58
         },
         {
             "Rank": 67.0,
@@ -13335,10 +13335,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 10,
-            "Total": 49,
+            "Entry": 15,
+            "Total": 51,
             "Upside": "1.4x",
-            "EV Upside": 2
+            "EV Upside": 7
         },
         {
             "Rank": 62.0,
@@ -13373,10 +13373,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 14,
-            "Total": 52,
-            "Upside": "1.4x",
-            "EV Upside": 9
+            "Entry": 17,
+            "Total": 53,
+            "Upside": "1.5x",
+            "EV Upside": 14
         },
         {
             "Rank": 102.0,
@@ -13414,7 +13414,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "1.1x",
-            "EV Upside": -23
+            "EV Upside": -19
         },
         {
             "Rank": 125.0,
@@ -13451,8 +13451,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.9x",
-            "EV Upside": -41
+            "Upside": "1.0x",
+            "EV Upside": -33
         },
         {
             "Rank": 166.0,
@@ -13489,8 +13489,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 42,
-            "Upside": "0.5x",
-            "EV Upside": -68
+            "Upside": "0.6x",
+            "EV Upside": -55
         },
         {
             "Rank": 136.0,
@@ -13528,7 +13528,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.8x",
-            "EV Upside": -44
+            "EV Upside": -41
         },
         {
             "Rank": 87.0,
@@ -13563,10 +13563,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 2,
-            "Total": 40,
-            "Upside": "1.2x",
-            "EV Upside": -20
+            "Entry": 9,
+            "Total": 43,
+            "Upside": "1.3x",
+            "EV Upside": -13
         },
         {
             "Rank": 192.0,
@@ -13639,10 +13639,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 17,
-            "Total": 49,
-            "Upside": "1.5x",
-            "EV Upside": 3
+            "Entry": 24,
+            "Total": 52,
+            "Upside": "1.6x",
+            "EV Upside": 10
         },
         {
             "Rank": 165.0,
@@ -13715,10 +13715,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 2,
-            "Total": 47,
-            "Upside": "1.2x",
-            "EV Upside": -5
+            "Entry": 12,
+            "Total": 51,
+            "Upside": "1.4x",
+            "EV Upside": 7
         },
         {
             "Rank": 113.0,
@@ -13756,7 +13756,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 38,
             "Upside": "1.0x",
-            "EV Upside": -38
+            "EV Upside": -37
         },
         {
             "Rank": 105.0,
@@ -13793,8 +13793,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "1.0x",
-            "EV Upside": -24
+            "Upside": "1.1x",
+            "EV Upside": -21
         },
         {
             "Rank": 157.0,
@@ -13831,8 +13831,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.5x",
-            "EV Upside": -64
+            "Upside": "0.6x",
+            "EV Upside": -62
         },
         {
             "Rank": 163.0,
@@ -13869,8 +13869,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 46,
-            "Upside": "0.5x",
-            "EV Upside": -60
+            "Upside": "0.6x",
+            "EV Upside": -57
         },
         {
             "Rank": 108.0,
@@ -13908,7 +13908,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "1.0x",
-            "EV Upside": -26
+            "EV Upside": -24
         },
         {
             "Rank": 167.0,
@@ -13946,7 +13946,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.5x",
-            "EV Upside": -66
+            "EV Upside": -63
         },
         {
             "Rank": 56.0,
@@ -13981,10 +13981,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 23,
-            "Total": 48,
-            "Upside": "1.6x",
-            "EV Upside": 2
+            "Entry": 29,
+            "Total": 51,
+            "Upside": "1.7x",
+            "EV Upside": 8
         },
         {
             "Rank": 142.0,
@@ -14022,7 +14022,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 43,
             "Upside": "0.7x",
-            "EV Upside": -48
+            "EV Upside": -47
         },
         {
             "Rank": 123.0,
@@ -14060,7 +14060,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 45,
             "Upside": "0.9x",
-            "EV Upside": -32
+            "EV Upside": -29
         },
         {
             "Rank": 68.0,
@@ -14095,10 +14095,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 8,
-            "Total": 53,
-            "Upside": "1.3x",
-            "EV Upside": 10
+            "Entry": 13,
+            "Total": 55,
+            "Upside": "1.4x",
+            "EV Upside": 16
         },
         {
             "Rank": 195.0,
@@ -14174,7 +14174,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 44,
             "Upside": "0.7x",
-            "EV Upside": -47
+            "EV Upside": -46
         },
         {
             "Rank": 118.0,
@@ -14212,7 +14212,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 59,
             "Upside": "1.0x",
-            "EV Upside": -6
+            "EV Upside": 2
         },
         {
             "Rank": 104.0,
@@ -14249,8 +14249,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 44,
-            "Upside": "1.0x",
-            "EV Upside": -23
+            "Upside": "1.1x",
+            "EV Upside": -21
         },
         {
             "Rank": 91.0,
@@ -14288,7 +14288,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 46,
             "Upside": "1.2x",
-            "EV Upside": -11
+            "EV Upside": -8
         },
         {
             "Rank": 11.0,
@@ -14323,10 +14323,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 62,
-            "Total": 68,
-            "Upside": "2.5x",
-            "EV Upside": 78
+            "Entry": 67,
+            "Total": 70,
+            "Upside": "2.7x",
+            "EV Upside": 93
         },
         {
             "Rank": 178.0,
@@ -14401,8 +14401,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 41,
-            "Upside": "0.7x",
-            "EV Upside": -52
+            "Upside": "0.8x",
+            "EV Upside": -48
         },
         {
             "Rank": 77.0,
@@ -14437,10 +14437,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 6,
-            "Total": 43,
-            "Upside": "1.3x",
-            "EV Upside": -13
+            "Entry": 13,
+            "Total": 45,
+            "Upside": "1.4x",
+            "EV Upside": -6
         },
         {
             "Rank": 60.0,
@@ -14475,10 +14475,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 15,
-            "Total": 50,
+            "Entry": 14,
+            "Total": 49,
             "Upside": "1.4x",
-            "EV Upside": 6
+            "EV Upside": 4
         },
         {
             "Rank": 98.0,
@@ -14513,10 +14513,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 0,
-            "Total": 38,
-            "Upside": "1.1x",
-            "EV Upside": -29
+            "Entry": 13,
+            "Total": 43,
+            "Upside": "1.4x",
+            "EV Upside": -11
         },
         {
             "Rank": 185.0,
@@ -14554,7 +14554,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 47,
             "Upside": "0.3x",
-            "EV Upside": -78
+            "EV Upside": -77
         },
         {
             "Rank": 21.0,
@@ -14589,10 +14589,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 55,
-            "Total": 62,
-            "Upside": "2.2x",
-            "EV Upside": 47
+            "Entry": 60,
+            "Total": 64,
+            "Upside": "2.4x",
+            "EV Upside": 61
         },
         {
             "Rank": 19.0,
@@ -14627,10 +14627,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 47,
-            "Total": 70,
+            "Entry": 49,
+            "Total": 71,
             "Upside": "2.0x",
-            "EV Upside": 67
+            "EV Upside": 69
         },
         {
             "Rank": 134.0,
@@ -14668,7 +14668,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 41,
             "Upside": "0.8x",
-            "EV Upside": -47
+            "EV Upside": -44
         },
         {
             "Rank": 63.0,
@@ -14703,10 +14703,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 14,
-            "Total": 48,
-            "Upside": "1.4x",
-            "EV Upside": -1
+            "Entry": 17,
+            "Total": 49,
+            "Upside": "1.5x",
+            "EV Upside": 3
         },
         {
             "Rank": 122.0,
@@ -14744,7 +14744,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 59,
             "Upside": "0.9x",
-            "EV Upside": -8
+            "EV Upside": -6
         },
         {
             "Rank": 72.0,
@@ -14779,10 +14779,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 5,
+            "Entry": 6,
             "Total": 53,
             "Upside": "1.3x",
-            "EV Upside": 9
+            "EV Upside": 10
         },
         {
             "Rank": 109.0,
@@ -14857,8 +14857,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 40,
-            "Upside": "1.1x",
-            "EV Upside": -24
+            "Upside": "1.0x",
+            "EV Upside": -30
         },
         {
             "Rank": 164.0,
@@ -14896,7 +14896,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 37,
             "Upside": "0.4x",
-            "EV Upside": -76
+            "EV Upside": -73
         },
         {
             "Rank": 90.0,
@@ -14969,10 +14969,10 @@ window.PORTFOLIO_DATA = {
             "Q2 2030": "",
             "Q3 2030": "",
             "Q4 2030": "",
-            "Entry": 95,
-            "Total": 78,
-            "Upside": "3.8x",
-            "EV Upside": 155
+            "Entry": 100,
+            "Total": 80,
+            "Upside": "4.1x",
+            "EV Upside": 172
         },
         {
             "Rank": 147.0,
@@ -15009,8 +15009,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 43,
-            "Upside": "0.7x",
-            "EV Upside": -50
+            "Upside": "0.8x",
+            "EV Upside": -46
         },
         {
             "Rank": 126.0,
@@ -15047,8 +15047,8 @@ window.PORTFOLIO_DATA = {
             "Q4 2030": "",
             "Entry": 0,
             "Total": 38,
-            "Upside": "0.8x",
-            "EV Upside": -47
+            "Upside": "1.0x",
+            "EV Upside": -39
         },
         {
             "Rank": 170.0,
@@ -15086,7 +15086,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 39,
             "Upside": "0.4x",
-            "EV Upside": -77
+            "EV Upside": -74
         },
         {
             "Rank": 173.0,
@@ -15162,7 +15162,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 36,
             "Upside": "0.0x",
-            "EV Upside": -100
+            "EV Upside": -99
         },
         {
             "Rank": 128.0,
@@ -15276,7 +15276,7 @@ window.PORTFOLIO_DATA = {
             "Entry": 0,
             "Total": 32,
             "Upside": "0.5x",
-            "EV Upside": -74
+            "EV Upside": -73
         },
         {
             "Rank": 1,
@@ -15354,9 +15354,9 @@ window.PORTFOLIO_DATA = {
             "Q4 2029": 110.99098445207109,
             "Q4 2030": "",
             "Upside": "1.7x",
-            "EV Upside": 46.73,
-            "Entry": 30,
-            "Total": 64
+            "EV Upside": 49.89,
+            "Entry": 32,
+            "Total": 65
         }
     ]
 };

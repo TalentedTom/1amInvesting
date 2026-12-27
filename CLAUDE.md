@@ -89,10 +89,11 @@ only a display limit. Never restore those columns during routine refreshes.
 ### Quarterly roll-forward (authorized October 2, 2026)
 - On January 1, April 1, July 1 and October 1, advance the six-quarter
   display window by one quarter. Next: January 1, 2027, Q1 2027–Q2 2028.
-- The owner advanced the active target to Q4 2027 on December 20, 2026.
+- The owner advanced the active target to Q1 2028 on December 27, 2026.
   On January 1, 2027 advance only the six visible quarters. Keep the
-  target at Q4 2027 across the frontend, Python, live scoring and DRAM.
-  The next target change is Q1 2028 on April 1, 2027.
+  target at Q1 2028 across all views, research comparisons, Python, live scoring and DRAM.
+  From April 1, 2027 use the quarter four quarters ahead of the current calendar quarter.
+  Research comparisons and graphics use the scoring target automatically.
 - The recurring thread automation `roll-portfolio-quarter-forward` runs at
   8:45 a.m. America/Toronto on those dates, starting January 1, 2027.
 - Verify the needed source targets exist before shipping. Do not manufacture
@@ -108,7 +109,7 @@ only a display limit. Never restore those columns during routine refreshes.
 - Immediately right of EV Upside, but NOT an EV calculation: no Base score
   or probability weighting. `upside-breakdown.js` computes the display-only
   heuristic from current/live price P, first displayed quarter N (currently
-  Q4 2026), and active target T (currently Q4 2027).
+  Q4 2026), and active target T (currently Q1 2028).
 - R = max(0, N/P − 1); G = max(0, T/N − 1). Normalize R and G to 100%.
   The two percentage moves have different denominators; this is NOT an
   additive attribution of total return or proof of actual multiple expansion.
@@ -122,8 +123,8 @@ only a display limit. Never restore those columns during routine refreshes.
 - Test: `node --test tests/upside-breakdown.test.js`.
 
 ### Scoring (scripts/score.py) — the heart of it
-- **Active target = Q4 2027** (Master Portfolio column Q), selected by the
-  owner December 20, 2026. Keep this target through March 31, 2027.
+- **Active target = Q1 2028** (Master Portfolio column R), selected by the
+  owner December 27, 2026. Keep this target through March 31, 2027.
 - **EV Upside** (headline metric, replaced the old "Total") =
   `round(Base × target/price − 100)`. Displayed as `(1 + EV Upside/100)x`,
   equivalent to the Base-weighted target/price multiple, subject to rounding.
@@ -243,7 +244,7 @@ payload partial. Checks: `python -m unittest discover -s tests -p 'test_live_quo
 - **Live pill**: reports DATA freshness (live.json's `ts`), not fetch time —
   amber "As of Fri 16:59" when >20 min stale.
 - **Research archive**: unranked rows collapse behind a toggle (`body.archive-open`).
-- **Trim ⚠**: ranked names trading above their active Q4 2027 target get an amber
+- **Trim ⚠**: ranked names trading above their active Q1 2028 target get an amber
   flag, using the visitor's selected valuation multiple.
 - **Research reader**: report-reader.js renders stock PDFs as a full-screen
   scrollable reading view; previous/next report buttons follow table order.

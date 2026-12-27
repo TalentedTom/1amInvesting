@@ -23,10 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
         "Q1 2028"
     ];
     // The ~1-year-forward quarter that drives Upside + EV Upside (tinted in the UI).
-    // Q4 2027 was selected early. January 1 advances only the display window.
-    const TARGET_QUARTER = "Q4 2027";
-    // Relative Strength compares the selected quarterly price directly with today's price.
-    const RS_UPSIDE_QUARTER = "Q1 2028";
+    // Q1 2028 was selected early. January 1 advances only the display window.
+    const TARGET_QUARTER = "Q1 2028";
     const MARKET_CAP = 'Market Cap';
     const simpleCols = [
         "_chart", "Ticker", MARKET_CAP, "EV Upside", "_upsideMix", "Base",
@@ -643,7 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_sort_name: 'Company name: A–Z', cards_sort_table: 'Current table order', cards_disclaimer: 'Model estimates, not guaranteed returns.',
         cards_compact_target: '{quarter} target', cards_compact_report: 'Research', cards_compact_base: 'Base',
         cards_count: '{n} companies', cards_horizon: 'Model horizon: {quarter}', cards_driver: 'Main upside driver', cards_open: 'View company',
-        cards_close: 'Back to companies ×', cards_ev: 'Upside', cards_price_target: '1 Year Price Target', cards_price: 'Current price', cards_daily_change: 'Daily change', cards_base: 'Base score',
+        cards_close: 'Back to companies ×', cards_ev: 'Upside', cards_price_target: '{quarter} target', cards_price: 'Current price', cards_daily_change: 'Daily change', cards_base: 'Base score',
         cards_upside: 'Unweighted upside', cards_targets: 'Quarterly model targets', cards_currency: 'Prices and targets use the stock’s listing currency.',
         cards_report: 'Read research', cards_research_available: 'Research available', cards_overview: 'Model overview', cards_chart: 'Price chart', cards_etf: 'About this ETF',
         target_math: '{quarter} forecast {forecast} × {base}% Base ≈ {target}.',
@@ -661,7 +659,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_sort_growth: '增长占比：从高到低', cards_sort_name: '公司名称：A–Z', cards_sort_table: '当前表格排序', cards_disclaimer: '模型估计，并非保证回报。',
         cards_compact_target: '{quarter}目标价', cards_compact_report: '研究报告', cards_compact_base: '基础分',
         cards_count: '{n} 家公司', cards_horizon: '模型目标期：{quarter}', cards_driver: '主要上涨驱动', cards_open: '查看公司', cards_close: '返回公司列表 ×',
-        cards_ev: '上涨空间', cards_price_target: '1年目标价', cards_price: '当前股价', cards_daily_change: '当日涨跌幅', cards_base: '基础分', cards_upside: '未加权上涨倍数', cards_targets: '季度模型目标价',
+        cards_ev: '上涨空间', cards_price_target: '{quarter}目标价', cards_price: '当前股价', cards_daily_change: '当日涨跌幅', cards_base: '基础分', cards_upside: '未加权上涨倍数', cards_targets: '季度模型目标价',
         cards_currency: '股价和目标价均使用股票上市交易币种。', cards_report: '阅读研究报告', cards_research_available: '提供研究报告', cards_overview: '模型概览', cards_chart: '价格图表', cards_etf: '了解此 ETF',
         target_math: '{quarter}预测值 {forecast} × {base}% 基础分 ≈ {target}。',
         target_math_etf: '{price} × {multiple} ≈ {target}，按持仓上涨空间加权计算。',
@@ -2664,10 +2662,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
                     strength.refresh({
                         language: currentLang, starred: watchlist, portfolioStars,
-                        horizon: RS_UPSIDE_QUARTER,
+                        horizon: TARGET_QUARTER,
                         companies: members.map(r => ({
                             ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
-                            upside: Math.round(quarterPctChanges(r).get(RS_UPSIDE_QUARTER))
+                            upside: Math.round(quarterPctChanges(r).get(TARGET_QUARTER))
                         }))
                     });
                     searchJump.hidden = !members.length && searchMatches.length > 0;
@@ -2714,7 +2712,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const sortChoice = Object.entries(CARD_SORTS).find(([,state]) => state.col === sortState.col && state.asc === sortState.asc);
         document.getElementById('company-sort').value = sortChoice ? sortChoice[0] : 'table-order';
         const labels = {
-            ev: tr('cards_ev'), priceTarget: tr('cards_price_target'), driver: tr('cards_driver'), language: currentLang, horizon: tr('cards_horizon', {quarter: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER}),
+            ev: tr('cards_ev'), priceTarget: tr('cards_price_target', {quarter: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER}), driver: tr('cards_driver'), language: currentLang, horizon: tr('cards_horizon', {quarter: currentLang === 'zh-CN' ? window.Mandarin.quarter(TARGET_QUARTER) : TARGET_QUARTER}),
             compactTarget: tr('cards_compact_target', {quarter: currentLang === 'zh-CN' ? TARGET_QUARTER.split(' ').reverse().join(' ') : TARGET_QUARTER}),
             compactReport: tr('cards_compact_report'), compactBase: tr('cards_compact_base'),
             open: tr('cards_open'),
