@@ -1183,6 +1183,17 @@ window.MarketOpportunities = (() => {
         function render() {
             if (!active) return;
             const app = $('app');
+            if (options.groupUnavailable) {
+                stocks = [];
+                sections = [];
+                selected = undefined;
+                site.resultCount(0);
+                app.innerHTML = '<div class="empty" role="status"><p>' + t(
+                    'Daily Trade Ideas has no charts for this group.', '每日交易思路暂无该分组的图表。') +
+                    '</p><button type="button" class="show-groups" data-act="clear-group">' +
+                    t('Show all groups', '显示全部分组') + '</button></div>';
+                return;
+            }
             if (!signalScreen()) {
                 const y = app.querySelector('.model-rows')?.scrollTop;
                 app.innerHTML = rankNavigation() + modelScreen();
@@ -1420,6 +1431,7 @@ window.MarketOpportunities = (() => {
                 key: k
             } = el.dataset, scope = el.closest('dialog') ? '#modal ' : '#app ';
             switch (act) {
+                case 'clear-group': site.clearStockGroup(); return;
                 case 'rank-view': {
                     if (!haveAdr) break;
                     showSignals = k === 'signals';
@@ -1579,7 +1591,7 @@ window.MarketOpportunities = (() => {
             const entering = !active;
             active = true;
             refreshSnapshots();
-            const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, [...next.starred],
+            const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, next.groupUnavailable, [...next.starred],
                 [...next.portfolioStars], next.matches && [...next.matches], next.companies.map(x => x.ticker)
             ]);
             if (!entering && signature === version) {

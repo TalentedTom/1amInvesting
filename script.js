@@ -674,8 +674,10 @@ document.addEventListener('DOMContentLoaded', () => {
         cards_driver_explanation: '增长（绿色）比较首个显示季度目标价与活跃目标价；重估（紫色）比较当前股价与首季度目标价。比例条表示两个阶段涨幅的相对大小，并非因果归因或 EV 计算。'
     });
     Object.assign(I18N.en, {
+        filters_group: 'Stock group', filters_group_all: 'All', filters_ai: 'AI stocks', filters_group_other: 'Other',
+        filters_group_note: 'The original 200 listings are in AI stocks. Later additions are in Other.',
         filters_title: 'Filters', filters_region: 'Region', filters_all_regions: 'All regions', filters_usa: 'USA', filters_china: 'China',
-        filters_europe: 'Europe', filters_eastasia: 'East Asia', filters_other: 'Other',
+        filters_europe: 'Europe', filters_eastasia: 'East Asia', filters_other: 'Other regions',
         filters_region_note: 'Choose one or more listing markets. East Asia includes Taiwan, Japan and South Korea. U.S.-listed ADRs are included in USA.',
         index_cap: 'Market cap (USD)', index_cap_date: 'S&P 500 market caps as of {date}.',
         col_cap: 'Mkt cap', cap_title: 'Implied market cap (USD)', cap_minimum: 'Minimum (USD)', cap_maximum: 'Maximum (USD)', cap_any: 'No limit',
@@ -686,8 +688,10 @@ document.addEventListener('DOMContentLoaded', () => {
         cap_unavailable: 'Market cap unavailable', cap_etf: 'ETF · $100B+ category'
     });
     Object.assign(I18N['zh-CN'], {
+        filters_group: '股票分组', filters_group_all: '全部', filters_ai: 'AI 股', filters_group_other: '其他',
+        filters_group_note: '“AI 股”包括最初收录的 200 只证券，后续新增股票归入“其他”。',
         filters_title: '筛选', filters_region: '地区', filters_all_regions: '全部地区', filters_usa: '美国', filters_china: '中国',
-        filters_europe: '欧洲', filters_eastasia: '东亚', filters_other: '其他',
+        filters_europe: '欧洲', filters_eastasia: '东亚', filters_other: '其他地区',
         filters_region_note: '可选择一个或多个上市市场。东亚包括台湾、日本和韩国。在美国上市的 ADR 归入美国。',
         index_cap: '市值（美元）', index_cap_date: '标普500公司市值截至{date}。',
         col_cap: '市值', cap_title: '隐含市值（美元）', cap_minimum: '最低市值（美元）', cap_maximum: '最高市值（美元）', cap_any: '不限',
@@ -775,6 +779,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function marketCapLabels() {
         const index = indexActive();
         return {filters: tr('filters_title'), region: tr('filters_region'), allRegions: tr('filters_all_regions'), regionNote: tr('filters_region_note'),
+            stockGroup: tr('filters_group'), stockGroupNote: tr('filters_group_note'),
+            groups: {all: tr('filters_group_all'), ai: tr('filters_ai'), other: tr('filters_group_other')},
             regions: Object.fromEntries(['usa', 'china', 'europe', 'eastasia', 'other'].map(r => [r, tr('filters_' + r)])),
             indexStamp: index ? tr('index_cap_date', {date: window.SP500_DATA.asOf}) : '',
             title: tr(index ? 'index_cap' : 'cap_title'), minimum: tr('cap_minimum'), maximum: tr('cap_maximum'), any: tr('cap_any'),
@@ -2497,7 +2503,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Filter out empty rows AND apply the active filters. All are keyed
             // off English columns so language switches don't break the logic.
             const passesFilters = row => !marketCapFilter || (row._research
-                ? marketCapFilter.matchesAmount(row.Ticker.replace(/\.([AB])$/, '-$1'), row[MARKET_CAP])
+                ? marketCapFilter.matchesAmount(row.Ticker, row[MARKET_CAP])
                 : marketCapFilter.matches(row.Ticker, !!row._synthetic));
             let validData = data.filter(row => {
                 if (!row.Ticker || !passesFilters(row)) return false;
@@ -2646,6 +2652,7 @@ document.addEventListener('DOMContentLoaded', () => {
             searchMatches = !companyQuery ? [] : showIndex
                 ? window.SP500.search(companyQuery, data, currentLang, nasdaq)
                 : matchingStocks(companyQuery, enData);
+            if (companyQuery && marketCapFilter) searchMatches = searchMatches.filter(r => marketCapFilter.inGroup(r.ticker));
             const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
             const candidates = showIndex ? validData.filter(inIndex) : validData;
             const shown = matched ? candidates.filter(r => matched.has(r.Ticker)) : candidates;
@@ -2663,7 +2670,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     heatmap: portfolioView === 'heatmap', nasdaq, indexDay, quotes: latestQuotes, quoteTime: lastLiveDataMs,
                     language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
                     factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
-                    allowed: (ticker, cap) => marketCapFilter.matchesAmount(ticker.replace('.', '-'), cap),
+                    allowed: (ticker, cap) => marketCapFilter.matchesAmount(ticker, cap),
                     resultCount(n) {
                         searchJump.hidden = !n && searchMatches.length > 0;
                         searchJump.disabled = !n;
@@ -2697,6 +2704,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     language: currentLang, factor: multipleFactor(), starred: watchlist, portfolioStars,
                     quarters: QUARTER_COLS, horizon: TARGET_QUARTER,
                     watchlistOnly, matches: matched,
+                    groupUnavailable: !data.some(r => !r._synthetic && marketCapFilter.inGroup(r.Ticker)),
                     companies: eligible.map(r => ({
                         ticker: r.Ticker, name: listingName(r),
                         unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),
@@ -3417,6 +3425,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => { /* Keep the table available; a future live snapshot can recover. */ });
     if (marketHost && window.MarketOpportunities) {
         opportunities = window.MarketOpportunities.create(marketHost, {
+            clearStockGroup: () => marketCapFilter.clearGroup(),
             ticker: marketTicker, toggleWatchlist, starAction, applyMultiple,
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener),
             resultCount(n) {

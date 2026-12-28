@@ -104,3 +104,23 @@ test('region preferences migrate China, retire Ex-China and reject corrupt saves
  assert.deepEqual(caps.loadRegions(storage({'portfolioRegions_v2':'broken'})),[]);
  assert.deepEqual(caps.loadRegions(storage({'portfolioRegions_v2':'null'})),[]);
 });
+
+test('original listings stay in AI stocks and later additions go to Other',()=>{
+ for (const t of ['KO','COST','NVDA','DRAM','000660.KS','HPS-A.TO','SIVE.ST','688498.SSE']) {
+  assert.equal(caps.matchesGroup(t,'ai'),true,t);
+  assert.equal(caps.matchesGroup(t,'other'),false,t);
+  assert.equal(caps.matchesGroup(t,'all'),true,t);
+ }
+ for (const t of ['JPM','BRK.B','PANW','7203.T','FUTURE','NEW.SW']) {
+  assert.equal(caps.matchesGroup(t,'ai'),false,t);
+  assert.equal(caps.matchesGroup(t,'other'),true,t);
+  assert.equal(caps.matchesGroup(t,'all'),true,t);
+ }
+});
+test('group choices persist and fall back to All on a bad preference',()=>{
+ for(const value of ['all','ai','other',null,'x','']) {
+  const storage={getItem:key=>key==='portfolioStockGroup_v1'?value:null};
+  assert.equal(caps.loadStockGroup(storage),value==='ai'||value==='other'?value:'all');
+ }
+ assert.equal(caps.loadStockGroup({getItem:()=>{throw Error('blocked')}}),'all');
+});

@@ -167,6 +167,13 @@ body.light-mode .card-ev .badge.ev-badge.ev-0 { color: var(--text-primary) !impo
 .market-cap-filter.cap-active { border-color: var(--accent); }
 .market-cap-filter.cap-active > summary > strong { color: var(--accent); }
 .cap-panel { padding: 4px 16px 16px; }
+.stock-group { margin: 0 0 14px; padding: 0 0 14px; min-width: 0; border: 0; border-bottom: 1px solid var(--border); }
+.stock-group legend { padding: 0; font-size: .8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 9px; }
+.stock-group-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; background: var(--bg-panel); padding: 3px; border-radius: 12px; border: 1px solid var(--border); }
+.stock-group-options button { min-height: 44px; padding: 6px 2px; background: transparent; border: 0; border-radius: 8px; color: var(--text-secondary); font: 600 .82rem var(--font-body); cursor: pointer; }
+.stock-group-options button:hover { color: var(--text-primary); background: var(--bg-secondary); }
+.stock-group-options button[aria-pressed="true"] { background: #2459d5; color: #fff; }
+.stock-group-options button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .region-filters { min-width: 0; border: 0; padding: 0 0 20px; margin: 0 0 20px; border-bottom: 1px solid var(--border); }
 .region-filters legend, .cap-heading { font-size: .8rem; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
 .region-options { display: flex; flex-wrap: wrap; gap: 8px; }
