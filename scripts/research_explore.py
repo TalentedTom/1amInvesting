@@ -74,6 +74,7 @@ class Explore:
         self.themes = set(self.groups)
         for en,cn in SECTORS.items():
             members = {keys[0] for keys,_,sector,*_ in index.get("companies",[]) if sector==en}
+            members.update(t for t, sector in lib.extra_sectors.items() if sector == en)
             members.update(EXTRA.get(en,"").split())
             if public & members:
                 self.groups[en.lower().replace(" ","-")] = (en,cn,sorted(public & members))

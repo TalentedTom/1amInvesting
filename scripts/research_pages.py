@@ -305,7 +305,20 @@ class Library:
         index = js(repo,"sp500-data")
         self.standalone = index.get("results",{})
         self.quarters = index.get("quarters",[])
+        global_data = js(repo, "global-data")
+        self.global_quarters = {}
+        for ticker, result in global_data.get("results", {}).items():
+            if result["date"] >= self.standalone.get(ticker, {}).get("date", ""):
+                self.standalone[ticker] = result
+                self.global_quarters[ticker] = global_data["quarters"]
         self.industry = {t:[en,zh] for en,zh,keys in js(repo,"sp500-industries",[]) for t in keys.split()}
+        # Use the separate Nasdaq roster only for its own published reports.
+        ndx = js(repo, "nasdaq100-data")
+        self.extra_sectors = {}
+        for ticker, (_, sector, en, zh) in ndx.get("extra", {}).items():
+            if ticker in manifest and ticker in ndx["caps"] and ticker in self.standalone:
+                self.industry.setdefault(ticker, [en, zh])
+                self.extra_sectors[ticker] = sector
         self.news = headlines(repo)
         self.latest = {}
         for item in self.news:
@@ -330,8 +343,8 @@ class Library:
         summary = self.descriptions.get(ticker, ["",""])[zh]
         stamp = None
         if standalone:
-            currency = "USD"
-            q = self.quarters
+            currency = standalone.get("currency", "USD")
+            q = self.global_quarters.get(ticker, self.quarters)
             targets = dict(zip(q,standalone["targets"],strict=True))
             stamp = standalone["date"]
         else:

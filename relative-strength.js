@@ -124,7 +124,7 @@
             return b;
         };
         const pref = 'qqqWindow_v1';
-        let period = 'month';
+        let period = 'month', showAll = false;
         try { if (localStorage.getItem(pref) === 'week') period = 'week'; } catch (_) {}
         let zh = false, dark = !document.body.classList.contains('light-mode');
         let selected = site.ticker?.toUpperCase() || 'NVDA', companies = [], options;
@@ -262,16 +262,18 @@
             return b;
         }
 
-        function showUpside(cell, value) {
+        function showUpside(cell, row) {
+            const value = row?.upside;
+            cell.title = row?.referenceDate ? t('Research reference price', '研究参考价') + ' · ' + row.referenceDate : '';
             const valid = Number.isFinite(value);
             cell.classList.toggle('rs-up', valid && value > 0);
             cell.classList.toggle('rs-down', valid && value < 0);
-            const text = valid ? (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value) + '%' : '—';
+            const text = valid ? (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value) + '%' + (row.referenceDate ? '†' : '') : '—';
             if (cell.textContent !== text) cell.textContent = text;
         }
 
         function rankedTable(rows) {
-            const dual = !rows.length || rows.length > 20;
+            const dual = !showAll && (!rows.length || rows.length > 20);
             const pairs = dual ? Math.min(20, Math.ceil(rows.length / 2)) : rows.length;
             const maxMove = Math.max(0.01, Math.abs(rows[0]?.[period] || 0), Math.abs(rows.at(-1)?.[period] || 0));
             const table = el('div', 'rs-board' + (dual ? '' : ' rs-single'));
@@ -301,7 +303,7 @@
                 const upside = cell(head, 'columnheader', 'rs-value rs-upside', t('Upside', '上涨空间'));
                 if (options.horizon) {
                     const quarter = zh ? window.Mandarin.quarter(options.horizon) : options.horizon;
-                    upside.title = quarter + t(' target vs current price', '目标价与当前股价对比');
+                    upside.title = quarter + t(' target vs current or research reference price', '目标价与股价或研究参考价对比');
                     upside.append(el('small', '', zh ? options.horizon.replace(/Q(\d) (\d+)/, '$2Q$1') : options.horizon));
                 }
             }
@@ -334,12 +336,12 @@
                 percentage(line, row, reference);
                 const upside = cell(line, 'cell', 'rs-value rs-upside');
                 if (row) upside.dataset.ticker = row.ticker;
-                showUpside(upside, row?.upside);
+                showUpside(upside, row);
             }
             for (let i = 0; i < pairs; i++) {
                 const line = el('div', 'rs-row');
                 line.setAttribute('role', 'row');
-                cell(line, 'rowheader', 'rs-number', i + 1);
+                cell(line, 'rowheader', 'rs-number', rows[i]?.pending ? '—' : i + 1);
                 pair(line, rows[i]);
                 if (dual) {
                     const opposite = rows.length - i - 1;
@@ -357,7 +359,17 @@
             for (const [key, text] of [['week', t('Weekly', '周度')], ['month', t('Monthly', '月度')]]) {
                 toggle.append(periodButton(key, text));
             }
-            title.replaceChildren(el('h2', '', t('Top 20 · Relative strength vs QQQ', '前后 20 名 · 相对 QQQ 的强度')), toggle);
+            const action = showAll ? t('Top 20', '前后 20 名') : t('All stocks', '全部股票');
+            const scope = button('rs-scope', action, action, () => {
+                showAll = !showAll;
+                renderRanks();
+                title.querySelector('.rs-scope').focus({preventScroll:true});
+            });
+            const heading = showAll ? t('Relative strength vs QQQ', '相对 QQQ 的强度')
+                : t('Top 20 · Relative strength vs QQQ', '前后 20 名 · 相对 QQQ 的强度');
+            const actions = el('div', 'rs-actions');
+            actions.append(toggle, scope);
+            title.replaceChildren(el('h2', '', heading), actions);
             compareLabel.textContent = t('Compare one stock with QQQ', '单只股票与 QQQ 对比');
             groups.replaceChildren();
             const count = companies.length;
@@ -380,7 +392,8 @@
                     (feed === undefined ? t('Checking for rankings…', '正在查询排名…') :
                      feed === false ? t('Rankings unavailable. Open a saved table below.', '排名暂时不可用。可在下方打开保存的表格。') :
                      t('Public rankings are unavailable. Open a saved table below.', '公开排名暂不可用。可在下方打开保存的表格。'));
-                if (feed !== undefined) groups.append(rankedTable([]));
+                if (showAll || count <= 20) groups.append(rankedTable(companies.map(c => ({...c, pending:true}))));
+                else if (feed !== undefined) groups.append(rankedTable([]));
                 return;
             }
             const rows = rank(companies, feed.scores, period);
@@ -390,10 +403,18 @@
             summary.textContent = (local ? t('Private snapshot · ', '私人快照 · ') : '') + from + ' – ' + feed.asOf + '  ·  ' + days + t(' QQQ sessions', ' 个 QQQ 交易日') +
                 '  ·  ' + n + '/' + count + t(' ranked', ' 只入选') + '  ·  ' +
                 rows.filter(r => r[period] > 0).length + t(' ahead of QQQ', ' 只跑赢 QQQ');
-            if (n) {
+            // Include unscored listings in the full list and small filtered lists.
+            // Count and order only the stocks that actually have a score.
+            if ((showAll || count <= 20) && n < count) {
+                for (const company of companies) {
+                    const values = feed.scores.get(company.ticker);
+                    if (!Number.isFinite(values?.[period])) rows.push({...company, ...values, pending:true});
+                }
+            }
+            if (rows.length) {
                 groups.append(rankedTable(rows), el('p', 'rs-note', t(
-                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Upside compares the quarterly target with the current price. Select a ticker to open TradingView.',
-                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。上涨空间按季度目标价与当前股价计算。点击股票代码可打开 TradingView。')));
+                    'Select 1W RS or 1M RS to rank by that period. Both periods use the change in the stock-to-QQQ price ratio in USD. Upside uses the current price or the research reference price (†). A dash means data is unavailable. Select a ticker to open TradingView.',
+                    '点击「1周 RS」或「1月 RS」即可按对应周期排名。两个周期的 RS 均为股票与 QQQ 的美元收盘价比值变化率。上涨空间按股价或研究参考价（†）计算。横线表示暂无数据。点击股票代码可打开 TradingView。')));
             } else {
                 groups.append(el('p', 'rs-note', t('No matching listings have both closing prices for this period.',
                     '本期没有同时具备起止收盘价的股票。')));
@@ -500,7 +521,7 @@
                 const byTicker = new Map(next.companies.map(r => [r.ticker, r]));
                 companies = companies.map(row => byTicker.get(row.ticker));
                 for (const cell of groups.querySelectorAll('.rs-upside[data-ticker]')) {
-                    showUpside(cell, byTicker.get(cell.dataset.ticker)?.upside);
+                    showUpside(cell, byTicker.get(cell.dataset.ticker));
                 }
                 if (!chartKey) renderChart();
             }

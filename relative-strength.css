@@ -15,6 +15,9 @@ body.strength-view :is(.company-browser, .table-container,
 #strength-browser :is(button,select):focus-visible { outline:2px solid var(--accent); outline-offset:-2px }
 .rs-title,.rs-controls,.rs-toggle,.rs-actions { display:flex; align-items:center; gap:8px }
 .rs-title,.rs-controls { justify-content:space-between }
+.rs-title { flex-wrap:wrap }
+.rs-title .rs-actions { flex-wrap:wrap }
+.rs-title .rs-scope { border:1px solid var(--rs-accent); color:var(--rs-accent) }
 .rs-title h2 { font:600 clamp(1.15rem,2.2vw,1.55rem)/1.15 var(--font-heading); letter-spacing:-.025em }
 .rs-toggle { gap:2px; padding:3px; border:1px solid var(--border); border-radius:11px; background:var(--bg-panel) }
 .rs-toggle button,.rs-actions button,.rs-picker,.rs-star {

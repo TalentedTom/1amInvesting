@@ -9,8 +9,8 @@
         return (words.length > 1 ? words[0][0] + words[1][0] : (words[0] || '?').slice(0, 2)).toUpperCase();
     }
     function logo(row) {
-        return `<span class="company-logo"><span class="company-monogram" aria-hidden="true">${escape(initials(row.name))}</span>` +
-            `<img src="${escape(row.logo)}" alt="" width="64" height="64" loading="lazy" decoding="async" onload="this.parentElement?.classList.add('logo-loaded')" onerror="this.style.display='none'"></span>`;
+        return `<span class="company-logo"><span class="company-monogram" aria-hidden="true">${escape(initials(/[A-Za-z0-9]/.test(row.name) ? row.name : row.ticker))}</span>` +
+            (row.logo ? `<img src="${escape(row.logo)}" alt="" width="64" height="64" loading="lazy" decoding="async" onload="this.parentElement?.classList.add('logo-loaded')" onerror="this.style.display='none'">` : '') + '</span>';
     }
     function dailyChange(value) {
         const text = String(value ?? '').trim().replace(/−/g, '-').replace(/%$/, '').trim();
@@ -37,6 +37,7 @@
         const content = dialog.querySelector('[data-overview-content]');
         const close = () => dialog.close();
         function historyButton(row) {
+            if (!row.historyLabel) return '';
             return '<button type="button" class="model-history-link" aria-haspopup="dialog" data-model-history="' + escape(row.ticker) +
                 '" aria-label="' + escape(row.historyAction + ' · ' + row.name + ' · ' + row.historyLabel) + '">' + escape(row.historyLabel) + ' ›</button>';
         }
@@ -50,7 +51,7 @@
                 `</div>` +
                 `<div class="overview-metrics"><div><span class="card-label">${escape(labels.ev)}</span><div class="card-ev">${row.ev}</div></div>` +
                 `<div>${targetMetric(row, labels, 'overview')}${historyButton(row)}</div>${row.calculation ? `<p class="target-calculation">${escape(row.calculation)}</p>` : ''}<div class="overview-metric-driver"><span class="card-label">${escape(labels.driver)}</span>${row.driver}</div></div>` +
-                `<p class="overview-explanation">${escape(labels.evExplanation)}</p>` +
+                `<p class="overview-explanation">${escape(row.explanation || labels.evExplanation)}</p>` +
                 `<dl class="overview-facts"><div><dt>${escape(labels.price)}</dt><dd>${row.price} <small>${escape(row.quoteCurrency)}</small></dd></div>` +
                 `<div><dt>${escape(labels.dailyChange)}</dt><dd class="quote-change quote-${dailyChange(row.dailyChange).tone}">${escape(dailyChange(row.dailyChange).label)}</dd></div>` +
                 `<div><dt>${escape(labels.base)}</dt><dd>${row.base}</dd></div><div><dt>${escape(labels.upside)}</dt><dd>${escape(row.upside)}</dd></div>` +

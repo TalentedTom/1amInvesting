@@ -155,7 +155,7 @@
                 const item=caps ? {...seed,cap:caps[seed.issuer]} : seed;
                 const current=master.get(item.issuer);
                 if (current) return {...item,...current,master:true};
-                const result=data.results[item.issuer];
+                const result=window.ResearchRoster?.indexResult(item.issuer) ?? data.results[item.issuer];
                 const price=result?.reference;
                 // Standalone models already incorporate their probabilities. Apply only the visitor's selected multiple.
                 const target=Number.isFinite(result?.targets[i]) ? result.targets[i]*state.factor : NaN;

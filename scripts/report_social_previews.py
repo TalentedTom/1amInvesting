@@ -72,7 +72,18 @@ def sp500_names(repo):
     if not sep or prefix.strip() != "window.SP500_DATA":
         raise ValueError("Unexpected S&P roster format")
     companies = json.loads(payload.strip().removesuffix(";"))["companies"]
-    return {symbols[0]: name for symbols, name, *_ in companies}
+    names = {symbols[0]: name for symbols, name, *_ in companies}
+    ndx = Path(repo) / "nasdaq100-data.js"
+    if ndx.exists():
+        from research_pages import js
+        roster = js(Path(repo), "nasdaq100-data")
+        for ticker, details in roster["extra"].items():
+            if ticker in roster["caps"]:
+                names.setdefault(ticker, details[0])
+    from research_pages import js
+    for ticker, result in js(Path(repo), "global-data").get("results", {}).items():
+        names.setdefault(ticker, result["name"])
+    return names
 
 
 def generate_all(repo, manifest):

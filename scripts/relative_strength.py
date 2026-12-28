@@ -23,7 +23,7 @@ LISTINGS = {
     'PA': ('PAR', 'EUR'), 'AS': ('AMS', 'EUR'), 'ST': ('STO', 'SEK'),
     'VI': ('VIE', 'EUR'), 'SW': ('EBS', 'CHF'), 'TO': ('TOR', 'CAD'),
     'V': ('VAN', 'CAD'), 'DE': ('GER', 'EUR'), 'T': ('JPX', 'JPY'),
-    'AX': ('ASX', 'AUD'), 'L': ('LSE', 'GBX'),
+    'SR': ('SAU', 'SAR'), 'AX': ('ASX', 'AUD'), 'L': ('LSE', 'GBX'),
 }
 ALIASES = {'3105.TW': '3105.TWO', '3374.TW': '3374.TWO', '6830.TWO': '6830.TW'}
 US = ('NMS NGM NCM NYQ ASE PCX', 'USD')
@@ -66,6 +66,23 @@ def nasdaq_universe(path=Path(__file__).resolve().parents[1] / 'nasdaq100-data.j
     if len(tickers) != 100 or not all(re.fullmatch(r'[A-Z]{1,6}', t) for t in tickers):
         raise ValueError('Incomplete Nasdaq-100 roster')
     return {t: t for t in tickers}
+
+
+def global_universe(path=Path(__file__).resolve().parents[1] / 'global-data.js'):
+    """Use the same published listings as cards, with exchange and currency checks."""
+    prefix, _, raw = path.read_text(encoding='utf-8').partition('=')
+    if prefix.strip() != 'window.GLOBAL_DATA':
+        raise ValueError('Invalid global roster')
+    names = {}
+    for ticker, row in json.loads(raw.strip().removesuffix(';'))['results'].items():
+        if not re.fullmatch(r'[A-Z0-9][A-Z0-9.-]{0,23}', ticker):
+            raise ValueError('Invalid global symbol')
+        symbol = listing_candidates(ticker)[0]
+        if listing(symbol)[1] == row['currency']:
+            names[ticker] = symbol
+        else:
+            print('Unmapped quote currency for', ticker)
+    return names
 
 
 def session(day):
@@ -234,7 +251,7 @@ def main():
         return
     portfolio = universe()
     index = index_universe()
-    names = {**nasdaq_universe(), **index, **portfolio}
+    names = {**global_universe(), **nasdaq_universe(), **index, **portfolio}
     series = collect(names, dates[-1])
     # Check the original universe independently so broad index coverage cannot mask gaps.
     build(portfolio, series, dates)

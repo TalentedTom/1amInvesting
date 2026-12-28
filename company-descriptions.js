@@ -1,5 +1,77 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "RY.TO": [
+    "Provides personal and business banking, wealth management and capital markets services.",
+    "提供个人与企业银行、财富管理及资本市场服务。"
+  ],
+  "KEYS": [
+    "Makes instruments and software for testing electronics and communications networks.",
+    "为电子产品和通信网络提供测试仪器及软件。"
+  ],
+  "LNG": [
+    "Produces and exports liquefied natural gas from the United States.",
+    "在美国生产并出口液化天然气。"
+  ],
+  "2222.SR": [
+    "Produces oil and gas and refines crude into fuels and chemicals.",
+    "开采石油和天然气，并将原油加工成燃料和化工产品。"
+  ],
+  "1398.HK": [
+    "Provides banking services to households and businesses in China and overseas.",
+    "为境内外个人和企业提供存贷款等银行服务。"
+  ],
+  "1288.HK": [
+    "Provides retail and corporate banking with a focus on rural China.",
+    "为个人和企业提供银行服务，重点服务县域和农业客户。"
+  ],
+  "ROP.SW": [
+    "Develops medicines and diagnostic tests.",
+    "研发药物和诊断检测产品。"
+  ],
+  "0939.HK": [
+    "Provides mortgages, business loans and other banking services.",
+    "提供住房按揭、企业贷款等银行服务。"
+  ],
+  "0857.HK": [
+    "Produces oil and gas and sells fuels and petrochemicals.",
+    "开采石油和天然气，销售燃料和石化产品。"
+  ],
+  "3988.HK": [
+    "Provides banking, trade finance and cross-border payments.",
+    "提供银行、贸易融资和跨境支付服务。"
+  ],
+  "NOVN.SW": [
+    "Develops prescription medicines for cancer and other diseases.",
+    "研发治疗癌症等疾病的处方药。"
+  ],
+  "600519.SH": [
+    "Produces and sells Moutai and other Chinese baijiu brands.",
+    "生产和销售茅台酒及其他系列白酒。"
+  ],
+  "AZN.L": [
+    "Develops medicines for cancer, respiratory and other diseases.",
+    "研发治疗癌症、呼吸系统等疾病的药物。"
+  ],
+  "SHEL.L": [
+    "Produces oil and gas and sells fuels and liquefied natural gas.",
+    "开采石油和天然气，销售燃料和液化天然气。"
+  ],
+  "HSBA.L": [
+    "Provides banking and wealth management services worldwide.",
+    "在全球提供银行及财富管理服务。"
+  ],
+  "OR.PA": [
+    "Makes and sells skincare, haircare, makeup and fragrance products.",
+    "生产销售护肤、护发、彩妆及香水产品。"
+  ],
+  "NESN.SW": [
+    "Makes packaged foods, coffee, nutrition products and pet food.",
+    "生产包装食品、咖啡、营养品及宠物食品。"
+  ],
+  "7203.T": [
+    "Makes cars, trucks and hybrid vehicles and provides vehicle financing.",
+    "生产轿车、卡车及混合动力汽车，并提供汽车金融服务。"
+  ],
     "A": ["Makes laboratory instruments and supplies for chemical and biological analysis.","生产化学和生物分析用的实验室仪器及耗材。"],
     "ACGL": ["Provides insurance, reinsurance and mortgage insurance.","提供财产险、再保险和抵押贷款保险。"],
     "ADM": ["Processes grains and oilseeds into food, feed and fuel.","将谷物和油籽加工成食品、饲料和燃料。"],

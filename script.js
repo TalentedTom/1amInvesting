@@ -156,6 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const price = parseLooseNumber(row['Current Price']);
         const tgt = parseLooseNumber(row[TARGET_QUARTER]);
+        // Index and global targets already include the modeled scenario weights.
+        if (row._research) return price > 0 && Number.isFinite(tgt) ? 100 * (k * tgt / price - 1) : undefined;
         const base = parseFloat(row['Base']);
         if (!isFinite(price) || price <= 0 || !isFinite(tgt) || isNaN(base)) {
             return row['EV Upside'];
@@ -172,6 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // The price equivalent of the same Base-weighted EV score shown on cards.
     // Never derive this from the rounded one-decimal badge or the unweighted target.
     function cardPriceTarget(row) {
+        if (row._research) return Number.isFinite(row[TARGET_QUARTER])
+            ? formatQuarterPrice(row[TARGET_QUARTER] * multipleFactor()) : '—';
         const price = parseLooseNumber(row['Current Price']);
         const ev = parseLooseNumber(scaledEvUpside(row));
         return isFinite(price) && price > 0 && isFinite(ev)
@@ -181,6 +185,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function targetCalculation(row, target, currency) {
         const price = parseLooseNumber(row['Current Price']);
         if (target === '—' || !(price > 0)) return '';
+        if (row._research) return (currentLang === 'zh-CN' ? '研究参考价' : 'Research reference price') +
+            ' · ' + row._referenceDate + ' · ' + compactPriceString(price) + ' ' + currency;
         const amount = number => [number, currency].filter(Boolean).join(' ');
         if (row._synthetic?.ev_method === 'weighted') {
             const multiple = 1 + scaledEvUpside(row) / 100;
@@ -1032,13 +1038,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function listingUnit(row) {
         const history = window.MODEL_SNAPSHOTS?.[row.Ticker];
-        return marketCapFilter?.currency(row.Ticker) || history?.at(-1)?.inputs.currency || (row._synthetic ? 'USD' : '');
+        return row._currency || marketCapFilter?.currency(row.Ticker) || history?.at(-1)?.inputs.currency || (row._synthetic ? 'USD' : '');
     }
     const listingName = row => window.CompanyCards.companyName(row, currentLang, TAIWAN_ENGLISH_NAMES);
     const researchTools = window.ResearchTools.create({
         quarter: TARGET_QUARTER,
         language: () => currentLang, stars: () => watchlist,
-        roster: () => (window.PORTFOLIO_DATA?.[currentLang] || displayRows)
+        roster: () => (displayRows.length ? displayRows : window.PORTFOLIO_DATA?.[currentLang] || [])
             .filter(r => r.Ticker).map(r => ({ticker:r.Ticker, name:listingName(r)})),
         metrics: ticker => {
             const row = displayRows.find(r => r.Ticker === ticker);
@@ -1547,7 +1553,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reportShareButton.addEventListener('click', () => {
         const ticker = activeReportTicker;
         if (!deepDiveAvailable.has(ticker)) return;
-        const row = ((window.PORTFOLIO_DATA || {})[currentLang] || []).find(row => row.Ticker === ticker);
+        const row = displayRows.find(row => row.Ticker === ticker);
         const company = reportCompanyName(ticker, row);
         const title = company + ' (' + ticker + (currentLang === 'zh-CN' ? ') · 1amInvesting 研究报告' : ') · 1amInvesting Research');
         reportShareData = {title, text:title, url:window.ReportLinks.share(location.href, ticker, currentLang)};
@@ -1647,7 +1653,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!ticker) continue;
             const symbol = ticker.toLocaleLowerCase();
             const name = listingName(row);
-            const names = [name, row.Name, english.get(ticker), TAIWAN_ENGLISH_NAMES[ticker]]
+            const names = [name, row.Name, row._englishName, english.get(ticker), TAIWAN_ENGLISH_NAMES[ticker]]
                 .filter(Boolean).map(v => v.toLocaleLowerCase());
             let score;
             if (symbol === query) score = 1000;
@@ -1908,7 +1914,7 @@ document.addEventListener('DOMContentLoaded', () => {
         deepDiveContent.classList.remove('modal-chart');
         deepDiveContent.classList.add('modal-pdf');
         dismissHint(true);
-        const rows = (window.PORTFOLIO_DATA || {})[currentLang] || [];
+        const rows = displayRows;
         const row = rows.find(r => String(r.Ticker || '').trim() === ticker);
         deepDiveTitle.textContent = tr('report_title', { company: reportCompanyName(ticker, row) });
         const saved = new Date(artifact.updated || '');
@@ -2016,6 +2022,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // suffix in data.js (NKT, ALRIB, XFAB) but aren't US-listed, so
         // TradingView's auto-resolve guesses wrong. Pin them explicitly.
         const BARE_TO_TV = {
+            'BRK.B': 'NYSE:BRK.B', 'BF.B': 'NYSE:BF.B',
             'XFAB':  'EURONEXT:XFAB',   // X-FAB Silicon Foundries (Euronext Paris)
             'NKT':   'OMXCOP:NKT',      // NKT A/S (Copenhagen)
             'ALRIB': 'EURONEXT:ALRIB',  // Riber (Euronext Paris)
@@ -2064,6 +2071,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'NS':  'NSE',       // National Stock Exchange of India
             'SI':  'SGX',       // Singapore
             'MX':  'BMV',       // Mexico
+            'SR':  'TADAWUL',
             'SA':  'BMFBOVESPA',// Brazil B3
         };
         if (!(suffix in SUFFIX_TO_TV)) {
@@ -2464,10 +2472,16 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const fullData = window.PORTFOLIO_DATA;
             if (!fullData || !fullData[currentLang]) return;
-            const data = personalBases.project(fullData[currentLang]);
+            const wideRoster = ['cards', 'table', 'strength'].includes(portfolioView);
+            const rows = wideRoster ? window.ResearchRoster.extend(fullData[currentLang], indexDay) : fullData[currentLang];
+            const data = personalBases.project(rows);
             for (const row of data) {
                 // Keep the full USD amount on the display copy for numeric sorting.
-                row[MARKET_CAP] = row._synthetic ? null : marketCapFilter?.amount(row.Ticker);
+                row[MARKET_CAP] = row._synthetic ? null : row._research ? row._cap : marketCapFilter?.amount(row.Ticker);
+                if (row._research && Number.isFinite(row[TARGET_QUARTER]) && row['Current Price'] > 0) {
+                    row.Upside = scaledUpside(row);
+                    row['EV Upside'] = scaledEvUpside(row);
+                }
                 if (currentLang === 'zh-CN') row.Name = window.Mandarin.name(row.Ticker, row.Name);
             }
             displayRows = data;
@@ -2482,15 +2496,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Filter out empty rows AND apply the active filters. All are keyed
             // off English columns so language switches don't break the logic.
-            let validData = data.filter((row, i) => {
-                if (row['Rank'] === "") return false;
-                if (marketCapFilter && !marketCapFilter.matches(row.Ticker, !!row._synthetic)) return false;
+            const passesFilters = row => !marketCapFilter || (row._research
+                ? marketCapFilter.matchesAmount(row.Ticker.replace(/\.([AB])$/, '-$1'), row[MARKET_CAP])
+                : marketCapFilter.matches(row.Ticker, !!row._synthetic));
+            let validData = data.filter(row => {
+                if (!row.Ticker || !passesFilters(row)) return false;
 
                 // Watchlist filter — starred tickers only. Keyed off the
                 // English row's canonical Ticker so it survives language
                 // switches, same as the filters above.
                 if (watchlistOnly) {
-                    const sym = String((enData[i] && enData[i]['Ticker']) || '').trim();
+                    const sym = String(row.Ticker).trim();
                     if (!watchlist.has(sym)) return false;
                 }
 
@@ -2533,15 +2549,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
             validData.forEach((row) => {
-                if (!isRanked(row)) row._displayRank = '—';
+                if (!isRanked(row)) row._displayRank = row._research || row.Rank === '' ? null : '—';
             });
 
             // === Sort the rows for display ===
-            // Unranked rows are ALWAYS pinned at the bottom regardless of which
-            // column the user is sorting by — they're placeholders, not entries.
+            // Active research can lack a master rank. Only archive placeholders stay pinned.
             const pinUnrankedComparator = (a, b) => {
-                const aR = isRanked(a);
-                const bR = isRanked(b);
+                const aR = a._displayRank !== '—';
+                const bR = b._displayRank !== '—';
                 if (aR && !bR) return -1;
                 if (!aR && bR) return 1;
                 if (!aR && !bR) return 0;
@@ -2561,6 +2576,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (col === 'Rank') {
                         const aR = a._displayRank;
                         const bR = b._displayRank;
+                        if (aR == null || bR == null) return Number(aR == null) - Number(bR == null);
                         return sortState.asc ? aR - bR : bR - aR;
                     }
 
@@ -2620,7 +2636,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 validData.sort((a, b) => {
                     const pinned = pinUnrankedComparator(a, b);
                     if (pinned !== null) return pinned;
-                    return a._displayRank - b._displayRank;
+                    return (a._displayRank ?? Infinity) - (b._displayRank ?? Infinity);
                 });
             }
 
@@ -2633,7 +2649,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
             const candidates = showIndex ? validData.filter(inIndex) : validData;
             const shown = matched ? candidates.filter(r => matched.has(r.Ticker)) : candidates;
-            if (portfolioView !== 'strength' && !showIndex) buildTable(shown);
+            diveOrder = shown.map(row => row.Ticker).filter(t => deepDiveAvailable.has(t));
+            const note = document.getElementById('reference-price-note');
+            note.hidden = !['cards','table'].includes(portfolioView) || !shown.some(r => r._referenceDate);
+            note.textContent = currentLang === 'zh-CN'
+                ? '† 研究参考价 · 上涨空间按该价格计算，日涨跌幅单独更新。'
+                : '† Upside uses the research reference price shown. Daily changes update separately.';
+            if (portfolioView === 'table') buildTable(shown);
             buildCompanyCards(shown);
             if (showIndex) {
                 strength?.refreshScores();
@@ -2656,7 +2678,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (portfolioView === 'market' || portfolioView === 'strength') {
                 // Rankings use completed sessions. Displayed upside follows the current valuation.
-                const eligible = data.filter(r => !r._synthetic && marketCapFilter.matches(r.Ticker, false)
+                const eligible = data.filter(r => !r._synthetic && passesFilters(r)
                     && (!watchlistOnly || watchlist.has(r.Ticker)));
                 if (portfolioView === 'strength') {
                     const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
@@ -2665,7 +2687,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         horizon: TARGET_QUARTER,
                         companies: members.map(r => ({
                             ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
-                            upside: Math.round(quarterPctChanges(r).get(TARGET_QUARTER))
+                            referenceDate: r._referenceDate, upside: Math.round(quarterPctChanges(r).get(TARGET_QUARTER))
                         }))
                     });
                     searchJump.hidden = !members.length && searchMatches.length > 0;
@@ -2698,8 +2720,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function companyLogoSrc(ticker) {
-        return window.COMPANY_LOGOS?.[ticker]?.src || LOGO_OVERRIDES[ticker] ||
-            `https://financialmodelingprep.com/image-stock/${encodeURIComponent(ticker.split('.')[0])}.png`;
+        const local = window.COMPANY_LOGOS?.[ticker]?.src || LOGO_OVERRIDES[ticker];
+        if (local) return local;
+        // A bare overseas ticker can point to a different US issuer.
+        if (ticker.includes('.')) return '';
+        return `https://financialmodelingprep.com/image-stock/${encodeURIComponent(ticker)}.png`;
     }
     function buildCompanyCards(shown) {
         if (!cardBrowser) return;
@@ -2707,7 +2732,7 @@ document.addEventListener('DOMContentLoaded', () => {
         searchJump.disabled = !shown.length;
         searchJump.textContent = shown.length ? tr('search_jump', {n: shown.length}) : tr('no_rows');
         const count = document.getElementById('company-count');
-        const countText = tr('cards_count', {n: String(shown.length)});
+        const countText = currentLang === 'en' && shown.length === 1 ? '1 company' : tr('cards_count', {n: String(shown.length)});
         if (count.textContent !== countText) count.textContent = countText;
         const sortChoice = Object.entries(CARD_SORTS).find(([,state]) => state.col === sortState.col && state.asc === sortState.asc);
         document.getElementById('company-sort').value = sortChoice ? sortChoice[0] : 'table-order';
@@ -2729,12 +2754,15 @@ document.addEventListener('DOMContentLoaded', () => {
             return {
                 ticker: row.Ticker, name: window.CompanyCards.companyName(row, currentLang, TAIWAN_ENGLISH_NAMES), logo: companyLogoSrc(row.Ticker),
                 description: window.COMPANY_DESCRIPTIONS[row.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0] || '',
-                historyLabel: researchTools.stamp(row.Ticker), historyAction:window.ResearchTools.copy[currentLang].history,
+                historyLabel: row._research ? '' : researchTools.stamp(row.Ticker),
+                explanation: row._research ? (currentLang === 'zh-CN'
+                    ? '季度目标价已计入各情景的概率。上涨空间按研究参考价计算。'
+                    : 'The quarterly target includes scenario weights. Upside uses the research reference price.') : '', historyAction:window.ResearchTools.copy[currentLang].history,
                 compareLabel:window.ResearchTools.copy[currentLang].compare,
                 marketCapTitle: cap ? marketCapFilter?.calculation(row.Ticker) : '',
                 marketCap: row._synthetic ? tr('cap_etf') : cap ? cap + (currentLang === 'zh-CN' ? ' 美元' : ' USD') : tr('cap_unavailable'),
                 ev: formatCell('EV Upside', row['EV Upside'], row), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
-                price: formatCell('Current Price', row['Current Price'], row), base: formatCell('Base', row.Base, row), upside: scaledUpside(row),
+                price: formatCell('Current Price', row['Current Price'], row), base: formatCell('Base', row.Base, row), upside: scaledUpside(row) || '—',
                 dailyChange: row['Change %'], quoteCurrency,
                 holding: portfolioStars.has(row.Ticker), starAction: starAction(row.Ticker),
                 starred: watchlist.has(row.Ticker), archived: row._displayRank === '—', hasReport: deepDiveAvailable.has(row.Ticker), isEtf: !!row._synthetic,
@@ -2742,7 +2770,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         }
         // List views only need company details for the selected listing.
-        const lazyCards = portfolioView === 'strength' || indexActive();
+        const lazyCards = portfolioView !== 'cards';
         const included = lazyCards && new Set(shown.map(row => row.Ticker));
         const cards = lazyCards ? [] : shown.map(asCard);
         // Search can open any listing without resetting the visitor's filters.
@@ -2939,13 +2967,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!document.body.classList.contains('table-settled')) {
             setTimeout(() => document.body.classList.add('table-settled'), 700);
         }
-
-        // Deep-dive navigation order = the table's current visual order,
-        // filtered to tickers that actually have a dive on file. Used by
-        // the modal's prev/next arrows.
-        diveOrder = data
-            .map(r => String(r.Ticker || '').trim())
-            .filter(t => t && deepDiveAvailable.has(t));
 
         // Archive toggle — re-bound every render (the button is recreated by
         // the innerHTML swap above, so old listeners die with the old node).
@@ -3226,7 +3247,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // positive target and Upside on ~1 in 5 ranked rows at 30x (NVDA
             // among them) — the flag contradicting its own row.
             let trimFlag = '';
-            if (row && row._displayRank !== '—') {
+            if (row && !row._research && row._displayRank !== '—') {
                 const tgt = parseLooseNumber(row[TARGET_QUARTER]) * multipleFactor();
                 const px = parseLooseNumber(row['Current Price']);
                 if (isFinite(tgt) && isFinite(px) && px > 0 && tgt < px) {
@@ -3243,7 +3264,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 + ` title="${starLabel}"`
                 + ` aria-label="${starLabel}"`
                 + ` aria-pressed="${starred ? 'true' : 'false'}">${starred ? '★' : '☆'}</button>`;
-            return `<span class="ticker-cell"${titleAttr}><span class="ticker-logo" data-initial="${initial}"><img src="${logoSrc}" alt="" loading="lazy" onerror="this.style.display='none'"></span><${tickerTag} class="${tickerClass}" data-ticker="${safeSym}"${tickerAttrs}>${safeDisplay}</${tickerTag}>${trimFlag}${starBtn}</span>`;
+            return `<span class="ticker-cell"${titleAttr}><span class="ticker-logo" data-initial="${initial}">${logoSrc ? `<img src="${logoSrc}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}</span><${tickerTag} class="${tickerClass}" data-ticker="${safeSym}"${tickerAttrs}>${safeDisplay}</${tickerTag}>${trimFlag}${starBtn}</span>`;
         }
 
         if (value === null || value === undefined || value === "") {
@@ -3261,6 +3282,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (colName === "Current Price") {
             const out = compactPriceString(value);
+            if (out && row?._referenceDate) {
+                const label = (currentLang === 'zh-CN' ? '研究参考价' : 'Research reference price') + ' · ' + row._currency + ' · ' + row._referenceDate;
+                return out + '<sup title="' + label + '" aria-label="' + label + '">†</sup>';
+            }
             return out || `<span style="color: #64748b;">-</span>`;
         }
 
@@ -3347,7 +3372,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : `background:${c.bg};color:${c.text};border-color:${c.bg};`;
                 const displayScore = colName === 'Base' ? scoreNum.toFixed(0) : value;
                 const badge = `<span class="${cls}" style="${style}">${displayScore}</span>`;
-                return colName === 'Base' ? window.PersonalBase.badge(row, badge, currentLang) : badge;
+                return colName === 'Base' && !row?._research ? window.PersonalBase.badge(row, badge, currentLang) : badge;
             }
             return `<span style="font-weight: 600;">${value}</span>`;
         }
