@@ -2478,7 +2478,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const fullData = window.PORTFOLIO_DATA;
             if (!fullData || !fullData[currentLang]) return;
-            const wideRoster = ['cards', 'table', 'strength'].includes(portfolioView);
+            const wideRoster = ['cards', 'table', 'strength', 'market'].includes(portfolioView);
             const rows = wideRoster ? window.ResearchRoster.extend(fullData[currentLang], indexDay) : fullData[currentLang];
             const data = personalBases.project(rows);
             for (const row of data) {
@@ -2685,7 +2685,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (portfolioView === 'market' || portfolioView === 'strength') {
                 // Rankings use completed sessions. Displayed upside follows the current valuation.
-                const eligible = data.filter(r => !r._synthetic && passesFilters(r)
+                const eligible = data.filter(r => (portfolioView === 'market' || !r._synthetic) && passesFilters(r)
                     && (!watchlistOnly || watchlist.has(r.Ticker)));
                 if (portfolioView === 'strength') {
                     const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
@@ -2704,7 +2704,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     language: currentLang, factor: multipleFactor(), starred: watchlist, portfolioStars,
                     quarters: QUARTER_COLS, horizon: TARGET_QUARTER,
                     watchlistOnly, matches: matched,
-                    groupUnavailable: !data.some(r => !r._synthetic && marketCapFilter.inGroup(r.Ticker)),
+                    groupUnavailable: !data.some(r => marketCapFilter.inGroup(r.Ticker)),
                     companies: eligible.map(r => ({
                         ticker: r.Ticker, name: listingName(r),
                         unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),

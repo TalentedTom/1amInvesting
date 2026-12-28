@@ -16,7 +16,7 @@ const id = /^[a-f0-9]{64}$/;
 function validIndex(data, today) {
     if (!data || data.version !== 1 || data.date !== today ||
         Object.keys(data).sort().join() !== 'charts,date,version' ||
-        !Array.isArray(data.charts) || data.charts.length < 1 || data.charts.length > 500) return false;
+        !Array.isArray(data.charts) || data.charts.length < 1 || data.charts.length > 1000) return false;
     const tickers = new Set(), images = new Set();
     for (const item of data.charts) {
         const fields = item && Object.keys(item).sort().join();
@@ -113,7 +113,7 @@ export async function respond(request, store) {
         return fail(403);
     const body = Buffer.from(await request.arrayBuffer());
     if (digest(body) !== hash) return fail(400);
-    if (action === 'index') return body.length > 100000 ? fail(413) : commit(store,body);
+    if (action === 'index') return body.length > 175000 ? fail(413) : commit(store,body);
     if (!validPng(body)) return fail(400);
     await store.set('images/'+hash,new Uint8Array(body),{onlyIfNew:true});
     return fail(204);

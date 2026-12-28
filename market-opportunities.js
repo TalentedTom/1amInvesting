@@ -37,7 +37,7 @@ window.MarketOpportunities = (() => {
     function snapshotLinks(feed) {
         const batch = Date.parse(feed?.date);
         if (feed?.version !== 1 || !Array.isArray(feed.charts) || !feed.charts.length ||
-            feed.charts.length > 500 || !session.test(feed.date) || !Number.isFinite(batch) ||
+            feed.charts.length > 1000 || !session.test(feed.date) || !Number.isFinite(batch) ||
             batch > Date.now() || Date.now() - batch > 8 * 86400000) throw Error('Invalid chart batch');
         const links = new Map();
         const calendar = new Intl.DateTimeFormat('en-CA', {
@@ -916,7 +916,8 @@ window.MarketOpportunities = (() => {
 
         function withSnapshot(x, ordinary, heading) {
             const snap = snapshots.get(x.ticker);
-            if (!snap) return ordinary;
+            if (!snap) return (viewSnapshot && !firstChartCheck ? '<div class="adr-hint">' +
+                t('Daily chart unavailable for this listing.', '该证券暂无日线快照。') + '</div>' : '') + ordinary;
             const picker = '<div class="snapshot-picker picker" role="group" aria-label="' +
                 t('Chart view', '图表视图') + '">' +
                 tag('chart-view', 'original', heading, '', pressed(!viewSnapshot)) +
@@ -982,6 +983,8 @@ window.MarketOpportunities = (() => {
         // Readings come from the verified scan. A missing PNG has no effect on rank.
         let readings = new Map(), haveAdr = false, showSignals = false;
         let modelQuarter, modelOrder = 'portfolio', cloudSide = 'all';
+        const adrSide = signed => signed <= -3 ? 'long' : signed >= 3 ? 'short' : 'neutral';
+        const sides = ['all','long','neutral','short'];
         const initialSide = new URL(location.href).searchParams.get('side');
         // A chart can carry its own signed indicator in hundredths of one ADR.
         // Its timestamp is the capture time. No quote or EMA is needed for this path.
@@ -991,8 +994,8 @@ window.MarketOpportunities = (() => {
             const ranked = new Map();
             for (const {ticker, at, adr100} of feed.charts) {
                 if (!Number.isSafeInteger(adr100) || Math.abs(adr100) > 9999) continue;
-                const side = adr100 < 0 ? 'long' : adr100 > 0 ? 'short' : 'neutral';
-                ranked.set(ticker, {at, side, multiple:Math.abs(adr100)/100});
+                const signed = adr100 / 100;
+                ranked.set(ticker, {at, signed, side:adrSide(signed), multiple:Math.abs(signed)});
             }
             if (!ranked.size) {
                 if (indicatorDate) acceptRankings(data);
@@ -1011,10 +1014,10 @@ window.MarketOpportunities = (() => {
                 // The producer discards zero ADR and exports the signed ADR% distance.
                 if (![close, ema].every(v => number(v) && v > 0) || !number(signed) ||
                     (adr !== undefined && !(number(adr) && adr > 0)) || date > scan.date) continue;
-                const side = close < ema ? 'long' : close > ema ? 'short' : 'neutral';
+                const side = adrSide(signed);
                 const inCloud = (number(lower) && lower > 0 && lower < ema && close <= lower) ||
                     (number(upper) && upper > ema && close >= upper);
-                readings.set(ticker, {date, side, multiple:Math.abs(signed), inCloud});
+                readings.set(ticker, {date, side, signed, multiple:Math.abs(signed), inCloud});
             }
             applyRankingOrder(first);
         }
@@ -1027,7 +1030,7 @@ window.MarketOpportunities = (() => {
                 selected = undefined;
                 modelOrder = 'adr';
                 cloudSide = ['oversold','long'].includes(initialSide) ? 'long' :
-                    ['overbought','short'].includes(initialSide) ? 'short' : 'all';
+                    ['overbought','short'].includes(initialSide) ? 'short' : initialSide === 'neutral' ? 'neutral' : 'all';
             }
         }
         function signalScreen() {
@@ -1039,9 +1042,10 @@ window.MarketOpportunities = (() => {
                 tag('rank-view','rank',t('Rankings','排行'),'',pressed(!showSignals)) +
                 tag('rank-view','signals',t('Market breadth & signals','市场广度与信号'),'',pressed(showSignals)) + '</div>';
         }
-        const sideName = side => side==='long' ? t('Oversold','超卖') : side==='short' ? t('Overbought','超买') : t('All','全部');
+        const sideName = side => side==='long' ? t('Oversold','超卖') : side==='short' ? t('Overbought','超买') :
+            side==='neutral' ? t('Neutral','中性') : t('All','全部');
         function cloudControls(universe) {
-            const tabs = ['all','long','short'].map(k => {
+            const tabs = sides.map(k => {
                 const unavailable = k !== 'all' && !haveAdr;
                 const n = k === 'all' ? universe.length :
                     unavailable ? '—' : universe.filter(r => r.reading?.side === k).length;
@@ -1056,17 +1060,20 @@ window.MarketOpportunities = (() => {
                 return controls + '<div id="rank-status" class="rank-status" role="status">' + message +
                     (failed ? tag('retry','','↻ '+t('Retry','重试'),'retry') : '') + '</div>';
             }
+            const description = cloudSide === 'neutral' ? t('Neutral · −3× < ADR multiple < +3×','中性 · −3× < ADR 倍数 < +3×') :
+                cloudSide === 'long' ? t('Oversold · ADR multiple ≤ −3×','超卖 · ADR 倍数 ≤ −3×') :
+                cloudSide === 'short' ? t('Overbought · ADR multiple ≥ +3×','超买 · ADR 倍数 ≥ +3×') :
+                t('Oversold ≤ −3× · Neutral in between · Overbought ≥ +3×','超卖 ≤ −3× · 两者之间为中性 · 超买 ≥ +3×');
             if (indicatorDate) {
+                const count = universe.filter(r => r.reading).length;
                 return controls + '<div class="adr-hint">' + date(indicatorDate) + ' · ' +
-                    t('ADR% at chart capture', '快照时的 ADR% 倍数') + (modelOrder === 'adr' ? '<br>' + t('Ranked by absolute multiple', '按倍数的绝对值排名') : '') + '</div>';
+                    t(count + '/' + universe.length + ' with ADR readings', count + '/' + universe.length + ' 只证券有 ADR 读数') +
+                    '<br>' + esc(description) + '</div>';
             }
-            const description = cloudSide==='long' ? t('Below the 50-day EMA','收盘价低于50日EMA的全部股票') :
-                cloudSide==='short' ? t('Above the 50-day EMA','收盘价高于50日EMA的全部股票') :
-                t('Blue below EMA50 · Red above EMA50','蓝色低于50日EMA · 红色高于50日EMA');
             const hits = stocks.filter(x=>x.reading?.inCloud).length;
             const note = t('Solid badges mark closes at or past the 7× edge','深色标签表示收盘价触及或越过7倍云带边界');
             return controls +
-                '<div class="adr-hint">' + t('Morning scan','早盘扫描') + ' · ' + date(data.date) + ' · ' + description +
+                '<div class="adr-hint">' + t('Morning scan','早盘扫描') + ' · ' + date(data.date) + ' · ' + esc(description) +
                 '<br>' + note + ' (' + hits + ')</div>';
         }
         function byCloudRank(a,b) {
@@ -1076,25 +1083,22 @@ window.MarketOpportunities = (() => {
         function adrBadge(x, detail=false) {
             if (!haveAdr) return '';
             if (!x.reading) return detail ? '' : '<span class="adr-value dim">—</span>';
-            const {multiple,side,date:asOf,inCloud} = x.reading;
+            const {multiple,side,signed,date:asOf,inCloud} = x.reading;
             const stamp = indicatorDate ? new Date(x.reading.at).toLocaleString(t('en-US','zh-CN'), {
                 timeZone:'America/Toronto', month:'short', day:'numeric', hour:'numeric', minute:'2-digit'
             }) + t(' ET',' 美东时间') : date(asOf) + t(' close','收盘');
             const neutral = side==='neutral';
-            const sign = side === 'long' ? '−' : side === 'short' ? '+' : '';
-            const amount = indicatorDate ? sign + multiple.toFixed(2) + '×' :
-                neutral ? t('Neutral','中性') : multiple<0.005 ? '&lt;0.01×' : multiple.toFixed(2)+'×';
+            const sign = signed < 0 ? '−' : signed > 0 ? '+' : '';
+            const amount = sign + (multiple > 0 && multiple < 0.005 ? '&lt;0.01' : multiple.toFixed(2)) + '×';
             const variant = neutral ? 'flat' : side==='long' ? 'below' : 'above';
-            const title = indicatorDate ? t('Signed ADR% multiple','带正负号的 ADR% 倍数') + ' · ' +
-                amount + ' · ' + stamp :
-                (neutral ? t('Close at the 50-day EMA','收盘价等于50日EMA') :
-                sideName(side) + ' · ' + t('Absolute % from EMA50 divided by ADR%','偏离50日EMA的百分比绝对值除以ADR%')) +
+            const title = sideName(side) + ' · ' + t('Signed ADR% multiple','带正负号的 ADR% 倍数') +
+                ' · ' + amount.replace('&lt;', '<') +
                 (inCloud ? ' · ' + (side==='long' ? t('At or below the mirrored blue 7× edge','触及或低于蓝色镜像7倍线') :
                     t('At or above the red 7× edge','触及或高于红色7倍线')) : '') + ' · ' + stamp;
             const value = '<span class="adr-value '+variant+'" title="'+esc(title)+'">' + amount + '</span>';
             const hitClass = inCloud ? ' in-cloud' : '';
-            if (detail) return '<span class="adr-detail'+hitClass+'">' + value + '<small>' + (neutral ? '' : sideName(side)+' · ') + stamp + '</small></span>';
-            return '<span class="adr-cell'+hitClass+'">' + value + (neutral ? '' : '<small>' + sideName(side) + '</small>') + '</span>';
+            if (detail) return '<span class="adr-detail'+hitClass+'">' + value + '<small>' + sideName(side)+' · ' + stamp + '</small></span>';
+            return '<span class="adr-cell'+hitClass+'">' + value + '<small>' + sideName(side) + '</small>' + '</span>';
         }
         function modelScreen() {
             const {quarters, horizon, matches, companies} = options;
@@ -1128,10 +1132,7 @@ window.MarketOpportunities = (() => {
             }
             const chartPanel = () => {
             if (!x) return '<section class="panel model-panel adr-empty" role="status"><h2>' +
-                (cloudSide==='short' ? t('No overbought stocks','暂无超买股票') : t('No oversold stocks','暂无超卖股票')) +
-                '</h2><p>' + (indicatorDate ? t('No matching indicator readings.', '没有符合条件的指标读数。') :
-                    cloudSide==='short' ? t('No stocks in this list closed above the 50-day EMA.','当前列表中没有收盘价高于50日EMA的股票。') :
-                    t('No stocks in this list closed below the 50-day EMA.','当前列表中没有收盘价低于50日EMA的股票。')) + '</p></section>';
+                sideName(cloudSide) + '</h2><p>' + t('No matching indicator readings.', '没有符合条件的指标读数。') + '</p></section>';
             const peak = Math.max(0, ...quarters.map((_,i) => price(x,i)));
             const bars = quarters.map((q,i) => {
                 const v = price(x,i);
@@ -1146,7 +1147,7 @@ window.MarketOpportunities = (() => {
             return '<section id="spotlight" class="panel model-panel">' + stockNav() +
                 '<div class="row charthead">' + logo(x) + '<div class="grow">' + title +
                 '<div class="symbol">' + ticker(x) + ' · ' + esc(x.unit) + '</div></div>' + adrBadge(x,true) + star(x) + '</div>' +
-                '<p class="model-description">' + esc(x.description) + '</p>' +
+                (x.description ? '<p class="model-description">' + esc(x.description) + '</p>' : '') +
                 withSnapshot(x, '<div class="spread model-quote"><div><small>' + quarter(quarters[index]) + t(' target','目标价') +
                 '</small><div class="titleName" aria-live="polite">' + amount(x,index) + ' <small>' + esc(x.unit) +
                 '</small></div></div>' + modes() + '</div>' +
@@ -1162,7 +1163,7 @@ window.MarketOpportunities = (() => {
                 tag('stock', r.ticker, logo(r,true) + '<span class="model-company"><b>' + ticker(r) +
                     '</b><small>' + name(r) + '</small></span>' + adrBadge(r) + '<span>' + (number(r.base) ? r.base : '—') +
                     '</span><b>' + amount(r,active) + '<small>' + esc(r.unit) + '</small></b>' +
-                    (ranked ? '<span class="adr-rank">'+(i+1)+'</span>' : ''), 'model-open') +
+                    (ranked && r.reading ? '<span class="adr-rank">'+(i+1)+'</span>' : ''), 'model-open') +
                 star(r) + '</div>').join('');
             const order = [...(haveAdr ? [['adr',t('ADR% multiple ↓','ADR% 倍数 ↓')]] : []),
                 ['portfolio',t('Portfolio order','组合顺序')],['ticker',t('Ticker','股票代码')],
@@ -1440,7 +1441,7 @@ window.MarketOpportunities = (() => {
                     break;
                 }
                 case 'cloud-side': {
-                    if (!haveAdr || !['all','long','short'].includes(k) || (cloudSide===k && modelOrder==='adr')) break;
+                    if (!haveAdr || !sides.includes(k) || (cloudSide===k && modelOrder==='adr')) break;
                     cloudSide = k;
                     modelOrder = 'adr';
                     wanted = '';
@@ -1448,7 +1449,7 @@ window.MarketOpportunities = (() => {
                     const url = new URL(location.href);
                     url.searchParams.set('market','');
                     if (k==='all') url.searchParams.delete('side');
-                    else url.searchParams.set('side',k==='long'?'oversold':'overbought');
+                    else url.searchParams.set('side',k==='long'?'oversold':k==='short'?'overbought':'neutral');
                     history.replaceState(history.state,'',url);
                     root.querySelector('.model-rows').scrollTop = 0;
                     render();
