@@ -126,7 +126,7 @@
                     <span>${t('Upside','上涨空间')}<b class="${color(row.upside)}">${signed(row.upside)}</b></span></div>
                     <h3>${t('Weighted targets per share','每股加权目标价')} · USD${state.factor!==1?' × '+state.factor:''}</h3>
                     <div class="sp-quarters">${data.quarters.map((q,i)=>`<span class="${q===state.horizon?'sp-selected':''}">
-                        ${esc(quarter(q))}<b>$${money(result.targets[i]*state.factor)}</b></span>`).join('')}</div>
+                        ${esc(quarter(q))}<b>${Number.isFinite(result.targets[i])?'$'+money(result.targets[i]*state.factor):'—'}</b></span>`).join('')}</div>
                     <p class="sp-note">${t('Each model estimate covers four quarters starting with the quarter shown. Upside uses the research reference price.',
                         '每项模型估值均以所示季度为起点，覆盖连续四个季度。上涨空间按研究参考价计算。')}</p>`;
             }
@@ -158,7 +158,7 @@
                 const result=data.results[item.issuer];
                 const price=result?.reference;
                 // Standalone models already incorporate their probabilities. Apply only the visitor's selected multiple.
-                const target=result && i>=0 ? result.targets[i]*state.factor : NaN;
+                const target=Number.isFinite(result?.targets[i]) ? result.targets[i]*state.factor : NaN;
                 return {...item,ticker:item.issuer,name:translate(item,zh()),result,price,
                     logo:window.COMPANY_LOGOS?.[item.issuer]?.src,
                     target:money(target),upside:price>0 ? (target/price-1)*100 : NaN};
