@@ -13,7 +13,7 @@
             for (const [ticker, item] of Object.entries(feed?.results || {})) {
                 const old = models.get(ticker);
                 if (old && old.date > item.date) continue;
-                const targets = Object.fromEntries(feed.quarters.map((q,i) => [q, item.targets[i]]));
+                const targets = Object.fromEntries((item.quarters || feed.quarters).map((q,i) => [q, item.targets[i]]));
                 models.set(ticker, {...item, targets});
                 if (item.name && !info.has(ticker)) info.set(ticker, {name:item.name, cap:item.cap});
             }
@@ -41,7 +41,7 @@
         function indexResult(ticker) {
             const model = models.get(ticker);
             if (!model || (model.currency && model.currency !== 'USD')) return index.results[ticker];
-            return {...model, targets:index.quarters.map(q => model.targets[q] ?? null)};
+            return {...model, targets:(model.quarters || index.quarters).map(q => model.targets[q] ?? null)};
         }
         return {extend, indexResult};
     }

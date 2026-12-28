@@ -344,7 +344,7 @@ class Library:
         stamp = None
         if standalone:
             currency = standalone.get("currency", "USD")
-            q = self.global_quarters.get(ticker, self.quarters)
+            q = standalone.get("quarters") or self.global_quarters.get(ticker, self.quarters)
             targets = dict(zip(q,standalone["targets"],strict=True))
             stamp = standalone["date"]
         else:
@@ -389,6 +389,10 @@ class Library:
                      "数据中心提价有望带动营业利润增长，但建设支出和分红仍可能造成资金缺口。"),
         }
         case_versions = {"REGN":"a2f02ac8addf03e3","ABNB":"a839209cf471a7dc","HCA":"19baf42087973bbe","EQIX":"8a1c4b508d544a1c"}
+        if standalone and standalone.get("earningsMultiple") == 8:
+            notes += '<section><h2>' + pick("How we value the shares", "估值方法") + '</h2><p>' + pick(
+                "Each target uses 8× recurring diluted earnings per share for the quarter shown and the following three quarters. We weight each scenario by its probability. Losses reduce the weighted result. NM marks a scenario with zero or negative earnings.",
+                "每个季度的目标价按该季度及随后三个季度的经常性摊薄每股收益合计的 8 倍计算。各情景按概率加权，亏损会拉低加权收益。若某一情景的收益为零或负数，其估值标为 NM。") + '</p></section>'
         if case_versions.get(ticker) == version:
             notes += '<section><h2>'+pick("What to watch","关注重点")+'</h2><p>'+e(cases[ticker][zh])+'</p></section>'
         chart = ""

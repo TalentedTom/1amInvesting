@@ -125,7 +125,7 @@
                     <span>${esc(quarter(state.horizon))}<b>${row.target==='—'?'—':'$'+row.target}</b></span>
                     <span>${t('Upside','上涨空间')}<b class="${color(row.upside)}">${signed(row.upside)}</b></span></div>
                     <h3>${t('Weighted targets per share','每股加权目标价')} · USD${state.factor!==1?' × '+state.factor:''}</h3>
-                    <div class="sp-quarters">${data.quarters.map((q,i)=>`<span class="${q===state.horizon?'sp-selected':''}">
+                    <div class="sp-quarters">${(result.quarters || data.quarters).map((q,i)=>`<span class="${q===state.horizon?'sp-selected':''}">
                         ${esc(quarter(q))}<b>${Number.isFinite(result.targets[i])?'$'+money(result.targets[i]*state.factor):'—'}</b></span>`).join('')}</div>
                     <p class="sp-note">${t('Each model estimate covers four quarters starting with the quarter shown. Upside uses the research reference price.',
                         '每项模型估值均以所示季度为起点，覆盖连续四个季度。上涨空间按研究参考价计算。')}</p>`;
@@ -145,7 +145,6 @@
             if (state?.query!==next.query || state?.watchlistOnly!==next.watchlistOnly) page=0;
             state=next;
             const master=masterByIssuer(state.companies,state.nasdaq);
-            const i=data.quarters.indexOf(state.horizon);
             const universe=state.nasdaq ? nasdaqCompanies : companies;
             // The Nasdaq seed records retrieval time, not a trading session.
             const baseDate=state.nasdaq ? null : data.asOf;
@@ -156,6 +155,7 @@
                 const current=master.get(item.issuer);
                 if (current) return {...item,...current,master:true};
                 const result=window.ResearchRoster?.indexResult(item.issuer) ?? data.results[item.issuer];
+                const i=(result?.quarters || data.quarters).indexOf(state.horizon);
                 const price=result?.reference;
                 // Standalone models already incorporate their probabilities. Apply only the visitor's selected multiple.
                 const target=Number.isFinite(result?.targets[i]) ? result.targets[i]*state.factor : NaN;
