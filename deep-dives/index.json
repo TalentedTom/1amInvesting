@@ -469,6 +469,11 @@
     "version": "5ce5ba3022ebe1f3",
     "updated": "2026-12-22T23:58:00.851000+00:00"
   },
+  "AIZ": {
+    "format": "pdf",
+    "version": "584afacd0081e876",
+    "updated": "2026-12-28T06:24:34.418448+00:00"
+  },
   "AJG": {
     "format": "pdf",
     "version": "549d77167a21a644",
@@ -484,10 +489,25 @@
     "version": "3c229c8b579e0741",
     "updated": "2026-11-19T03:15:40.172000+00:00"
   },
+  "ALB": {
+    "format": "pdf",
+    "version": "dbc661ca8719239a",
+    "updated": "2026-12-28T10:31:17.066837+00:00"
+  },
+  "ALGN": {
+    "format": "pdf",
+    "version": "69dd4c539905e19a",
+    "updated": "2026-12-28T10:07:01.321196+00:00"
+  },
   "ALL": {
     "format": "pdf",
     "version": "b75f3b6fdd4c4719",
     "updated": "2026-12-27T03:56:12.602262+00:00"
+  },
+  "ALLE": {
+    "format": "pdf",
+    "version": "710de896713b6864",
+    "updated": "2026-12-28T06:06:10.989019+00:00"
   },
   "ALRIB": {
     "format": "pdf",
@@ -559,6 +579,16 @@
     "version": "242ffae41842d9cc",
     "updated": "2026-12-26T23:33:47.594007+00:00"
   },
+  "AOS": {
+    "format": "pdf",
+    "version": "440d68d8a54dc114",
+    "updated": "2026-12-28T11:09:18.656631+00:00"
+  },
+  "APA": {
+    "format": "pdf",
+    "version": "450881f723339c15",
+    "updated": "2026-12-28T07:12:12.669666+00:00"
+  },
   "APD": {
     "format": "pdf",
     "version": "2c951e2cf1034b8a",
@@ -583,6 +613,11 @@
     "format": "pdf",
     "version": "665e64f303d68046",
     "updated": "2026-12-23T21:55:43.207681+00:00"
+  },
+  "APTV": {
+    "format": "pdf",
+    "version": "d7b937130c0ceeda",
+    "updated": "2026-12-28T11:11:39.130444+00:00"
   },
   "ARES": {
     "format": "pdf",
@@ -624,6 +659,11 @@
     "version": "e5493be79801e695",
     "updated": "2026-12-20T08:04:14.948000+00:00"
   },
+  "AVY": {
+    "format": "pdf",
+    "version": "27e49b10095aa47c",
+    "updated": "2026-12-28T07:56:38.698297+00:00"
+  },
   "AWK": {
     "format": "pdf",
     "version": "f1376e0e0f533cac",
@@ -664,6 +704,16 @@
     "version": "0399b23c38d299ad",
     "updated": "2026-12-23T08:45:17.250505+00:00"
   },
+  "BALL": {
+    "format": "pdf",
+    "version": "f63fd6bad21487fe",
+    "updated": "2026-12-28T04:58:03.942634+00:00"
+  },
+  "BAX": {
+    "format": "pdf",
+    "version": "dc62d768750c800f",
+    "updated": "2026-12-28T07:09:38.264726+00:00"
+  },
   "BBY": {
     "format": "pdf",
     "version": "878cd25729a41044",
@@ -679,10 +729,25 @@
     "version": "52442e3d734ad01a",
     "updated": "2026-11-19T03:03:22.849000+00:00"
   },
+  "BEN": {
+    "format": "pdf",
+    "version": "94795f62e964932c",
+    "updated": "2026-12-28T05:35:24.782128+00:00"
+  },
   "BESI.AS": {
     "format": "pdf",
     "version": "7bd646c12c441cd4",
     "updated": "2026-12-22T23:58:04.534000+00:00"
+  },
+  "BF.B": {
+    "format": "pdf",
+    "version": "c4db5e41285c5725",
+    "updated": "2026-12-28T08:44:16.826174+00:00"
+  },
+  "BG": {
+    "format": "pdf",
+    "version": "00aab5fb295d503a",
+    "updated": "2026-12-28T04:40:06.383124+00:00"
   },
   "BIIB": {
     "format": "pdf",
@@ -749,6 +814,11 @@
     "version": "2340805a787559b8",
     "updated": "2026-12-23T23:55:26.389017+00:00"
   },
+  "BXP": {
+    "format": "pdf",
+    "version": "64a1560fdd1ee0c9",
+    "updated": "2026-12-28T09:26:04.772386+00:00"
+  },
   "C": {
     "format": "pdf",
     "version": "3ae4a321fb7ef6aa",
@@ -799,6 +869,11 @@
     "version": "993a71fcbc447022",
     "updated": "2026-11-18T08:29:44.641000+00:00"
   },
+  "CCEP": {
+    "format": "pdf",
+    "version": "044169fe42481be5",
+    "updated": "2026-12-28T11:34:26.197459+00:00"
+  },
   "CCI": {
     "format": "pdf",
     "version": "8443fcec068fc690",
@@ -824,6 +899,11 @@
     "version": "0117a8d28f675fcb",
     "updated": "2026-12-26T11:27:35.020151+00:00"
   },
+  "CF": {
+    "format": "pdf",
+    "version": "cb48a8720d717b54",
+    "updated": "2026-12-28T05:16:00.422431+00:00"
+  },
   "CFG": {
     "format": "pdf",
     "version": "21c0e8dac2eda832",
@@ -838,6 +918,11 @@
     "format": "pdf",
     "version": "5f3e5ea5bb7c7c86",
     "updated": "2026-12-27T20:07:30.865563+00:00"
+  },
+  "CHRW": {
+    "format": "pdf",
+    "version": "c4f61314b62cf82a",
+    "updated": "2026-12-28T04:40:40.241155+00:00"
   },
   "CHTR": {
     "format": "pdf",
@@ -868,6 +953,11 @@
     "format": "pdf",
     "version": "65e59f3d7b9e5798",
     "updated": "2026-12-16T18:14:12.918000+00:00"
+  },
+  "CLX": {
+    "format": "pdf",
+    "version": "f0fe4be9392695bb",
+    "updated": "2026-12-28T08:21:15.895571+00:00"
   },
   "CMCSA": {
     "format": "pdf",
@@ -919,6 +1009,11 @@
     "version": "350ef8979b053c8d",
     "updated": "2026-12-27T20:09:38.311757+00:00"
   },
+  "COO": {
+    "format": "pdf",
+    "version": "d9977aa20bf5686a",
+    "updated": "2026-12-28T09:27:21.578908+00:00"
+  },
   "COP": {
     "format": "pdf",
     "version": "f3938010c26e621a",
@@ -944,6 +1039,11 @@
     "version": "ce5be74904af95de",
     "updated": "2026-12-27T17:25:55.388119+00:00"
   },
+  "CPT": {
+    "format": "pdf",
+    "version": "9c5252996a68f703",
+    "updated": "2026-12-28T10:09:05.545646+00:00"
+  },
   "CRDO": {
     "format": "pdf",
     "version": "9cd6a3236354466d",
@@ -953,6 +1053,11 @@
     "format": "pdf",
     "version": "2af6b3a517cd0666",
     "updated": "2026-12-27T06:44:25.875897+00:00"
+  },
+  "CRL": {
+    "format": "pdf",
+    "version": "0e123d26b02e4a43",
+    "updated": "2026-12-28T04:58:05.251554+00:00"
   },
   "CRM": {
     "format": "pdf",
@@ -973,6 +1078,11 @@
     "format": "pdf",
     "version": "3bb609d45c589d3e",
     "updated": "2026-12-03T22:49:51.176000+00:00"
+  },
+  "CSGP": {
+    "format": "pdf",
+    "version": "9adb38d326c83977",
+    "updated": "2026-12-28T08:00:52.376361+00:00"
   },
   "CSX": {
     "format": "pdf",
@@ -1034,6 +1144,11 @@
     "version": "9fe3e875f28e0f0e",
     "updated": "2026-12-23T21:12:31.540342+00:00"
   },
+  "DECK": {
+    "format": "pdf",
+    "version": "c6cfbbb4d8671dc8",
+    "updated": "2026-12-28T10:29:28.971826+00:00"
+  },
   "DELL": {
     "format": "pdf",
     "version": "150067e19af6517b",
@@ -1074,6 +1189,11 @@
     "version": "f1cef4f732a0f39a",
     "updated": "2026-12-27T18:38:35.835863+00:00"
   },
+  "DOC": {
+    "format": "pdf",
+    "version": "b5823dbd232b0997",
+    "updated": "2026-12-28T06:43:38.009389+00:00"
+  },
   "DOV": {
     "format": "pdf",
     "version": "cd767b9537112db8",
@@ -1083,6 +1203,11 @@
     "format": "pdf",
     "version": "7c1c72117e80978e",
     "updated": "2026-12-28T03:21:24.646276+00:00"
+  },
+  "DPZ": {
+    "format": "pdf",
+    "version": "80d4ed180cb94a73",
+    "updated": "2026-12-28T09:05:43.966077+00:00"
   },
   "DRI": {
     "format": "pdf",
@@ -1098,6 +1223,11 @@
     "format": "pdf",
     "version": "e5cd290a26b7fe3e",
     "updated": "2026-12-26T11:07:17.650852+00:00"
+  },
+  "DVA": {
+    "format": "pdf",
+    "version": "4cd9a056f0292126",
+    "updated": "2026-12-28T10:07:24.299500+00:00"
   },
   "DVN": {
     "format": "pdf",
@@ -1133,6 +1263,11 @@
     "format": "pdf",
     "version": "8f4082e98a483979",
     "updated": "2026-12-27T23:11:44.027668+00:00"
+  },
+  "EG": {
+    "format": "pdf",
+    "version": "d141584c44a0c389",
+    "updated": "2026-12-28T06:48:31.727206+00:00"
   },
   "EIX": {
     "format": "pdf",
@@ -1183,6 +1318,11 @@
     "format": "pdf",
     "version": "6cd2dac3831fdcaf",
     "updated": "2026-12-27T16:46:18.386663+00:00"
+  },
+  "ERIE": {
+    "format": "pdf",
+    "version": "f92490f0d42cb3c9",
+    "updated": "2026-12-28T07:58:59.294671+00:00"
   },
   "EROC": {
     "format": "pdf",
@@ -1269,6 +1409,11 @@
     "version": "2ab9d2f4132abf81",
     "updated": "2026-12-26T22:04:27.892683+00:00"
   },
+  "FDS": {
+    "format": "pdf",
+    "version": "8be7a5e5f4278dda",
+    "updated": "2026-12-28T09:47:06.754368+00:00"
+  },
   "FDX": {
     "format": "pdf",
     "version": "630d1fdd7a52ad7a",
@@ -1284,6 +1429,11 @@
     "version": "711f5536e67bed49",
     "updated": "2026-12-27T19:48:48.388050+00:00"
   },
+  "FER": {
+    "format": "pdf",
+    "version": "2d645dda7b7cc5de",
+    "updated": "2026-12-28T11:37:15.823326+00:00"
+  },
   "FERG": {
     "format": "pdf",
     "version": "b68c1a56697b3587",
@@ -1293,6 +1443,16 @@
     "format": "pdf",
     "version": "0e9a6c10bc1f04c4",
     "updated": "2026-12-03T22:46:55.501791+00:00"
+  },
+  "FICO": {
+    "format": "pdf",
+    "version": "8e447fe5154d4d9d",
+    "updated": "2026-12-28T07:34:32.134260+00:00"
+  },
+  "FIS": {
+    "format": "pdf",
+    "version": "8579c4dcdbe62ad4",
+    "updated": "2026-12-28T08:21:43.424440+00:00"
   },
   "FISV": {
     "format": "pdf",
@@ -1339,6 +1499,11 @@
     "version": "7a53c800f3d31240",
     "updated": "2026-12-27T11:46:48.628843+00:00"
   },
+  "FRT": {
+    "format": "pdf",
+    "version": "c1cdbdf0df0bc94e",
+    "updated": "2026-12-28T10:50:35.514868+00:00"
+  },
   "FSLR": {
     "format": "pdf",
     "version": "8cb30312d4899682",
@@ -1363,6 +1528,11 @@
     "format": "pdf",
     "version": "ca0d20709c3dfa86",
     "updated": "2026-12-26T08:11:52.325248+00:00"
+  },
+  "GDDY": {
+    "format": "pdf",
+    "version": "388574bdb469fc1d",
+    "updated": "2026-12-28T09:05:48.518708+00:00"
   },
   "GE": {
     "format": "pdf",
@@ -1394,6 +1564,16 @@
     "version": "3a2ed164f2454b57",
     "updated": "2026-12-23T12:34:04.379158+00:00"
   },
+  "GIS": {
+    "format": "pdf",
+    "version": "e9effa187160ddd1",
+    "updated": "2026-12-28T05:17:14.840601+00:00"
+  },
+  "GL": {
+    "format": "pdf",
+    "version": "adbd79a523d42223",
+    "updated": "2026-12-28T09:49:12.190658+00:00"
+  },
   "GLW": {
     "format": "pdf",
     "version": "04d34e2043c7bfa1",
@@ -1404,10 +1584,20 @@
     "version": "0e89b1bdc1fe52ce",
     "updated": "2026-12-26T21:39:47.455099+00:00"
   },
+  "GNRC": {
+    "format": "pdf",
+    "version": "0cca25fb6a0d6990",
+    "updated": "2026-12-28T07:34:06.538763+00:00"
+  },
   "GOOGL": {
     "format": "pdf",
     "version": "e31fafbe055acdb3",
     "updated": "2026-11-18T03:47:07.503000+00:00"
+  },
+  "GPC": {
+    "format": "pdf",
+    "version": "ca15a6aa58b5a7ab",
+    "updated": "2026-12-28T05:15:54.387588+00:00"
   },
   "GPN": {
     "format": "pdf",
@@ -1434,6 +1624,11 @@
     "version": "2d6c0f2f41b4d9d9",
     "updated": "2026-12-27T20:29:50.207124+00:00"
   },
+  "HAS": {
+    "format": "pdf",
+    "version": "8b72047b15ad73f6",
+    "updated": "2026-12-28T06:05:19.993822+00:00"
+  },
   "HBAN": {
     "format": "pdf",
     "version": "d67835c7b3f9a272",
@@ -1453,6 +1648,11 @@
     "format": "pdf",
     "version": "cfcb705f53c97b21",
     "updated": "2026-12-27T14:32:03.550370+00:00"
+  },
+  "HII": {
+    "format": "pdf",
+    "version": "a0fe768ef7af2ab4",
+    "updated": "2026-12-28T08:38:48.210965+00:00"
   },
   "HLT": {
     "format": "pdf",
@@ -1488,6 +1688,21 @@
     "format": "pdf",
     "version": "851240459f68b614",
     "updated": "2026-12-20T06:06:14.744000+00:00"
+  },
+  "HRL": {
+    "format": "pdf",
+    "version": "411fae53cc29b431",
+    "updated": "2026-12-28T10:12:14.123864+00:00"
+  },
+  "HSIC": {
+    "format": "pdf",
+    "version": "9e79102018c8fdc0",
+    "updated": "2026-12-28T10:50:28.633784+00:00"
+  },
+  "HST": {
+    "format": "pdf",
+    "version": "00ebaa74f8eac3e6",
+    "updated": "2026-12-28T04:59:38.156847+00:00"
   },
   "HSY": {
     "format": "pdf",
@@ -1529,6 +1744,11 @@
     "version": "fee42e6705821d1e",
     "updated": "2026-12-27T06:43:21.847767+00:00"
   },
+  "IEX": {
+    "format": "pdf",
+    "version": "b7ef0b3c3fc245d6",
+    "updated": "2026-12-28T04:40:31.122072+00:00"
+  },
   "IFF": {
     "format": "pdf",
     "version": "08c42fda1209cb9b",
@@ -1553,6 +1773,16 @@
     "format": "pdf",
     "version": "9ef6c4febbe5f7df",
     "updated": "2026-12-26T21:39:33.930158+00:00"
+  },
+  "INVH": {
+    "format": "pdf",
+    "version": "5dd7799790b380d4",
+    "updated": "2026-12-28T05:37:30.034082+00:00"
+  },
+  "IP": {
+    "format": "pdf",
+    "version": "ec31b6f0a2108663",
+    "updated": "2026-12-28T05:39:06.698902+00:00"
   },
   "IQE.L": {
     "format": "pdf",
@@ -1584,10 +1814,25 @@
     "version": "601f17bb1933a2f8",
     "updated": "2026-12-23T23:16:57.710960+00:00"
   },
+  "IT": {
+    "format": "pdf",
+    "version": "cfd2591b3cb741aa",
+    "updated": "2026-12-28T09:26:36.062876+00:00"
+  },
   "ITW": {
     "format": "pdf",
     "version": "d635d035d3fe0277",
     "updated": "2026-12-26T20:46:04.697934+00:00"
+  },
+  "IVZ": {
+    "format": "pdf",
+    "version": "0a6b317c4b8ced89",
+    "updated": "2026-12-28T08:44:10.493441+00:00"
+  },
+  "J": {
+    "format": "pdf",
+    "version": "dfdf4cf68a2d6ba4",
+    "updated": "2026-12-28T04:40:52.063226+00:00"
   },
   "JBHT": {
     "format": "pdf",
@@ -1603,6 +1848,11 @@
     "format": "pdf",
     "version": "8b52b7db32c8ff29",
     "updated": "2026-12-26T18:06:10.997160+00:00"
+  },
+  "JKHY": {
+    "format": "pdf",
+    "version": "1250a8a16747c5a0",
+    "updated": "2026-12-28T09:46:26.552103+00:00"
   },
   "JNJ": {
     "format": "pdf",
@@ -1628,6 +1878,11 @@
     "format": "pdf",
     "version": "8f855ddc38d8fb1c",
     "updated": "2026-12-27T18:13:30.848518+00:00"
+  },
+  "KIM": {
+    "format": "pdf",
+    "version": "409431a974b92f01",
+    "updated": "2026-12-28T04:57:38.205020+00:00"
   },
   "KKR": {
     "format": "pdf",
@@ -1664,6 +1919,16 @@
     "version": "fc7de50cdc84e335",
     "updated": "2026-12-27T22:16:10.224111+00:00"
   },
+  "LDOS": {
+    "format": "pdf",
+    "version": "a8c9d3a908ce59bd",
+    "updated": "2026-12-28T04:21:59.423011+00:00"
+  },
+  "LEN": {
+    "format": "pdf",
+    "version": "98822c48965ebf06",
+    "updated": "2026-12-28T06:24:29.189547+00:00"
+  },
   "LH": {
     "format": "pdf",
     "version": "3122e8b6b37e22f0",
@@ -1673,6 +1938,11 @@
     "format": "pdf",
     "version": "41605fa6dcbe10a1",
     "updated": "2026-12-27T08:04:26.183986+00:00"
+  },
+  "LII": {
+    "format": "pdf",
+    "version": "9d8a96a5e333a9c4",
+    "updated": "2026-12-28T09:01:55.863795+00:00"
   },
   "LIN": {
     "format": "pdf",
@@ -1714,6 +1984,11 @@
     "version": "2a8cf18ba8eb0f38",
     "updated": "2026-12-18T01:49:08.709000+00:00"
   },
+  "LULU": {
+    "format": "pdf",
+    "version": "1378d7802cfc8011",
+    "updated": "2026-12-28T10:31:40.838785+00:00"
+  },
   "LUV": {
     "format": "pdf",
     "version": "7a520979fe5d8aa0",
@@ -1728,6 +2003,11 @@
     "format": "pdf",
     "version": "a3fa44f76cab92d9",
     "updated": "2026-11-27T02:10:14.820000+00:00"
+  },
+  "LYB": {
+    "format": "pdf",
+    "version": "4f5da1297a18bbff",
+    "updated": "2026-12-28T05:39:34.975969+00:00"
   },
   "LYV": {
     "format": "pdf",
@@ -1744,10 +2024,20 @@
     "version": "9a6ed7ff8ae1dfa1",
     "updated": "2026-12-23T07:20:16.355050+00:00"
   },
+  "MAA": {
+    "format": "pdf",
+    "version": "92e39efdcf7138b3",
+    "updated": "2026-12-28T06:46:39.174096+00:00"
+  },
   "MAR": {
     "format": "pdf",
     "version": "114db1ac1ead0433",
     "updated": "2026-12-26T07:30:14.626906+00:00"
+  },
+  "MAS": {
+    "format": "pdf",
+    "version": "1675212c408d5898",
+    "updated": "2026-12-28T06:23:51.997979+00:00"
   },
   "MCD": {
     "format": "pdf",
@@ -1769,6 +2059,11 @@
     "version": "fa6ee4f67856fea2",
     "updated": "2026-12-26T18:44:26.720483+00:00"
   },
+  "MDLN": {
+    "format": "pdf",
+    "version": "8d276d1981466163",
+    "updated": "2026-12-28T11:35:12.323878+00:00"
+  },
   "MDLZ": {
     "format": "pdf",
     "version": "b02685a4f40d2f74",
@@ -1778,6 +2073,11 @@
     "format": "pdf",
     "version": "4e7bc56f91d94e21",
     "updated": "2026-12-26T04:20:08.739448+00:00"
+  },
+  "MELI": {
+    "format": "pdf",
+    "version": "9b608fb209b6698d",
+    "updated": "2026-12-28T11:36:45.685560+00:00"
   },
   "MET": {
     "format": "pdf",
@@ -1789,10 +2089,20 @@
     "version": "a38091a191807872",
     "updated": "2026-11-14T07:30:55.388000+00:00"
   },
+  "MGM": {
+    "format": "pdf",
+    "version": "d31212480c3ff543",
+    "updated": "2026-12-28T10:52:45.126961+00:00"
+  },
   "MITK": {
     "format": "pdf",
     "version": "318ca2c3007a289d",
     "updated": "2026-12-15T19:58:33.426000+00:00"
+  },
+  "MKC": {
+    "format": "pdf",
+    "version": "cf1f5edc97f9ba8d",
+    "updated": "2026-12-28T08:40:32.299602+00:00"
   },
   "MLM": {
     "format": "pdf",
@@ -1864,6 +2174,11 @@
     "version": "b2b64fed5467010d",
     "updated": "2026-12-26T14:14:25.067872+00:00"
   },
+  "MSTR": {
+    "format": "pdf",
+    "version": "3beebfdc988dc063",
+    "updated": "2026-12-28T11:58:49.160563+00:00"
+  },
   "MTB": {
     "format": "pdf",
     "version": "3e0d8d1ea1cdf411",
@@ -1888,6 +2203,11 @@
     "format": "pdf",
     "version": "9e1c59eccf689a8e",
     "updated": "2026-12-13T04:17:29.886000+00:00"
+  },
+  "NCLH": {
+    "format": "pdf",
+    "version": "c0f9eec9cf9d7aec",
+    "updated": "2026-12-28T10:50:28.621879+00:00"
   },
   "NDAQ": {
     "format": "pdf",
@@ -1974,10 +2294,20 @@
     "version": "fcdfa0b7f6b87270",
     "updated": "2026-12-18T01:11:12.861000+00:00"
   },
+  "NVR": {
+    "format": "pdf",
+    "version": "a4cfd05dd4958164",
+    "updated": "2026-12-28T08:19:07.128027+00:00"
+  },
   "NVTS": {
     "format": "pdf",
     "version": "731abb32b539d1da",
     "updated": "2026-11-26T19:34:33.010000+00:00"
+  },
+  "NWSA": {
+    "format": "pdf",
+    "version": "fb99ee1c5f9c5902",
+    "updated": "2026-12-28T06:45:39.961780+00:00"
   },
   "NXPI": {
     "format": "pdf",
@@ -2069,6 +2399,11 @@
     "version": "0779b0480e3abff6",
     "updated": "2026-12-27T15:39:01.545716+00:00"
   },
+  "PDD": {
+    "format": "pdf",
+    "version": "1e1b8fa44b5fc790",
+    "updated": "2026-12-28T11:12:42.640366+00:00"
+  },
   "PEG": {
     "format": "pdf",
     "version": "a4de53ed7146b5b6",
@@ -2149,6 +2484,21 @@
     "version": "a2f9dae4fcc44b1b",
     "updated": "2026-10-23T08:56:57.386000+00:00"
   },
+  "PNR": {
+    "format": "pdf",
+    "version": "c38b6f75b2ea9cbd",
+    "updated": "2026-12-28T09:48:21.787100+00:00"
+  },
+  "PNW": {
+    "format": "pdf",
+    "version": "d487fd7c8ff2c143",
+    "updated": "2026-12-28T09:01:26.611504+00:00"
+  },
+  "PODD": {
+    "format": "pdf",
+    "version": "29be42c52cb50b71",
+    "updated": "2026-12-28T10:32:38.397855+00:00"
+  },
   "POET": {
     "format": "pdf",
     "version": "d20eef366cdbc5e5",
@@ -2213,6 +2563,11 @@
     "format": "pdf",
     "version": "0c965d262680f68b",
     "updated": "2026-11-01T18:03:24.494000+00:00"
+  },
+  "REG": {
+    "format": "pdf",
+    "version": "93bb6e56ae7d6a98",
+    "updated": "2026-12-28T07:36:21.949989+00:00"
   },
   "REGN": {
     "format": "pdf",
@@ -2289,6 +2644,11 @@
     "version": "cc543b22ca4e6c2c",
     "updated": "2026-12-23T09:12:52.088423+00:00"
   },
+  "RVTY": {
+    "format": "pdf",
+    "version": "4b91a1015431ce99",
+    "updated": "2026-12-28T04:20:22.495687+00:00"
+  },
   "SBAC": {
     "format": "pdf",
     "version": "aaa4d3da2b52e464",
@@ -2339,6 +2699,11 @@
     "version": "df6100ef1a8d1536",
     "updated": "2026-12-22T21:37:49.931000+00:00"
   },
+  "SJM": {
+    "format": "pdf",
+    "version": "0bea9b1291d64621",
+    "updated": "2026-12-28T07:32:56.252179+00:00"
+  },
   "SKHY": {
     "format": "pdf",
     "version": "14845ad0a8484732",
@@ -2354,6 +2719,11 @@
     "version": "fd50123be248fe5e",
     "updated": "2026-12-27T00:38:59.353059+00:00"
   },
+  "SMCI": {
+    "format": "pdf",
+    "version": "9c615114634c202a",
+    "updated": "2026-12-28T04:22:30.956339+00:00"
+  },
   "SMTC": {
     "format": "pdf",
     "version": "65b89fd339331f73",
@@ -2363,6 +2733,11 @@
     "format": "pdf",
     "version": "4becd9bd933edd8c",
     "updated": "2026-12-27T15:15:18.591507+00:00"
+  },
+  "SNA": {
+    "format": "pdf",
+    "version": "6829412086fa1c3b",
+    "updated": "2026-12-28T04:20:16.502677+00:00"
   },
   "SNDK": {
     "format": "pdf",
@@ -2383,6 +2758,11 @@
     "format": "pdf",
     "version": "2277405f6e489ff6",
     "updated": "2026-12-22T23:57:59.103000+00:00"
+  },
+  "SOLV": {
+    "format": "pdf",
+    "version": "ce725402d556cad7",
+    "updated": "2026-12-28T06:04:42.023249+00:00"
   },
   "SPCX": {
     "format": "pdf",
@@ -2438,6 +2818,11 @@
     "format": "pdf",
     "version": "49600f569a4434cb",
     "updated": "2026-12-27T23:13:45.320918+00:00"
+  },
+  "SWK": {
+    "format": "pdf",
+    "version": "fb909423ea168f0b",
+    "updated": "2026-12-28T06:25:38.619911+00:00"
   },
   "SWKS": {
     "format": "pdf",
@@ -2534,6 +2919,16 @@
     "version": "6537fc64867a3746",
     "updated": "2026-12-27T01:56:17.345922+00:00"
   },
+  "TRI": {
+    "format": "pdf",
+    "version": "f2cd4dfab3c9edf0",
+    "updated": "2026-12-28T11:59:25.544973+00:00"
+  },
+  "TRMB": {
+    "format": "pdf",
+    "version": "cf4f67f5d2f74d10",
+    "updated": "2026-12-28T07:58:54.174640+00:00"
+  },
   "TROW": {
     "format": "pdf",
     "version": "0f7a63a5d605bd3d",
@@ -2594,6 +2989,16 @@
     "version": "4cc1e0725ab7ba46",
     "updated": "2026-11-07T04:00:34.521000+00:00"
   },
+  "TXT": {
+    "format": "pdf",
+    "version": "a7552914b01a16a5",
+    "updated": "2026-12-28T07:09:36.073516+00:00"
+  },
+  "TYL": {
+    "format": "pdf",
+    "version": "cdf3e9665a813d1f",
+    "updated": "2026-12-28T05:17:04.080041+00:00"
+  },
   "UAL": {
     "format": "pdf",
     "version": "0db88fecd67ac52e",
@@ -2603,6 +3008,16 @@
     "format": "pdf",
     "version": "818b491203e98dc8",
     "updated": "2026-12-26T02:25:03.693952+00:00"
+  },
+  "UDR": {
+    "format": "pdf",
+    "version": "39a6879a6eb719e2",
+    "updated": "2026-12-28T08:19:11.638505+00:00"
+  },
+  "UHS": {
+    "format": "pdf",
+    "version": "b1947fe71c945147",
+    "updated": "2026-12-28T09:23:05.731005+00:00"
   },
   "ULTA": {
     "format": "pdf",
@@ -2799,6 +3214,16 @@
     "version": "03f2e8946be1684a",
     "updated": "2026-12-27T15:38:18.047535+00:00"
   },
+  "WY": {
+    "format": "pdf",
+    "version": "05701d152f771b02",
+    "updated": "2026-12-28T07:10:05.183826+00:00"
+  },
+  "WYNN": {
+    "format": "pdf",
+    "version": "952ed290d9572015",
+    "updated": "2026-12-28T11:13:27.897762+00:00"
+  },
   "XEL": {
     "format": "pdf",
     "version": "f42264186fa4f49f",
@@ -2833,6 +3258,11 @@
     "format": "pdf",
     "version": "6767ede5f527ef3c",
     "updated": "2026-12-27T23:35:55.397716+00:00"
+  },
+  "ZBRA": {
+    "format": "pdf",
+    "version": "d4e16b5707baac28",
+    "updated": "2026-12-28T06:04:41.168055+00:00"
   },
   "ZTS": {
     "format": "pdf",
