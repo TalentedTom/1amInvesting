@@ -1,5 +1,469 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "000333.SZ": [
+    "Makes home appliances, industrial robots and cooling systems.",
+    "生产家电、工业机器人和制冷设备。"
+  ],
+  "0386.HK": [
+    "Produces oil and gas and sells refined fuels and chemicals.",
+    "开采油气，并生产和销售成品油及化工产品。"
+  ],
+  "0728.HK": [
+    "Provides mobile, broadband and cloud services in China.",
+    "在中国提供移动通信、宽带和云服务。"
+  ],
+  "0883.HK": [
+    "Explores for and produces offshore oil and natural gas.",
+    "从事海上油气勘探与开采。"
+  ],
+  "0981.HK": [
+    "Manufactures chips for semiconductor designers.",
+    "为芯片设计企业提供晶圆代工服务。"
+  ],
+  "1088.HK": [
+    "Mines and transports coal and generates electricity.",
+    "从事煤炭开采、运输和发电业务。"
+  ],
+  "1120.SR": [
+    "Provides Islamic banking and financing in Saudi Arabia.",
+    "在沙特阿拉伯提供伊斯兰银行和融资服务。"
+  ],
+  "1211.HK": [
+    "Makes electric and plug-in hybrid vehicles, batteries and electronics.",
+    "生产纯电动汽车、插电式混合动力汽车、电池和电子产品。"
+  ],
+  "1299.HK": [
+    "Sells life and health insurance across Asia.",
+    "在亚洲各地提供人寿和健康保险。"
+  ],
+  "1658.HK": [
+    "Provides deposits and loans through a nationwide banking network in China.",
+    "通过覆盖全国的银行网络提供存贷款服务。"
+  ],
+  "1810.HK": [
+    "Makes smartphones, connected home devices and electric cars.",
+    "生产智能手机、智能家居设备和电动汽车。"
+  ],
+  "2308.TW": [
+    "Makes power supplies, cooling systems and industrial automation equipment.",
+    "生产电源、散热系统和工业自动化设备。"
+  ],
+  "2317.TW": [
+    "Assembles smartphones, servers and other electronics for global brands.",
+    "为全球品牌代工生产智能手机、服务器等电子产品。"
+  ],
+  "2628.HK": [
+    "Sells life, health and accident insurance in China.",
+    "在中国经营人寿、健康和意外伤害保险业务。"
+  ],
+  "300750.SZ": [
+    "Makes batteries for electric vehicles and energy storage.",
+    "生产动力电池和储能电池。"
+  ],
+  "3328.HK": [
+    "Provides retail and corporate banking and wealth management.",
+    "提供个人银行、企业银行和财富管理服务。"
+  ],
+  "4519.T": [
+    "Develops medicines for cancer, immune disorders and rare diseases.",
+    "研发治疗癌症、免疫系统疾病和罕见病的药物。"
+  ],
+  "600036.SH": [
+    "Provides banking and wealth management services in China.",
+    "在中国提供银行和财富管理服务。"
+  ],
+  "600900.SH": [
+    "Operates large hydroelectric power plants on the Yangtze River.",
+    "运营长江流域的大型水电站。"
+  ],
+  "601138.SH": [
+    "Manufactures servers, network equipment and electronic components.",
+    "生产服务器、网络设备和电子零部件。"
+  ],
+  "601318.SH": [
+    "Provides insurance, banking and investment services in China.",
+    "在中国经营保险、银行和投资业务。"
+  ],
+  "601899.SH": [
+    "Mines copper, gold and other metals worldwide.",
+    "在全球开采铜、金等金属矿产。"
+  ],
+  "601998.SH": [
+    "Provides loans, deposits and other banking services in China.",
+    "在中国提供存贷款等银行服务。"
+  ],
+  "603259.SH": [
+    "Provides drug discovery, development and manufacturing services.",
+    "为制药企业提供药物发现、研发和生产服务。"
+  ],
+  "6098.T": [
+    "Operates hiring platforms including Indeed and provides staffing services.",
+    "运营 Indeed 等招聘平台，并提供人力资源服务。"
+  ],
+  "6501.T": [
+    "Supplies power grids, rail systems and industrial software.",
+    "提供电网设备、轨道交通系统和工业软件。"
+  ],
+  "6758.T": [
+    "Operates gaming, music and film businesses and makes electronics and image sensors.",
+    "经营游戏、音乐和影视业务，并生产电子产品及图像传感器。"
+  ],
+  "6861.T": [
+    "Makes sensors, machine vision systems and measuring instruments for factories.",
+    "为工厂生产传感器、机器视觉系统和测量仪器。"
+  ],
+  "688256.SH": [
+    "Designs AI chips and software for computing systems.",
+    "研发人工智能芯片及配套软件。"
+  ],
+  "7011.T": [
+    "Builds turbines, aerospace equipment and industrial machinery.",
+    "制造涡轮机、航空航天设备和工业机械。"
+  ],
+  "8001.T": [
+    "Trades goods and invests in consumer, industrial and resource businesses.",
+    "从事商品贸易，并投资消费、工业和资源类企业。"
+  ],
+  "8031.T": [
+    "Trades commodities and invests in energy, mining and infrastructure.",
+    "从事大宗商品贸易，并投资能源、矿业和基础设施。"
+  ],
+  "8058.T": [
+    "Trades commodities and operates energy, industrial and consumer businesses.",
+    "从事大宗商品贸易，并经营能源、工业和消费品业务。"
+  ],
+  "8316.T": [
+    "Provides banking, securities and payment services.",
+    "提供银行、证券和支付服务。"
+  ],
+  "8411.T": [
+    "Offers banking, securities and asset management services.",
+    "提供银行、证券和资产管理服务。"
+  ],
+  "8766.T": [
+    "Provides property, casualty and life insurance worldwide.",
+    "在全球提供财产险、责任险和寿险。"
+  ],
+  "9432.T": [
+    "Provides telecommunications, data centre and IT services.",
+    "提供电信、数据中心和信息技术服务。"
+  ],
+  "9434.T": [
+    "Provides mobile, broadband and digital services in Japan.",
+    "在日本提供移动通信、宽带和数字服务。"
+  ],
+  "9983.T": [
+    "Sells apparel through Uniqlo, GU and other brands.",
+    "通过优衣库、极优等品牌销售服装。"
+  ],
+  "9984.T": [
+    "Invests in technology companies and owns a controlling stake in Arm.",
+    "投资科技企业，并持有 Arm 的控股权。"
+  ],
+  "ABI.BR": [
+    "Brews and distributes beer under brands including Budweiser and Corona.",
+    "生产和销售百威、科罗娜等品牌的啤酒。"
+  ],
+  "ADNOCGAS.AE": [
+    "Processes natural gas and supplies gas products to domestic and export markets.",
+    "加工天然气，并向国内外市场供应天然气产品。"
+  ],
+  "AEM": [
+    "Operates gold mines in Canada and other countries.",
+    "在加拿大等地开采黄金。"
+  ],
+  "AI.PA": [
+    "Supplies industrial and medical gases and related equipment.",
+    "供应工业气体、医用气体及相关设备。"
+  ],
+  "AMXB.MX": [
+    "Provides mobile and fixed-line telecommunications across Latin America and Europe.",
+    "在拉美和欧洲提供移动和固定通信服务。"
+  ],
+  "ANZ.AX": [
+    "Provides banking services to households and businesses in Australia and New Zealand.",
+    "在澳大利亚和新西兰为个人与企业提供银行服务。"
+  ],
+  "ARGX.BR": [
+    "Develops antibody therapies for autoimmune diseases.",
+    "研发治疗自身免疫性疾病的抗体药物。"
+  ],
+  "ATCO-A.ST": [
+    "Makes compressors, vacuum pumps and industrial tools.",
+    "生产压缩机、真空泵和工业工具。"
+  ],
+  "BA.L": [
+    "Builds military aircraft, ships and electronic defence systems.",
+    "制造军用飞机、舰船和国防电子系统。"
+  ],
+  "BAJFINANCE.NS": [
+    "Offers consumer and business loans in India.",
+    "在印度提供消费和企业贷款。"
+  ],
+  "BAM.TO": [
+    "Manages investments in infrastructure, real estate, renewable energy and private markets.",
+    "管理基础设施、房地产、可再生能源和私募市场投资。"
+  ],
+  "BBVA.MC": [
+    "Provides retail and commercial banking in Spain, Mexico and other markets.",
+    "在西班牙、墨西哥等市场提供零售与商业银行服务。"
+  ],
+  "BHARTIARTL.NS": [
+    "Operates mobile networks and provides broadband services in India and Africa.",
+    "在印度和非洲运营移动通信网络，并提供宽带服务。"
+  ],
+  "BMO.TO": [
+    "Provides retail banking, wealth management and capital markets services in North America.",
+    "在北美提供零售银行、财富管理和资本市场服务。"
+  ],
+  "BN.TO": [
+    "Owns and invests in businesses spanning asset management, insurance and real assets.",
+    "投资并经营资产管理、保险和实物资产相关业务。"
+  ],
+  "BNP.PA": [
+    "Provides consumer banking, corporate finance and investment services.",
+    "提供零售银行、企业融资和投资服务。"
+  ],
+  "BNS.TO": [
+    "Provides banking and wealth management services across the Americas.",
+    "在美洲提供银行和财富管理服务。"
+  ],
+  "BP.L": [
+    "Produces oil and gas, refines fuels and operates service stations.",
+    "开采油气、炼制燃料并经营加油站。"
+  ],
+  "CABK.MC": [
+    "Provides banking and insurance services in Spain and Portugal.",
+    "在西班牙和葡萄牙提供银行与保险服务。"
+  ],
+  "CDI.PA": [
+    "Holds a controlling stake in luxury goods group LVMH.",
+    "持有奢侈品集团路威酩轩的控股权。"
+  ],
+  "CFR.SW": [
+    "Sells jewellery and watches through brands including Cartier and Van Cleef & Arpels.",
+    "通过卡地亚、梵克雅宝等品牌销售珠宝和腕表。"
+  ],
+  "CM.TO": [
+    "Provides banking, wealth management and capital markets services in North America.",
+    "在北美提供银行、财富管理和资本市场服务。"
+  ],
+  "CNQ.TO": [
+    "Produces crude oil and natural gas, primarily in Western Canada.",
+    "主要在加拿大西部开采原油和天然气。"
+  ],
+  "CNR.TO": [
+    "Transports freight by rail across Canada and the United States.",
+    "在加拿大和美国经营铁路货运业务。"
+  ],
+  "CP.TO": [
+    "Runs a freight rail network connecting Canada, the United States and Mexico.",
+    "运营连接加拿大、美国和墨西哥的铁路货运网络。"
+  ],
+  "CS.PA": [
+    "Provides property, casualty, health and life insurance.",
+    "提供财产险、责任险、健康险和寿险。"
+  ],
+  "D05.SI": [
+    "Provides consumer banking, corporate banking and wealth management in Asia.",
+    "在亚洲提供个人银行、企业银行和财富管理服务。"
+  ],
+  "DTE.DE": [
+    "Runs mobile and fixed networks in Europe and owns a controlling stake in T-Mobile US.",
+    "在欧洲运营移动和固定通信网络，并控股美国电信运营商 T-Mobile US。"
+  ],
+  "EL.PA": [
+    "Designs and sells lenses, eyewear and vision care products.",
+    "设计和销售镜片、眼镜及视力保健产品。"
+  ],
+  "ENB.TO": [
+    "Operates pipelines and gas distribution networks in North America.",
+    "在北美运营油气管道和天然气配送网络。"
+  ],
+  "ENEL.MI": [
+    "Generates electricity, operates distribution grids and sells power to customers.",
+    "经营发电、配电和售电业务。"
+  ],
+  "ENI.MI": [
+    "Explores for oil and gas and produces fuels and chemicals.",
+    "勘探和开采油气，并生产燃料和化工产品。"
+  ],
+  "ENR.DE": [
+    "Supplies power generation equipment, wind turbines and grid technology.",
+    "提供发电设备、风力发电机组和电网技术。"
+  ],
+  "EPD": [
+    "Transports, stores and processes oil, gas and natural gas liquids.",
+    "运输、储存和加工石油、天然气及天然气液体。"
+  ],
+  "EQNR.OL": [
+    "Produces oil and gas and develops offshore wind projects.",
+    "开采油气并开发海上风电项目。"
+  ],
+  "G.MI": [
+    "Provides insurance and asset management services.",
+    "提供保险和资产管理服务。"
+  ],
+  "GLEN.L": [
+    "Mines metals and coal and trades commodities globally.",
+    "开采金属矿产和煤炭，并在全球开展大宗商品贸易。"
+  ],
+  "GMEXICOB.MX": [
+    "Mines copper and operates freight rail and infrastructure businesses.",
+    "开采铜矿，并经营铁路货运和基础设施业务。"
+  ],
+  "GSK.L": [
+    "Develops vaccines and medicines for infectious, respiratory and other diseases.",
+    "研发疫苗及治疗传染病、呼吸系统疾病等疾病的药物。"
+  ],
+  "HDFCBANK.NS": [
+    "Provides retail and wholesale banking services in India.",
+    "在印度提供零售和批发银行服务。"
+  ],
+  "IBE.MC": [
+    "Operates electricity networks and generates power from wind, solar and other sources.",
+    "运营电网，并利用风能、太阳能等能源发电。"
+  ],
+  "ICICIBANK.NS": [
+    "Provides banking and financing to consumers and companies in India.",
+    "在印度为个人和企业提供银行与融资服务。"
+  ],
+  "INGA.AS": [
+    "Provides retail and wholesale banking services in Europe and other markets.",
+    "在欧洲等市场提供零售和批发银行服务。"
+  ],
+  "INVE-A.ST": [
+    "Holds long-term stakes in listed and privately owned companies.",
+    "长期持有上市公司和非上市公司的股权。"
+  ],
+  "ISP.MI": [
+    "Provides banking, insurance and wealth management services.",
+    "提供银行、保险和财富管理服务。"
+  ],
+  "ITUB4.SA": [
+    "Provides retail and corporate banking in Brazil and other Latin American markets.",
+    "在巴西及其他拉美市场提供零售与企业银行服务。"
+  ],
+  "JPL.NS": [
+    "Provides mobile connectivity and digital services in India.",
+    "在印度提供移动通信和数字服务。"
+  ],
+  "MRK.DE": [
+    "Supplies life science tools, medicines and materials for electronics.",
+    "供应生命科学工具、药品和电子材料。"
+  ],
+  "MUV2.DE": [
+    "Provides reinsurance and primary insurance worldwide.",
+    "在全球经营再保险和直接保险业务。"
+  ],
+  "NAB.AX": [
+    "Provides business and personal banking in Australia and New Zealand.",
+    "在澳大利亚和新西兰提供企业和个人银行服务。"
+  ],
+  "NET": [
+    "Provides online security, networking and computing services through a global network.",
+    "通过全球网络提供网络安全、连接和计算服务。"
+  ],
+  "NG.L": [
+    "Operates electricity and gas networks in the UK and the United States.",
+    "在英国和美国经营电力及天然气网络业务。"
+  ],
+  "O39.SI": [
+    "Provides banking, wealth management and insurance services in Asia.",
+    "在亚洲提供银行、财富管理和保险服务。"
+  ],
+  "PETR4.SA": [
+    "Produces offshore oil and gas and refines fuels in Brazil.",
+    "在巴西开采海上油气并炼制燃料。"
+  ],
+  "PRX.AS": [
+    "Invests in internet companies and operates online marketplaces and delivery platforms.",
+    "投资互联网企业，并运营线上交易和配送平台。"
+  ],
+  "RACE.MI": [
+    "Designs and builds luxury sports cars in Italy.",
+    "在意大利设计和制造豪华跑车。"
+  ],
+  "REL.L": [
+    "Provides data, analytics and research tools for professional markets.",
+    "为专业人士提供数据、分析和研究工具。"
+  ],
+  "RIO.L": [
+    "Mines iron ore, copper and other minerals and produces aluminium.",
+    "开采铁矿石、铜等矿产并生产铝。"
+  ],
+  "RMS.PA": [
+    "Makes luxury leather goods, apparel, accessories and fragrances.",
+    "生产高端皮具、服装、配饰和香水。"
+  ],
+  "RR.L": [
+    "Builds and services aircraft engines and power systems.",
+    "制造和维护航空发动机及动力系统。"
+  ],
+  "SAF.PA": [
+    "Makes aircraft engines, landing systems and cabin equipment.",
+    "生产航空发动机、起落架系统和客舱设备。"
+  ],
+  "SAN.MC": [
+    "Provides banking services to households and businesses in Europe and the Americas.",
+    "在欧洲和美洲为个人和企业提供银行服务。"
+  ],
+  "SAN.PA": [
+    "Develops vaccines and medicines for immune disorders and other diseases.",
+    "研发疫苗及治疗免疫系统疾病等疾病的药物。"
+  ],
+  "SBER.ME": [
+    "Provides personal and corporate banking in Russia.",
+    "在俄罗斯提供个人与企业银行服务。"
+  ],
+  "SBIN.NS": [
+    "Offers deposit, lending and payment services across India.",
+    "在印度提供存款、贷款和支付服务。"
+  ],
+  "SCCO": [
+    "Mines and processes copper in Peru and Mexico.",
+    "在秘鲁和墨西哥开采并加工铜矿。"
+  ],
+  "SNOW": [
+    "Provides a cloud platform for storing, sharing and analysing data.",
+    "提供用于存储、共享和分析数据的云平台。"
+  ],
+  "SPOT": [
+    "Streams music, podcasts and audiobooks through subscriptions and advertising.",
+    "通过订阅和广告模式提供音乐、播客和有声书服务。"
+  ],
+  "SU.PA": [
+    "Supplies electrical equipment and software for energy management and automation.",
+    "为能源管理和自动化提供电气设备与软件。"
+  ],
+  "SU.TO": [
+    "Produces oil from Canadian oil sands and refines and sells fuel.",
+    "在加拿大开采油砂，并炼制和销售燃料。"
+  ],
+  "TCS.NS": [
+    "Provides technology consulting, software development and IT operations for businesses.",
+    "为企业提供技术咨询、软件开发和信息系统运维服务。"
+  ],
+  "UBSG.SW": [
+    "Provides wealth management, investment banking and asset management services.",
+    "提供财富管理、投资银行和资产管理服务。"
+  ],
+  "UCG.MI": [
+    "Provides banking services to households and businesses across Europe.",
+    "在欧洲为个人和企业提供银行服务。"
+  ],
+  "ULVR.L": [
+    "Sells personal care, home care and food products worldwide.",
+    "在全球销售个人护理、家居清洁和食品类产品。"
+  ],
+  "WBC.AX": [
+    "Provides banking services in Australia and New Zealand.",
+    "在澳大利亚和新西兰提供银行服务。"
+  ],
+  "ZURN.SW": [
+    "Provides property, casualty and life insurance worldwide.",
+    "在全球提供财产险、责任险和寿险。"
+  ],
   "0941.HK": [
     "Provides mobile, broadband and enterprise network services in China.",
     "在中国提供移动通信、宽带和企业网络服务。"
