@@ -1,5 +1,9 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "9999.HK": [
+    "Develops online games and operates music and education platforms.",
+    "开发网络游戏，并运营音乐和教育平台。"
+  ],
   "000333.SZ": [
     "Makes home appliances, industrial robots and cooling systems.",
     "生产家电、工业机器人和制冷设备。"

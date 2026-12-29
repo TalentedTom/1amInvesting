@@ -23,6 +23,10 @@ LISTINGS = {
     'PA': ('PAR', 'EUR'), 'AS': ('AMS', 'EUR'), 'ST': ('STO', 'SEK'),
     'VI': ('VIE', 'EUR'), 'SW': ('EBS', 'CHF'), 'TO': ('TOR', 'CAD'),
     'V': ('VAN', 'CAD'), 'DE': ('GER', 'EUR'), 'T': ('JPX', 'JPY'),
+    'NS': ('NSI', 'INR'), 'MI': ('MIL', 'EUR'), 'MC': ('MCE', 'EUR'),
+    'SI': ('SES', 'SGD'), 'MX': ('MEX', 'MXN'), 'BR': ('BRU', 'EUR'),
+    'SA': ('SAO', 'BRL'), 'CO': ('CPH', 'DKK'), 'OL': ('OSL', 'NOK'),
+    'ME': ('MCX', 'RUB'),
     'SR': ('SAU', 'SAR'), 'AX': ('ASX', 'AUD'), 'L': ('LSE', 'GBX'),
 }
 ALIASES = {'3105.TW': '3105.TWO', '3374.TW': '3374.TWO', '6830.TWO': '6830.TW'}
@@ -77,7 +81,12 @@ def global_universe(path=Path(__file__).resolve().parents[1] / 'global-data.js')
     for ticker, row in json.loads(raw.strip().removesuffix(';'))['results'].items():
         if not re.fullmatch(r'[A-Z0-9][A-Z0-9.-]{0,23}', ticker):
             raise ValueError('Invalid global symbol')
-        symbol = listing_candidates(ticker)[0]
+        candidates = listing_candidates(ticker)
+        symbol = candidates[0] if candidates else ''
+        # Never default an unfamiliar overseas suffix to a US listing.
+        if not symbol or ('.' in symbol and symbol.rsplit('.', 1)[1] not in LISTINGS):
+            print('Unsupported exchange for', ticker)
+            continue
         if listing(symbol)[1] == row['currency']:
             names[ticker] = symbol
         else:

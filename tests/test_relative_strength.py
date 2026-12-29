@@ -30,6 +30,41 @@ class RelativeStrengthTests(unittest.TestCase):
     def build(self):
         return rs.build(self.names, self.series, self.dates)
 
+    def test_global_listings_validate_venue_currency_and_fx(self):
+        bindings = {
+            'RELIANCE.NS': ('NSI','INR'), 'ENEL.MI': ('MIL','EUR'),
+            'ITX.MC': ('MCE','EUR'), 'D05.SI': ('SES','SGD'),
+            'AMXB.MX': ('MEX','MXN'), 'ABI.BR': ('BRU','EUR'),
+            'ITUB4.SA': ('SAO','BRL'), 'NOVO-B.CO': ('CPH','DKK'),
+            'EQNR.OL': ('OSL','NOK'), 'SBER.ME': ('MCX','RUB'),
+        }
+        for ticker, (venue, unit) in bindings.items():
+            with self.subTest(ticker=ticker):
+                self.assertEqual(rs.listing(ticker), (venue, unit))
+                fx = 'USD' + unit + '=X'
+                self.assertEqual(rs.fx_for(ticker), fx)
+                series = {ticker: self.quote(venue, unit, 100, 110, 132),
+                          fx: self.quote('CCY', unit, 10, 11, 12)}
+                def score():
+                    return rs.relative(ticker, series, self.week, self.end, (100, 110))
+                self.assertAlmostEqual(score(), 0)
+                series[ticker]['unit'] = 'USD'
+                self.assertIsNone(score())
+                series[ticker]['unit'] = unit
+                series[ticker]['venue'] = 'NYQ'
+                self.assertIsNone(score())
+                series[ticker]['venue'] = venue
+                del series[fx]['bars'][self.end]
+                self.assertIsNone(score())
+
+    def test_global_unsupported_or_mismatched_listing_is_skipped(self):
+        from unittest.mock import Mock
+        model = Mock()
+        model.read_text.return_value = ('window.GLOBAL_DATA = {"results":{'
+            '"BAD.UNKNOWN":{"currency":"USD"},"MIX.MI":{"currency":"GBP"},'
+            '"IHC.AE":{"currency":"AED"},"ITX.MC":{"currency":"EUR"}}};')
+        self.assertEqual(rs.global_universe(model), {'ITX.MC': 'ITX.MC'})
+
     def test_index_uses_display_class_and_keeps_public_symbols(self):
         names = rs.index_universe()
         self.assertEqual(len(names), 500)
