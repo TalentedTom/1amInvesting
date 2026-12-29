@@ -1,5 +1,81 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "2914.T": [
+    "Makes and sells cigarettes and heated tobacco products worldwide.",
+    "在全球生产和销售卷烟及加热烟草制品。"
+  ],
+  "402340.KS": [
+    "Invests in semiconductor and technology companies, including SK hynix.",
+    "投资半导体和科技企业，主要持股包括SK海力士。"
+  ],
+  "4502.T": [
+    "Develops medicines for digestive disorders, rare diseases and cancer.",
+    "研发治疗消化系统疾病、罕见病和癌症的药物。"
+  ],
+  "544937.BO": [
+    "Operates exchanges for stocks, derivatives and other securities in India.",
+    "在印度运营股票、衍生品及其他证券交易市场。"
+  ],
+  "6503.T": [
+    "Makes factory automation equipment, power systems and air conditioners.",
+    "生产工厂自动化设备、电力系统和空调。"
+  ],
+  "7974.T": [
+    "Develops video games and makes game consoles.",
+    "开发电子游戏并生产游戏主机。"
+  ],
+  "9633.HK": [
+    "Produces bottled water, tea drinks, juices and other beverages.",
+    "生产瓶装水、茶饮料、果汁等饮品。"
+  ],
+  "BARC.L": [
+    "Provides consumer banking, credit cards and investment banking services.",
+    "提供个人银行、信用卡和投资银行服务。"
+  ],
+  "DELTA.BK": [
+    "Makes power supplies and cooling systems for data centres and electronics.",
+    "为数据中心和电子设备生产电源及散热系统。"
+  ],
+  "DG.PA": [
+    "Builds infrastructure and operates airports and toll roads.",
+    "承建基础设施项目，并运营机场和收费公路。"
+  ],
+  "DHL.DE": [
+    "Delivers parcels and provides freight and supply chain services worldwide.",
+    "在全球提供包裹配送、货运和供应链服务。"
+  ],
+  "EMIRATESNBD.AE": [
+    "Provides retail, corporate and Islamic banking services.",
+    "提供个人银行、企业银行和伊斯兰金融服务。"
+  ],
+  "ENGI.PA": [
+    "Generates electricity and operates gas networks and energy storage facilities.",
+    "从事发电业务，并运营天然气管网和储能设施。"
+  ],
+  "ET": [
+    "Operates pipelines and terminals for natural gas, crude oil and related products.",
+    "运营天然气、原油及相关产品的输送管道和储运码头。"
+  ],
+  "LLOY.L": [
+    "Offers mortgages, banking and insurance to UK households and businesses.",
+    "为英国家庭和企业提供住房贷款、银行和保险服务。"
+  ],
+  "MFC.TO": [
+    "Offers life insurance, wealth management and retirement services.",
+    "提供人寿保险、财富管理和退休规划服务。"
+  ],
+  "TRP.TO": [
+    "Operates natural gas pipelines and power facilities across North America.",
+    "在北美运营天然气管道和发电设施。"
+  ],
+  "VIC.VN": [
+    "Develops real estate and operates electric vehicle and hospitality businesses.",
+    "开发房地产，并经营电动汽车和酒店业务。"
+  ],
+  "VOLV-B.ST": [
+    "Makes trucks, buses and construction equipment.",
+    "生产卡车、客车和工程机械。"
+  ],
   "9999.HK": [
     "Develops online games and operates music and education platforms.",
     "开发网络游戏，并运营音乐和教育平台。"

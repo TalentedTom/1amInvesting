@@ -36,6 +36,8 @@ class RelativeStrengthTests(unittest.TestCase):
             'ITX.MC': ('MCE','EUR'), 'D05.SI': ('SES','SGD'),
             'AMXB.MX': ('MEX','MXN'), 'ABI.BR': ('BRU','EUR'),
             'ITUB4.SA': ('SAO','BRL'), 'NOVO-B.CO': ('CPH','DKK'),
+            'NSE.BO': ('BSE','INR'), 'DELTA.BK': ('SET','THB'),
+            'VIC.VN': ('VSE','VND'), 'EMIRATESNBD.AE': ('DFM','AED'),
             'EQNR.OL': ('OSL','NOK'), 'SBER.ME': ('MCX','RUB'),
         }
         for ticker, (venue, unit) in bindings.items():
@@ -56,6 +58,19 @@ class RelativeStrengthTests(unittest.TestCase):
                 series[ticker]['venue'] = venue
                 del series[fx]['bars'][self.end]
                 self.assertIsNone(score())
+
+    def test_global_symbol_and_venue_exceptions(self):
+        from unittest.mock import Mock
+        model = Mock()
+        model.read_text.return_value = ('window.GLOBAL_DATA = {"results":{'
+            '"544937.BO":{"currency":"INR"},"ET":{"currency":"USD"},'
+            '"EMIRATESNBD.AE":{"currency":"AED"},"UNKNOWN.AE":{"currency":"AED"}}};')
+        self.assertEqual(rs.global_universe(model), {
+            '544937.BO': 'NSE.BO', 'EMIRATESNBD.AE': 'EMIRATESNBD.AE', 'ET': 'ET'})
+        self.assertEqual(rs.listing('ET'), ('TEX', 'USD'))
+        self.assertIsNone(rs.fx_for('ET'))
+        self.assertIsNone(rs.relative('ET', {'ET': self.quote('NYQ','USD',100,110,132)},
+                                      self.week, self.end, (100,110)))
 
     def test_global_unsupported_or_mismatched_listing_is_skipped(self):
         from unittest.mock import Mock
