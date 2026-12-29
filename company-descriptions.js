@@ -1,5 +1,65 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "0941.HK": [
+    "Provides mobile, broadband and enterprise network services in China.",
+    "在中国提供移动通信、宽带和企业网络服务。"
+  ],
+  "8306.T": [
+    "Provides banking, trust and securities services in Japan and overseas.",
+    "在日本及海外提供银行、信托和证券服务。"
+  ],
+  "AIR.PA": [
+    "Builds commercial aircraft, helicopters and defence and space systems.",
+    "制造民用飞机、直升机以及防务和航天设备。"
+  ],
+  "ALV.DE": [
+    "Offers insurance and manages investments for individuals and institutions.",
+    "为个人和机构提供保险及资产管理服务。"
+  ],
+  "BHP.AX": [
+    "Mines copper, iron ore and steelmaking coal.",
+    "开采铜、铁矿石和炼焦煤。"
+  ],
+  "CBA.AX": [
+    "Provides mortgages, deposits and business banking in Australia.",
+    "在澳大利亚提供住房贷款、存款和企业银行服务。"
+  ],
+  "IHC.AE": [
+    "Invests in businesses spanning real estate, construction and other industries.",
+    "投资房地产、建筑等行业的企业。"
+  ],
+  "ITX.MC": [
+    "Sells clothing and accessories through Zara and its other fashion brands.",
+    "通过 Zara 等时装品牌销售服装和配饰。"
+  ],
+  "MC.PA": [
+    "Sells luxury fashion, leather goods, perfumes, jewellery and wines.",
+    "经营高端时装、皮具、香水、珠宝和葡萄酒业务。"
+  ],
+  "NOVO-B.CO": [
+    "Develops and manufactures medicines for diabetes and obesity.",
+    "研发和生产治疗糖尿病和肥胖症的药物。"
+  ],
+  "RELIANCE.NS": [
+    "Operates oil refining, petrochemical, retail and digital services businesses in India.",
+    "在印度经营炼油、石化、零售和数字服务业务。"
+  ],
+  "SAP.DE": [
+    "Provides enterprise software for finance, supply chains and other business operations.",
+    "提供用于财务、供应链等业务管理的企业软件。"
+  ],
+  "SIE.DE": [
+    "Makes industrial automation, electrical infrastructure and rail systems.",
+    "生产工业自动化、电力基础设施和轨道交通设备。"
+  ],
+  "TD.TO": [
+    "Provides retail and commercial banking in Canada and the United States.",
+    "在加拿大和美国提供个人和商业银行服务。"
+  ],
+  "TTE.PA": [
+    "Produces oil and gas, refines fuels and generates electricity.",
+    "从事油气开采、燃料炼制和发电业务。"
+  ],
   "RY.TO": [
     "Provides personal and business banking, wealth management and capital markets services.",
     "提供个人与企业银行、财富管理及资本市场服务。"
