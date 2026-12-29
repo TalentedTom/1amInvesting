@@ -2,6 +2,14 @@
 // so the daily chart universe, synthetic holdings and index membership stay intact.
 (function (root) {
     'use strict';
+    // Format only after computing returns from full-precision model values.
+    const usd = new Intl.NumberFormat('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const dollars = n => Number.isFinite(n) ? usd.format(n) : '—';
+    function upsideText(value) {
+        if (!Number.isFinite(value)) return '—';
+        const n = +value.toFixed(1);
+        return (n > 0 ? '+' : '') + n + '%';
+    }
     function create(index, nasdaq, global) {
         const info = new Map();
         for (const [[ticker], name, , cap] of index.companies) info.set(ticker, {name, cap});
@@ -29,7 +37,7 @@
                 rows.push({
                     Ticker:ticker, Name:meta.name, _englishName:meta.name,
                     _research:true, _currency:model?.currency || 'USD',
-                    _referenceDate:model?.date, _cap:cap > 0 ? cap : meta.cap,
+                    _referenceDate:model?.priceDate || model?.date, _cap:cap > 0 ? cap : meta.cap,
                     'Artifact Updated':model?.date, 'Current Price':model?.reference,
                     'Change %':Number.isFinite(move) ? (move > 0 ? '+' : '') + move.toFixed(2) + '%' : '',
                     Base:model?.score, ...model?.targets
@@ -43,7 +51,7 @@
             if (!model || (model.currency && model.currency !== 'USD')) return index.results[ticker];
             return {...model, targets:(model.quarters || index.quarters).map(q => model.targets[q] ?? null)};
         }
-        return {extend, indexResult};
+        return {extend, indexResult, dollars, upsideText};
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = {create};
     else root.ResearchRoster = create(root.SP500_DATA, root.NASDAQ100_DATA, root.GLOBAL_DATA);

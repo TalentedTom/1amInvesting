@@ -1112,6 +1112,13 @@ window.MarketOpportunities = (() => {
                 const v = price(x, i);
                 return v === null ? '—' : fmt(v, x);
             };
+            const upside = (r, i) => {
+                const value = r.upsides?.[i];
+                if (!number(value)) return '';
+                const basis = r.referenceDate ? t('Research reference price','研究参考价') + ' · ' + r.referenceDate : t('Current price','当前股价');
+                return '<span class="model-upside ' + tone(value) + '" title="' + esc(t('Upside','上涨空间') + ' · ' + basis) + '">' +
+                    window.ResearchRoster.upsideText(value) + (r.referenceDate ? '†' : '') + '</span>';
+            };
             const heading = t('Quarterly targets', '季度目标价');
             const universe = companies.filter(x => !matches || matches.has(x.ticker)).map(x => (
                 {...x, pic:x.logo, reading:readings.get(x.ticker)}));
@@ -1148,11 +1155,16 @@ window.MarketOpportunities = (() => {
                 '<div class="row charthead">' + logo(x) + '<div class="grow">' + title +
                 '<div class="symbol">' + ticker(x) + ' · ' + esc(x.unit) + '</div></div>' + adrBadge(x,true) + star(x) + '</div>' +
                 (x.description ? '<p class="model-description">' + esc(x.description) + '</p>' : '') +
+                (viewSnapshot && snapshots.has(x.ticker) ? '<div class="model-snapshot-target">' +
+                    quarter(horizon) + t(' target','目标价') + ' <b>' + amount(x,active) + ' ' + esc(x.unit) +
+                    '</b> ' + upside(x,active) + '</div>' : '') +
                 withSnapshot(x, '<div class="spread model-quote"><div><small>' + quarter(quarters[index]) + t(' target','目标价') +
                 '</small><div class="titleName" aria-live="polite">' + amount(x,index) + ' <small>' + esc(x.unit) +
-                '</small></div></div>' + modes() + '</div>' +
+                '</small> ' + upside(x,index) + '</div></div>' + modes() + '</div>' +
                 '<div class="forecast-bars" role="group" aria-label="' + heading + '">' + bars + '</div>', heading) +
-                '<div class="spread model-foot"><span>' + (viewSnapshot && snapshots.has(x.ticker)
+                '<div class="spread model-foot"><span>' + (x.referenceDate
+                    ? t('† Research reference price','† 研究参考价') + ' · ' + esc(x.referenceDate)
+                    : viewSnapshot && snapshots.has(x.ticker)
                     ? (stocks.length > 1 && matchMedia('(pointer: coarse)').matches
                         ? t('↔ Swipe charts','↔ 左右滑动切换') : t('Daily snapshot','日线快照'))
                     : t('Unweighted model targets','未加权模型目标价')) + '</span>' +
@@ -1162,7 +1174,7 @@ window.MarketOpportunities = (() => {
             const rows = stocks.map((r,i) => '<div class="model-row" aria-current="' + (x === r) + '">' +
                 tag('stock', r.ticker, logo(r,true) + '<span class="model-company"><b>' + ticker(r) +
                     '</b><small>' + name(r) + '</small></span>' + adrBadge(r) + '<span>' + (number(r.base) ? r.base : '—') +
-                    '</span><b>' + amount(r,active) + '<small>' + esc(r.unit) + '</small></b>' +
+                    '</span><b>' + amount(r,active) + '<small>' + esc(r.unit) + ' ' + upside(r,active) + '</small></b>' +
                     (ranked && r.reading ? '<span class="adr-rank">'+(i+1)+'</span>' : ''), 'model-open') +
                 star(r) + '</div>').join('');
             const order = [...(haveAdr ? [['adr',t('ADR% multiple ↓','ADR% 倍数 ↓')]] : []),
@@ -1592,7 +1604,7 @@ window.MarketOpportunities = (() => {
             const entering = !active;
             active = true;
             refreshSnapshots();
-            const version = JSON.stringify([next.language, next.factor, next.watchlistOnly, next.groupUnavailable, [...next.starred],
+            const version = JSON.stringify([next.language, next.factor, next.horizon, next.quoteTime, next.watchlistOnly, next.groupUnavailable, [...next.starred],
                 [...next.portfolioStars], next.matches && [...next.matches], next.companies.map(x => x.ticker)
             ]);
             if (!entering && signature === version) {

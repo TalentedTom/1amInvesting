@@ -27,9 +27,29 @@ test('all public tickers appear once per language with their own units and quart
             assert.equal(row._currency, model.currency || 'USD');
             assert.equal(row['Current Price'], model.reference);
             assert.equal(row.Base, model.score);
-            assert.deepEqual(source.quarters.map(q=>row[q]), model.targets);
+            assert.equal(row._referenceDate, model.priceDate || model.date);
+            assert.deepEqual((model.quarters || source.quarters).map(q=>row[q]), model.targets);
         }
     }
+});
+
+test('issuer-specific windows keep the same named target, price date and precision across views', () => {
+    const model = {date:'2026-12-28', priceDate:'2026-12-24', reference:30.51,
+        quarters:['Q3 2027','Q4 2027','Q1 2028'], targets:[20,22.4155,22.928263923484124]};
+    const index = {companies:[[['TEST'], 'Test', 'Travel', 100]], quarters:['Q4 2027','Q1 2028'], results:{TEST:model}};
+    const roster = create(index, {extra:{}});
+    const [row] = roster.extend([]);
+    const result = roster.indexResult('TEST');
+    const target = result.targets[result.quarters.indexOf('Q1 2028')];
+    assert.equal(row['Q1 2028'], target);
+    assert.equal(row._referenceDate, model.priceDate);
+    assert.equal(row['Artifact Updated'], model.date);
+    assert.equal(roster.dollars(target), '22.93');
+    // Rounding the target to cents first would give -24.8%.
+    assert.equal(roster.upsideText((target / row['Current Price'] - 1) * 100), '-24.9%');
+    assert.equal(roster.upsideText(3.63), '+3.6%');
+    assert.equal(roster.upsideText(-0.01), '0%');
+    assert.equal(roster.upsideText(undefined), '—');
 });
 
 test('a new international stock joins automatically and a master listing takes precedence', () => {

@@ -521,6 +521,12 @@ td .stockopen small{display:block;font-size:10.5px;line-height:1.1;text-align:le
 .model-description,.model-foot{color:var(--muted);font-size:13px}
 .model-quote{margin-block:16px 8px;flex-wrap:wrap}
 .model-quote .titleName{align-items:baseline;color:var(--blue);font-size:clamp(21px,3vw,30px)}
+.model-upside{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.model-snapshot-target{margin:8px 0;text-align:center;font-size:14px;color:var(--muted)}
+.model-snapshot-target b{color:var(--ink);margin-inline:4px}
+.model-quote .model-upside{font-size:15px}
+.model-quote .titleName{flex-wrap:wrap}
+.model-open>b small:has(.model-upside){font-size:10px}
 .model-quote .scenario{margin:0;align-self:center;min-width:210px}
 .model-quote .scenario button{min-height:40px}
 .forecast-bars{height:clamp(195px,28vh,300px);display:flex;margin:12px 16px 0;padding-top:26px;gap:2px}

@@ -91,8 +91,7 @@
         const t = (en,cn) => zh() ? cn : en;
         const quarter = q => zh() ? window.Mandarin.quarter(q) : q;
         const sectorName = s => zh() ? sectors[s] || s : s;
-        const money = n => Number.isFinite(n) ? n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—';
-        const signed = n => Number.isFinite(n) ? (n>0?'+':'') + (+n.toFixed(1)) + '%' : '—';
+        const {dollars:money, upsideText:signed} = window.ResearchRoster;
         const color = n => n>0 ? 'sp-up' : n<0 ? 'sp-down' : '';
         const date = value => new Date(value+'T12:00:00Z').toLocaleDateString(zh()?'zh-CN':'en-US',
             {year:'numeric',month:'short',day:'numeric',timeZone:'UTC'});
@@ -120,7 +119,7 @@
             if (!result) {
                 dialog.innerHTML += `<p class="sp-note">${t('No published target yet.','暂未发布目标价。')}</p>`;
             } else {
-                dialog.innerHTML += `<p class="sp-note">${t('Research date','研究日期')} ${date(result.date)} · ${t('Score','评分')} ${result.score}/100</p>
+                dialog.innerHTML += `<p class="sp-note">${t('Research date','研究日期')} ${date(result.date)}${result.priceDate ? ' · '+t('Reference price as of ','参考价日期 ')+date(result.priceDate) : ''} · ${t('Score','评分')} ${result.score}/100</p>
                     <div class="sp-metrics"><span>${t('Reference price','参考价')}<b>$${money(result.reference)}</b></span>
                     <span>${esc(quarter(state.horizon))}<b>${row.target==='—'?'—':'$'+row.target}</b></span>
                     <span>${t('Upside','上涨空间')}<b class="${color(row.upside)}">${signed(row.upside)}</b></span></div>

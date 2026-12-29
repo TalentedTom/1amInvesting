@@ -264,12 +264,18 @@
 
         function showUpside(cell, row) {
             const value = row?.upside;
-            cell.title = row?.referenceDate ? t('Research reference price', '研究参考价') + ' · ' + row.referenceDate : '';
             const valid = Number.isFinite(value);
+            const amount = row?.target && row.target !== '—' ? (row.unit === 'USD' ? '$' : '') + row.target : '';
+            const quarter = zh ? window.Mandarin.quarter(options.horizon) : options.horizon;
+            const reference = row?.referenceDate ? t('Research reference price', '研究参考价') + ' · ' + row.referenceDate : '';
+            cell.title = [amount && quarter + t(' target ', '目标价 ') + amount +
+                (row.unit && row.unit !== 'USD' ? ' ' + row.unit : ''), reference].filter(Boolean).join(' · ');
             cell.classList.toggle('rs-up', valid && value > 0);
             cell.classList.toggle('rs-down', valid && value < 0);
-            const text = valid ? (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value) + '%' + (row.referenceDate ? '†' : '') : '—';
-            if (cell.textContent !== text) cell.textContent = text;
+            const text = valid ? root.ResearchRoster.upsideText(value) + (reference ? '†' : '') : '—';
+            if (cell.firstChild?.nodeValue === text && (cell.firstElementChild?.textContent || '') === amount) return;
+            cell.textContent = text;
+            if (amount) cell.append(el('small', 'rs-target', amount));
         }
 
         function rankedTable(rows) {

@@ -171,11 +171,16 @@ document.addEventListener('DOMContentLoaded', () => {
             parseLooseNumber(row[QUARTER_COLS[0]]),
             parseLooseNumber(row[TARGET_QUARTER]), multipleFactor());
     }
+    function forecastText(row, value) {
+        if (typeof value === 'number' && !Number.isFinite(value)) return '—';
+        return row?._research && row._currency === 'USD' && Number.isFinite(value)
+            ? window.ResearchRoster.dollars(value) : formatQuarterPrice(value);
+    }
     // The price equivalent of the same Base-weighted EV score shown on cards.
     // Never derive this from the rounded one-decimal badge or the unweighted target.
     function cardPriceTarget(row) {
         if (row._research) return Number.isFinite(row[TARGET_QUARTER])
-            ? formatQuarterPrice(row[TARGET_QUARTER] * multipleFactor()) : '—';
+            ? forecastText(row, row[TARGET_QUARTER] * multipleFactor()) : '—';
         const price = parseLooseNumber(row['Current Price']);
         const ev = parseLooseNumber(scaledEvUpside(row));
         return isFinite(price) && price > 0 && isFinite(ev)
@@ -2694,7 +2699,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         horizon: TARGET_QUARTER,
                         companies: members.map(r => ({
                             ticker: r.Ticker, name: listingName(r), logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
-                            referenceDate: r._referenceDate, upside: Math.round(quarterPctChanges(r).get(TARGET_QUARTER))
+                            referenceDate: r._referenceDate, upside: quarterPctChanges(r).get(TARGET_QUARTER),
+                            target: forecastText(r, parseLooseNumber(r[TARGET_QUARTER]) * multipleFactor()),
+                            unit: listingUnit(r)
                         }))
                     });
                     searchJump.hidden = !members.length && searchMatches.length > 0;
@@ -2702,13 +2709,15 @@ document.addEventListener('DOMContentLoaded', () => {
                     searchJump.textContent = members.length ? tr('search_jump', {n: members.length}) : tr('no_rows');
                 } else opportunities.refresh({
                     language: currentLang, factor: multipleFactor(), starred: watchlist, portfolioStars,
-                    quarters: QUARTER_COLS, horizon: TARGET_QUARTER,
+                    quarters: QUARTER_COLS, horizon: TARGET_QUARTER, quoteTime: lastLiveDataMs,
                     watchlistOnly, matches: matched,
                     groupUnavailable: !data.some(r => marketCapFilter.inGroup(r.Ticker)),
                     companies: eligible.map(r => ({
                         ticker: r.Ticker, name: listingName(r),
                         unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),
                         forecasts: QUARTER_COLS.map(q => parseLooseNumber(r[q])),
+                        upsides: QUARTER_COLS.map(q => quarterPctChanges(r).get(q)),
+                        referenceDate: r._referenceDate,
                         logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
                         description: window.COMPANY_DESCRIPTIONS[r.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0]
                     }))
@@ -2769,7 +2778,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 compareLabel:window.ResearchTools.copy[currentLang].compare,
                 marketCapTitle: cap ? marketCapFilter?.calculation(row.Ticker) : '',
                 marketCap: row._synthetic ? tr('cap_etf') : cap ? cap + (currentLang === 'zh-CN' ? ' 美元' : ' USD') : tr('cap_unavailable'),
-                ev: formatCell('EV Upside', row['EV Upside'], row), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
+                ev: formatCell('EV Upside', row['EV Upside'], row, {card:true}), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
                 price: formatCell('Current Price', row['Current Price'], row), base: formatCell('Base', row.Base, row), upside: scaledUpside(row) || '—',
                 dailyChange: row['Change %'], quoteCurrency,
                 holding: portfolioStars.has(row.Ticker), starAction: starAction(row.Ticker),
@@ -3136,7 +3145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         );
     }
 
-    function formatCell(colName, value, row) {
+    function formatCell(colName, value, row, {card = false} = {}) {
         if (colName === MARKET_CAP) {
             const cap = window.MarketCaps.shortUsd(value);
             if (!cap) return '—';
@@ -3310,14 +3319,15 @@ document.addEventListener('DOMContentLoaded', () => {
             // 25x/30x scale them by 1.25/1.5 for display only.
             const k = multipleFactor();
             const scaled = k === 1 ? value : parseLooseNumber(value) * k;
-            const out = formatQuarterPrice(scaled);
+            const out = forecastText(row, scaled);
             if (!out) return `<span style="color: #64748b;">-</span>`;
             if (row) {
                 const pcts = quarterPctChanges(row);
                 if (pcts.has(colName)) {
                     const pct = pcts.get(colName);
-                    const cls = 'fy-pct qoq-badge ' + (Math.round(pct) === 0 ? 'fy-flat' : pct > 0 ? 'fy-pos' : 'fy-neg');
-                    const pctStr = `${pct >= 0 ? '+' : ''}${Math.round(pct)}%`;
+                    const cls = 'fy-pct qoq-badge ' + ((row._research ? +pct.toFixed(1) : Math.round(pct)) === 0 ? 'fy-flat' : pct > 0 ? 'fy-pos' : 'fy-neg');
+                    const pctStr = row._research ? window.ResearchRoster.upsideText(pct)
+                        : `${pct >= 0 ? '+' : ''}${Math.round(pct)}%`;
                     return `${out}<span class="${cls}">${pctStr}</span>`;
                 }
             }
@@ -3356,6 +3366,12 @@ document.addEventListener('DOMContentLoaded', () => {
             const v = parseFloat(row ? scaledEvUpside(row) : value);
             if (isNaN(v)) return `<span style="color:#64748b;">-</span>`;
             const t = evUpsideStyle(v);
+            // Research models include their own scenario weights. Use the index
+            // percentage on cards and keep the dedicated table multiples intact.
+            if (card && row?._research) {
+                const sign = v > 0 ? 'ev-up' : v < 0 ? 'ev-down' : 'ev-flat';
+                return `<span class="badge ev-badge research-return ${t.cls} ${sign}">${window.ResearchRoster.upsideText(v)}</span>`;
+            }
             // Display as a return multiple ('4.3x') rather than a raw percent:
             // multiplier = 1 + v/100 (so 331 -> 4.3x, 0 -> 1.0x, -50 -> 0.5x).
             // The color tiers (evUpsideStyle) still key off the raw score v, and

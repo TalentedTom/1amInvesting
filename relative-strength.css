@@ -64,6 +64,7 @@ a.rs-symbol:hover,.rs-file:hover { text-decoration:underline; text-underline-off
 .rs-head .rs-upside { flex-direction:column; justify-content:center; padding-right:var(--rs-pad) }
 .rs-head .rs-upside small { font-size:.9em; font-weight:500; line-height:1.2; margin-top:2px }
 .rs-upside { font-weight:650 }
+.rs-target { display:block; font-size:.8em; font-weight:500; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis }
 .rs-up { color:var(--rs-up) }
 .rs-down { color:var(--rs-down) }
 :lang(zh) .rs-up { color:var(--rs-down) }

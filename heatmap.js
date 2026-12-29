@@ -120,9 +120,12 @@
         function fmt(v,k=metric) {
             if (!Number.isFinite(v)) return '—';
             if (k==='week'||k==='month') return root.RelativeStrength.formatMove(v);
-            const amount = +Math.abs(v).toFixed(k==='day'?2:1);
+            if (k==='upside') return root.ResearchRoster.upsideText(v);
+            const amount = +Math.abs(v).toFixed(2);
             return (amount ? v>0?'+':'−' : '') + amount + '%';
         }
+        const targetLabel = r => r?.target && r.target!=='—'
+            ? actions.quarter(state.horizon)+t(' target','目标价')+' $'+r.target : '';
         const one = selector => host.querySelector(selector);
         const btn = key => '<button type="button" data-map="'+key+'">'+icon(key)+'</button>';
         host.innerHTML = `<div class="hm-toolbar">
@@ -278,6 +281,7 @@
                     if(!node.fill) el.classList.add('hm-missing');
                     el.innerHTML='<strong>'+esc(row.ticker)+'</strong><span>'+text+'</span>';
                     el.setAttribute('aria-label',row.ticker+' · '+row.name+' · '+labels()[metrics.indexOf(metric)]+' '+text+
+                        (targetLabel(row)?' · '+targetLabel(row):'')+
                         ' · '+(!sector?actions.sectorName(row.sector):localIndustry(row)));
                 }
                 el.dataset.node=cells.length;
@@ -438,6 +442,7 @@
             const prompt=!sector && (!r||zoom<1.5)?t('Explore ','查看')+actions.sectorName(node.group.key):
                 !r?t('Zoom into industry','查看细分行业'):t('Open company','查看公司');
             tip.innerHTML='<strong>'+title+'</strong><span>'+subtitle+' · $'+esc(cap)+'</span>'+
+                (targetLabel(r)?'<span>'+esc(targetLabel(r))+'</span>':'')+
                 (r?'<div>'+metrics.map((k,i)=>'<span>'+labels()[i]+'<b>'+fmt(value(r,k),k)+'</b></span>').join('')+'</div>':'')+
                 '<small>'+esc(prompt)+' →</small>';
             tip.hidden=false;
