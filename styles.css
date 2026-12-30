@@ -978,7 +978,17 @@ body.mult-scaled .mult-banner { display: inline-block; }
 }
 /* Top-right toolbar — always-visible "Open in TradingView" link gives
    adblocker users a way out even before the blocked-state overlay fires. */
+.tv-chart-toolbar .tv-partner-note {
+    margin-right: auto;
+    color: var(--text-secondary);
+    font-size: 0.77rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
 .tv-chart-toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
     flex-shrink: 0;
     display: flex;
     justify-content: flex-end;

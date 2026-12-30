@@ -357,13 +357,20 @@ window.MarketOpportunities = (() => {
             const periods = [1, 3, 6, 12].map(n => tag('period', n, zh ? (n === 12 ? '近1年' : n === 6 ? '近半年' : '近' +
                 n + '月') : (n === 12 ? '1Y' : n + 'M'), 'mini', pressed(n === period))).join('');
 
-            const tv =
-                '<a class="tv" target="_blank" rel="noopener noreferrer" href="https://www.tradingview.com/chart/?symbol=' +
-                encodeURIComponent(x.tv) + '">' + icon('rise') + 'TradingView</a>';
+            const link = document.createElement('a');
+            link.className = 'tv';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(x.tv);
+            link.innerHTML = icon('rise') + 'TradingView';
+            site.tvPartner?.tag(link, 'DailyTradeIdeas');
+            const tv = link.outerHTML;
+            const notice = site.tvPartner
+                ? '<div class="tv-partner-note">' + esc(site.tvPartner.disclosure()) + '</div>' : '';
             return '<div class="chartTools spread"><div class="row ranges">' + periods +
                 '</div><div class="row right">' + tv + (!large ? '<i class="sep"></i>' + sb('expand', '', 'expand', t(
                     'Expand chart', '放大图表')) : '') +
-                '</div></div><div class="frame"><div class="plot" role="img" aria-label="' + ticker(x) + ' ' + t(
+                '</div></div>' + notice + '<div class="frame"><div class="plot" role="img" aria-label="' + ticker(x) + ' ' + t(
                     'Daily closing prices and ADR bands. Use the left and right arrow keys to explore.',
                     '每日收盘价与 ADR 区间。使用左右方向键查看历史数据。') +
                 '" tabindex="0"></div><div class="pop" aria-live="polite"></div></div><div class="row legends">' +

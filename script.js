@@ -443,6 +443,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chart_btn_label: 'Open chart',
             chart_no_symbol: 'No TradingView mapping available for {ticker}.',
             chart_open_in_tv: 'Open in TradingView ↗',
+            tv_commission: '1amInvesting may earn a commission if you subscribe through our TradingView links.',
             search_placeholder: 'Search deep-dives…',
             search_no_results: 'No matching deep-dive.',
             live_label: 'Live',
@@ -581,6 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
             chart_btn_label: '打开行情',
             chart_no_symbol: '暂无 {ticker} 的 TradingView 映射。',
             chart_open_in_tv: '在 TradingView 打开 ↗',
+            tv_commission: '通过我们的链接订阅 TradingView，1amInvesting 可能会获得佣金。',
             search_placeholder: '搜索深度分析…',
             search_no_results: '未找到深度分析。',
             live_label: '实时',
@@ -2096,6 +2098,23 @@ document.addEventListener('DOMContentLoaded', () => {
         return prefix ? `${prefix}:${base}` : base;
     }
 
+    // Only first-party chart links on the public site qualify. Keep widget HTML,
+    // credits, private exports and previews separate from referral traffic.
+    const tvPartner = ['https://www.1aminvesting.com', 'https://1aminvesting.com'].includes(location.origin) ? {
+        disclosure: () => tr('tv_commission'),
+        tag(link, placement) {
+            const url = new URL(link.href);
+            if (url.origin !== 'https://www.tradingview.com' || url.pathname !== '/chart/' ||
+                !url.searchParams.get('symbol')) return;
+            url.searchParams.set('aff_id', '1178911');
+            url.searchParams.set('aff_sub', placement);
+            url.searchParams.set('source', '1amInvesting');
+            link.href = url.href;
+            link.rel = 'noopener sponsored nofollow';
+            link.referrerPolicy = 'origin';
+        }
+    } : null;
+
     function openChart(ticker) {
         if (!ticker) return;
         clearReportRoute();
@@ -2178,6 +2197,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 `<a class="tv-open-link" href="${tvFullUrl}" target="_blank" rel="noopener noreferrer">${tr('chart_open_in_tv')}</a>` +
             `</div>` +
             `<div class="tv-chart-frame-wrap"></div>`;
+        if (tvPartner) {
+            const link = wrap.querySelector('.tv-open-link');
+            const note = document.createElement('small');
+            note.className = 'tv-partner-note';
+            note.textContent = tvPartner.disclosure();
+            link.before(note);
+            tvPartner.tag(link, 'Chart');
+        }
         const frameWrap = wrap.querySelector('.tv-chart-frame-wrap');
         const iframe = document.createElement('iframe');
         iframe.className = 'tv-chart-iframe';
@@ -3442,7 +3469,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (marketHost && window.MarketOpportunities) {
         opportunities = window.MarketOpportunities.create(marketHost, {
             clearStockGroup: () => marketCapFilter.clearGroup(),
-            ticker: marketTicker, toggleWatchlist, starAction, applyMultiple,
+            ticker: marketTicker, toggleWatchlist, starAction, applyMultiple, tvPartner,
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener),
             resultCount(n) {
                 if (portfolioView !== 'market') return;
@@ -3478,7 +3505,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (strengthHost && window.RelativeStrength) {
         strength = window.RelativeStrength.create(strengthHost, {
-            ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol,
+            ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol, tvPartner,
             indexVisible: indexActive,
             onPublicScores: feed => indexView?.setStrength(feed),
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)

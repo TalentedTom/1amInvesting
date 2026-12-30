@@ -76,6 +76,7 @@ small{font-size:12px}
 .ranges button:hover{background:var(--soft)}
 .ranges button[aria-pressed=true]{background:var(--bluebg);color:var(--blue)}
 .chartTools .right{gap:8px}
+.tv-partner-note{color:var(--muted);font-size:12px;line-height:1.4;text-align:right;padding:0 16px 6px;overflow-wrap:anywhere}
 .tv{padding:6px 9px;color:var(--muted);border-radius:7px;font-size:12px}
 .tv:hover{background:var(--soft)}
 .tv .ii{width:15px;height:15px}

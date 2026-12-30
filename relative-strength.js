@@ -138,6 +138,8 @@
         const compare = el('details', 'rs-compare');
         const compareLabel = el('summary', 'rs-compare-label');
         const controls = el('div', 'rs-controls');
+        const partner = site.snapshot ? null : site.tvPartner;
+        const compareNotice = el('p', 'rs-note tv-partner-note');
         const picker = el('button', 'rs-picker');
         picker.type = 'button';
         picker.addEventListener('click', () => {
@@ -187,7 +189,7 @@
         expand.append(expandTitle, chart, hint);
         expand.addEventListener('toggle', () => expand.open ? renderChart() : hide());
         controls.append(picker, actions);
-        compare.append(compareLabel, controls, expand);
+        compare.append(compareLabel, controls, compareNotice, expand);
         compare.addEventListener('toggle', () => {
             if (!compare.open) {
                 expand.open = false;
@@ -242,6 +244,7 @@
             link.href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(symbol);
             link.target = '_blank';
             link.rel = 'noopener noreferrer nofollow';
+            if (!local) partner?.tag(link, label ? 'StrengthCompare' : 'StrengthRanks');
             link.title = (name || ticker) + ' · ' + symbol;
             link.setAttribute('aria-label', ticker + t(' · Open in TradingView in a new tab', ' · 在新标签页中用 TradingView 打开'));
             return link;
@@ -355,6 +358,11 @@
                 }
                 table.append(line);
             }
+            if (partner && !local && rows.length) {
+                const result = document.createDocumentFragment();
+                result.append(el('p', 'rs-note tv-partner-note', partner.disclosure()), table);
+                return result;
+            }
             return table;
         }
 
@@ -378,6 +386,8 @@
             title.replaceChildren(el('h2', '', heading), actions);
             compareLabel.textContent = t('Compare one stock with QQQ', '单只股票与 QQQ 对比');
             groups.replaceChildren();
+            compareNotice.hidden = !partner || !!local || !companies.length;
+            compareNotice.textContent = compareNotice.hidden ? '' : partner.disclosure();
             const count = companies.length;
             const feed = local || published;
             const fileText = local ? t('Close private table', '关闭私人表格') : t('Open Top 20 file', '打开前 20 名文件');
