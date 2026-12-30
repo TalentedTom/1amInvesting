@@ -72,6 +72,19 @@ class RelativeStrengthTests(unittest.TestCase):
         self.assertIsNone(rs.relative('ET', {'ET': self.quote('NYQ','USD',100,110,132)},
                                       self.week, self.end, (100,110)))
 
+    def test_global_london_and_helsinki_quote_units(self):
+        from unittest.mock import Mock
+        model = Mock()
+        model.read_text.return_value = ('window.GLOBAL_DATA = {"results":{'
+            '"CPG.L":{"currency":"USD"},"LSEG.L":{"currency":"GBP"},'
+            '"NDA-FI.HE":{"currency":"EUR"},"MIX.L":{"currency":"USD"}}};')
+        self.assertEqual(rs.global_universe(model), {t: t for t in ('CPG.L', 'LSEG.L', 'NDA-FI.HE')})
+        self.assertEqual(rs.listing('NDA-FI.HE'), ('HEL', 'EUR'))
+        self.assertEqual(rs.listing('CPG.L'), ('LSE', 'USD'))
+        self.assertIsNone(rs.fx_for('CPG.L'))
+        self.assertEqual(rs.listing('LSEG.L'), ('LSE', 'GBX'))
+        self.assertEqual(rs.fx_for('LSEG.L'), 'USDGBP=X')
+
     def test_global_unsupported_or_mismatched_listing_is_skipped(self):
         from unittest.mock import Mock
         model = Mock()

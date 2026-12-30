@@ -1,5 +1,189 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "005380.KS": [
+    "Builds and sells passenger cars, SUVs and commercial vehicles.",
+    "生产和销售轿车、SUV及商用车。"
+  ],
+  "0388.HK": [
+    "Operates securities, derivatives and commodities exchanges and clearing houses.",
+    "运营证券、衍生品和商品交易所，并提供结算服务。"
+  ],
+  "1180.SR": [
+    "Provides banking and investment services to households and businesses in Saudi Arabia.",
+    "为沙特个人和企业提供银行及投资服务。"
+  ],
+  "1211.SR": [
+    "Mines gold and produces phosphate fertilizers and aluminum.",
+    "开采黄金，生产磷肥和铝。"
+  ],
+  "2388.HK": [
+    "Provides retail and commercial banking services in Hong Kong and Southeast Asia.",
+    "在香港及东南亚提供个人和企业银行服务。"
+  ],
+  "3690.HK": [
+    "Connects consumers with local restaurants, shops and travel services.",
+    "提供外卖、即时零售和酒旅预订等本地生活服务。"
+  ],
+  "373220.KS": [
+    "Makes rechargeable batteries for electric vehicles, electronics and energy storage.",
+    "为电动汽车、电子产品和储能系统生产充电电池。"
+  ],
+  "4063.T": [
+    "Makes silicon wafers, PVC and specialty chemicals.",
+    "生产硅片、聚氯乙烯及特种化学品。"
+  ],
+  "600000.SH": [
+    "Provides loans, deposits and payment services to individuals and businesses in China.",
+    "为中国个人和企业客户提供存贷款和支付服务。"
+  ],
+  "600030.SH": [
+    "Provides securities brokerage, investment banking and asset management services.",
+    "提供证券经纪、投资银行及资产管理服务。"
+  ],
+  "601166.SH": [
+    "Offers retail banking, corporate lending and treasury services in China.",
+    "在中国开展零售银行、企业信贷及资金业务。"
+  ],
+  "688041.SH": [
+    "Designs processors and computing accelerators for servers and data centers.",
+    "为服务器及数据中心设计处理器和计算加速芯片。"
+  ],
+  "6981.T": [
+    "Makes capacitors, sensors and wireless modules for electronic devices.",
+    "为电子设备生产电容器、传感器及无线通信模块。"
+  ],
+  "7182.T": [
+    "Offers savings, payments and investment products through Japan’s postal network.",
+    "通过日本邮政网络提供储蓄、支付和投资产品。"
+  ],
+  "9433.T": [
+    "Provides mobile, broadband and enterprise communications services in Japan.",
+    "在日本提供移动通信、宽带和企业通信服务。"
+  ],
+  "ABX.TO": [
+    "Develops and operates gold and copper mines.",
+    "开发和运营金矿及铜矿。"
+  ],
+  "ATD.TO": [
+    "Operates convenience stores and fuel stations under brands including Circle K.",
+    "经营Circle K等品牌的便利店及加油站。"
+  ],
+  "BAYN.DE": [
+    "Develops medicines, consumer health products, seeds and crop protection products.",
+    "研发药品、消费健康产品、种子及植保产品。"
+  ],
+  "CPG.L": [
+    "Runs food services for workplaces, schools, hospitals and sports venues.",
+    "为企业、学校、医院和体育场馆提供餐饮服务。"
+  ],
+  "CSL.AX": [
+    "Develops plasma therapies, vaccines and other specialty medicines.",
+    "研发血浆制品、疫苗及专科药物。"
+  ],
+  "DB1.DE": [
+    "Operates financial exchanges and provides market data, clearing and custody services.",
+    "运营金融交易所，提供市场数据、清算和托管服务。"
+  ],
+  "DBK.DE": [
+    "Offers corporate and investment banking, retail banking and asset management.",
+    "经营企业银行、投资银行、零售银行和资产管理业务。"
+  ],
+  "DGE.L": [
+    "Produces and sells spirits and beer under brands including Johnnie Walker and Guinness.",
+    "生产和销售尊尼获加、健力士等品牌的烈酒及啤酒。"
+  ],
+  "ETISALAT.AE": [
+    "Provides mobile, broadband and digital services across several regions.",
+    "在多个地区提供移动通信、宽带及数字服务。"
+  ],
+  "FAB.AE": [
+    "Provides retail, corporate and investment banking services in the UAE and abroad.",
+    "在阿联酋及海外提供零售、企业和投资银行服务。"
+  ],
+  "GWO.TO": [
+    "Provides insurance, retirement plans and wealth management services.",
+    "提供保险、退休金计划和财富管理服务。"
+  ],
+  "HINDUNILVR.NS": [
+    "Sells household products, personal care items and packaged foods in India.",
+    "在印度销售家居清洁用品、个人护理产品和包装食品。"
+  ],
+  "IMO.TO": [
+    "Produces crude oil and refines and sells fuels in Canada.",
+    "在加拿大开采原油、炼油并销售燃料。"
+  ],
+  "KOTAKBANK.NS": [
+    "Provides banking, financing and investment services in India.",
+    "在印度提供银行、融资和投资服务。"
+  ],
+  "L.TO": [
+    "Operates supermarkets and pharmacies across Canada.",
+    "在加拿大各地经营超市和药房。"
+  ],
+  "LICI.NS": [
+    "Sells life insurance, pensions and savings products in India.",
+    "在印度销售人寿保险、养老金及储蓄产品。"
+  ],
+  "LONN.SW": [
+    "Develops and manufactures medicines for pharmaceutical and biotech companies.",
+    "为制药和生物技术公司提供药品研发及生产服务。"
+  ],
+  "LSEG.L": [
+    "Provides financial data, trading platforms and clearing services.",
+    "提供金融数据、交易平台及清算服务。"
+  ],
+  "LT.NS": [
+    "Designs and builds infrastructure, energy facilities and industrial plants.",
+    "设计和建设基础设施、能源设施及工业厂房。"
+  ],
+  "MPLX": [
+    "Operates pipelines, storage terminals and natural gas processing plants.",
+    "运营油气管道、储运码头和天然气处理厂。"
+  ],
+  "MQG.AX": [
+    "Provides asset management, banking and capital markets services.",
+    "提供资产管理、银行和资本市场服务。"
+  ],
+  "NA.TO": [
+    "Provides banking, wealth management and capital markets services in Canada.",
+    "在加拿大提供银行、财富管理及资本市场服务。"
+  ],
+  "NDA-FI.HE": [
+    "Offers banking and investment services across the Nordic countries.",
+    "在北欧各国提供银行及投资服务。"
+  ],
+  "NU": [
+    "Provides digital banking, credit cards and loans in Latin America.",
+    "在拉丁美洲提供数字银行、信用卡及贷款服务。"
+  ],
+  "NWG.L": [
+    "Offers personal and business banking services in the UK.",
+    "在英国提供个人和企业银行服务。"
+  ],
+  "RBLX": [
+    "Runs a platform where users create and play online games.",
+    "运营供用户创作和体验在线游戏的平台。"
+  ],
+  "SHL.DE": [
+    "Makes medical imaging, diagnostic and cancer treatment equipment.",
+    "生产医学影像、诊断及肿瘤治疗设备。"
+  ],
+  "SUNPHARMA.NS": [
+    "Develops and manufactures generic and specialty medicines.",
+    "研发和生产仿制药及专科药物。"
+  ],
+  "UCB.BR": [
+    "Develops treatments for neurological and immune disorders.",
+    "研发治疗神经系统及免疫系统疾病的药物。"
+  ],
+  "WES.AX": [
+    "Operates Australian retail chains and produces chemicals, fertilizers and industrial supplies.",
+    "经营澳大利亚连锁零售业务，并生产化学品、化肥及工业用品。"
+  ],
+  "WPM.TO": [
+    "Funds mines in exchange for the right to buy part of their future metal output.",
+    "为矿山提供资金，换取购买部分未来金属产量的权利。"
+  ],
   "2914.T": [
     "Makes and sells cigarettes and heated tobacco products worldwide.",
     "在全球生产和销售卷烟及加热烟草制品。"

@@ -27,13 +27,14 @@ LISTINGS = {
     'SI': ('SES', 'SGD'), 'MX': ('MEX', 'MXN'), 'BR': ('BRU', 'EUR'),
     'SA': ('SAO', 'BRL'), 'CO': ('CPH', 'DKK'), 'OL': ('OSL', 'NOK'),
     'ME': ('MCX', 'RUB'), 'BK': ('SET', 'THB'), 'VN': ('VSE', 'VND'),
-    'BO': ('BSE', 'INR'),
+    'BO': ('BSE', 'INR'), 'HE': ('HEL', 'EUR'),
     'SR': ('SAU', 'SAR'), 'AX': ('ASX', 'AUD'), 'L': ('LSE', 'GBX'),
 }
 ALIASES = {'3105.TW': '3105.TWO', '3374.TW': '3374.TWO', '6830.TWO': '6830.TW'}
 # Exact matches for exchange-specific symbols and shared country suffixes.
 GLOBAL_ALIASES = {'544937.BO': 'NSE.BO'}
-EXACT_LISTINGS = {'EMIRATESNBD.AE': ('DFM', 'AED'), 'ET': ('TEX', 'USD')}
+EXACT_LISTINGS = {'EMIRATESNBD.AE': ('DFM', 'AED'), 'ET': ('TEX', 'USD'),
+                  'CPG.L': ('LSE', 'USD')}
 US = ('NMS NGM NCM NYQ ASE PCX', 'USD')
 
 
@@ -92,7 +93,9 @@ def global_universe(path=Path(__file__).resolve().parents[1] / 'global-data.js')
                           and symbol.rsplit('.', 1)[1] not in LISTINGS):
             print('Unsupported exchange for', ticker)
             continue
-        if listing(symbol)[1] == row['currency']:
+        # LSEG's model is in pounds. Returns use two LSE closes quoted in pence.
+        expected = 'GBX' if ticker == 'LSEG.L' and row['currency'] == 'GBP' else row['currency']
+        if listing(symbol)[1] == expected:
             names[ticker] = symbol
         else:
             print('Unmapped quote currency for', ticker)
