@@ -1,5 +1,293 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "000858.SZ": [
+    "Produces and sells Chinese baijiu under the Wuliangye brand.",
+    "生产和销售五粮液等品牌的白酒。"
+  ],
+  "002415.SZ": [
+    "Makes video security cameras, recorders and monitoring systems.",
+    "生产安防摄像机、录像设备和监控系统。"
+  ],
+  "002475.SZ": [
+    "Makes connectors and assembles electronics for consumer, automotive and communications markets.",
+    "为消费电子、汽车及通信行业生产连接器并组装电子产品。"
+  ],
+  "0267.HK": [
+    "Operates financial services, manufacturing and resources businesses.",
+    "经营金融服务、制造及资源业务。"
+  ],
+  "1303.TW": [
+    "Produces plastics, chemicals and electronic materials for industry.",
+    "生产塑料、化工产品和电子材料。"
+  ],
+  "1339.HK": [
+    "Offers property, casualty, life and health insurance in China.",
+    "在中国提供财产险、意外险、寿险及健康险。"
+  ],
+  "207940.KS": [
+    "Develops and manufactures biologic medicines for pharmaceutical companies.",
+    "为制药企业提供生物药研发和生产服务。"
+  ],
+  "2328.HK": [
+    "Provides motor, property and liability insurance in China.",
+    "在中国提供车险、财产险和责任险。"
+  ],
+  "2881.TW": [
+    "Offers banking, insurance and securities services.",
+    "经营银行、保险和证券业务。"
+  ],
+  "500114.BO": [
+    "Sells jewelry, watches and eyewear in India.",
+    "在印度销售珠宝、手表和眼镜。"
+  ],
+  "532215.BO": [
+    "Provides retail and corporate banking services in India.",
+    "在印度提供个人及企业银行服务。"
+  ],
+  "6160.HK": [
+    "Develops and sells medicines to treat cancer.",
+    "研发和销售抗癌药物。"
+  ],
+  "6701.T": [
+    "Provides network equipment, information technology and digital identity systems.",
+    "提供网络设备、信息技术服务和数字身份识别系统。"
+  ],
+  "6702.T": [
+    "Provides IT consulting, systems integration and cloud services.",
+    "提供信息技术咨询、系统集成和云服务。"
+  ],
+  "7010.SR": [
+    "Provides mobile, broadband and enterprise digital services.",
+    "提供移动通信、宽带及企业数字化服务。"
+  ],
+  "7267.T": [
+    "Manufactures cars, motorcycles and power equipment.",
+    "生产汽车、摩托车和动力设备。"
+  ],
+  "7741.T": [
+    "Makes eyeglass lenses, medical devices and optical materials for electronics.",
+    "生产眼镜镜片、医疗器械及电子行业用光学材料。"
+  ],
+  "8002.T": [
+    "Trades commodities and invests in food, energy and infrastructure projects.",
+    "从事大宗商品贸易，投资食品、能源及基础设施项目。"
+  ],
+  "8053.T": [
+    "Trades goods and invests in industries including metals, energy and transportation.",
+    "从事商品贸易，投资金属、能源及交通运输等行业。"
+  ],
+  "8725.T": [
+    "Provides property, casualty and life insurance in Japan and abroad.",
+    "在日本及海外提供财产险、意外险和寿险。"
+  ],
+  "AAL.L": [
+    "Mines copper, iron ore and other minerals.",
+    "开采铜、铁矿石及其他矿产。"
+  ],
+  "ACA.PA": [
+    "Offers retail banking, corporate finance, insurance and asset management.",
+    "提供零售银行、企业融资、保险及资产管理服务。"
+  ],
+  "ADANIPORTS.NS": [
+    "Operates ports, terminals and freight logistics networks.",
+    "运营港口、码头和货运物流网络。"
+  ],
+  "AENA.MC": [
+    "Manages airports in Spain and other countries.",
+    "在西班牙及海外运营机场。"
+  ],
+  "ASSA-B.ST": [
+    "Makes locks, automatic doors and electronic access systems.",
+    "生产门锁、自动门及电子门禁系统。"
+  ],
+  "BAS.DE": [
+    "Makes chemicals, industrial materials and crop protection products.",
+    "生产化学品、工业材料和植保产品。"
+  ],
+  "BN.PA": [
+    "Produces dairy products, bottled water and specialized nutrition products.",
+    "生产乳制品、瓶装水及专业营养品。"
+  ],
+  "BPAC11.SA": [
+    "Provides investment banking, trading and asset management services.",
+    "提供投资银行、证券交易及资产管理服务。"
+  ],
+  "CVE.TO": [
+    "Produces oil and natural gas and operates refineries in North America.",
+    "在北美开采石油和天然气并运营炼油厂。"
+  ],
+  "DANGREF.LG": [
+    "Refines crude oil into fuels and petrochemical products in Nigeria.",
+    "在尼日利亚将原油加工成燃料及石化产品。"
+  ],
+  "DNB.OL": [
+    "Offers banking and financial services to households and companies in Norway.",
+    "为挪威个人及企业客户提供银行和金融服务。"
+  ],
+  "DSV.CO": [
+    "Arranges air, sea and road freight and manages warehouses.",
+    "提供空运、海运、陆运和仓储服务。"
+  ],
+  "EBS.VI": [
+    "Provides retail and business banking across Central and Eastern Europe.",
+    "在中东欧地区提供个人和企业银行服务。"
+  ],
+  "ELE.MC": [
+    "Generates, distributes and sells electricity in the Iberian Peninsula.",
+    "在伊比利亚半岛经营发电、配电及售电业务。"
+  ],
+  "EOAN.DE": [
+    "Operates energy distribution networks and supplies electricity and gas in Europe.",
+    "在欧洲运营能源配送网络，供应电力和天然气。"
+  ],
+  "FFH.TO": [
+    "Owns insurance and reinsurance businesses and manages their investments.",
+    "经营保险和再保险业务，并管理相关投资。"
+  ],
+  "FNV.TO": [
+    "Finances mining projects in exchange for royalties or rights to buy future output.",
+    "为矿业项目提供资金，换取特许权使用费或未来产量的购买权。"
+  ],
+  "GALD.SW": [
+    "Develops skin treatments, injectable aesthetic products and dermatological skincare.",
+    "研发皮肤病治疗药物、注射医美产品及专业护肤品。"
+  ],
+  "GIVN.SW": [
+    "Creates flavors and fragrances for food, beverages and consumer goods.",
+    "为食品、饮料及日用消费品开发香精香料。"
+  ],
+  "GLE.PA": [
+    "Provides retail banking, corporate financing and capital markets services.",
+    "提供零售银行、企业融资和资本市场服务。"
+  ],
+  "HEI": [
+    "Makes aircraft replacement parts and electronic components for aerospace and defense.",
+    "为航空航天及国防行业生产飞机替换零件和电子元件。"
+  ],
+  "HEIA.AS": [
+    "Brews and sells beer and other beverages worldwide.",
+    "在全球酿造和销售啤酒及其他饮料。"
+  ],
+  "HOLN.SW": [
+    "Produces cement, concrete and other building materials.",
+    "生产水泥、混凝土及其他建筑材料。"
+  ],
+  "INE101A01026": [
+    "Manufactures SUVs, commercial vehicles and tractors in India.",
+    "在印度生产运动型多用途车、商用车和拖拉机。"
+  ],
+  "INFY.NS": [
+    "Provides IT consulting, software development and outsourcing services.",
+    "提供信息技术咨询、软件开发及外包服务。"
+  ],
+  "KBC.BR": [
+    "Provides banking and insurance services in Belgium and Central Europe.",
+    "在比利时和中欧提供银行及保险服务。"
+  ],
+  "KFH.KW": [
+    "Offers Islamic banking, financing and investment services.",
+    "提供伊斯兰银行、融资和投资服务。"
+  ],
+  "KMGZ.KZ": [
+    "Produces, transports and refines oil in Kazakhstan.",
+    "在哈萨克斯坦开采、运输和提炼石油。"
+  ],
+  "LKOH.ME": [
+    "Explores for oil and gas, operates refineries and sells fuels.",
+    "从事油气勘探、炼油和燃料销售。"
+  ],
+  "MAERSK-B.CO": [
+    "Moves freight by sea and land and operates ports and warehouses.",
+    "提供海陆货运服务，运营港口和仓库。"
+  ],
+  "MARUTI.NS": [
+    "Manufactures and sells passenger cars in India.",
+    "在印度生产和销售乘用车。"
+  ],
+  "MT.AS": [
+    "Produces steel and mines iron ore.",
+    "生产钢铁并开采铁矿石。"
+  ],
+  "NTRA": [
+    "Develops genetic tests for cancer, pregnancy and organ transplant monitoring.",
+    "研发用于肿瘤检测、产前筛查和器官移植监测的基因检测产品。"
+  ],
+  "NUTRESA.CL": [
+    "Produces packaged foods including coffee, chocolate and biscuits.",
+    "生产咖啡、巧克力、饼干等包装食品。"
+  ],
+  "ORA.PA": [
+    "Provides mobile, fixed broadband and enterprise communications services.",
+    "提供移动通信、固定宽带及企业通信服务。"
+  ],
+  "P911.DE": [
+    "Designs, manufactures and sells sports cars and luxury SUVs.",
+    "设计、生产和销售跑车及豪华SUV。"
+  ],
+  "QNBK.QA": [
+    "Provides retail, corporate and investment banking services.",
+    "提供零售银行、企业银行及投资银行服务。"
+  ],
+  "RHM.DE": [
+    "Makes military vehicles, ammunition and electronic defense systems.",
+    "生产军用车辆、弹药和电子防务系统。"
+  ],
+  "RWE.DE": [
+    "Generates electricity from wind, solar, gas and other sources.",
+    "利用风能、太阳能、天然气等能源发电。"
+  ],
+  "SCMN.SW": [
+    "Provides mobile, broadband and IT services in Switzerland and Italy.",
+    "在瑞士和意大利提供移动通信、宽带及信息技术服务。"
+  ],
+  "SREN.SW": [
+    "Provides reinsurance and commercial insurance to businesses worldwide.",
+    "为全球企业提供再保险及商业保险服务。"
+  ],
+  "STAN.L": [
+    "Provides personal and corporate banking across Asia, Africa and the Middle East.",
+    "在亚洲、非洲及中东提供个人和企业银行服务。"
+  ],
+  "SWED-A.ST": [
+    "Provides mortgages, savings and business banking in Sweden and the Baltic states.",
+    "在瑞典及波罗的海国家提供房贷、储蓄和企业银行服务。"
+  ],
+  "TEVA": [
+    "Develops and sells generic and specialty medicines.",
+    "研发和销售仿制药及专科药物。"
+  ],
+  "TSCO.L": [
+    "Operates supermarkets and sells groceries online.",
+    "经营连锁超市及网上食品零售业务。"
+  ],
+  "U11.SI": [
+    "Offers personal banking, business financing and wealth management across Asia.",
+    "在亚洲提供个人银行、企业融资和财富管理服务。"
+  ],
+  "UI": [
+    "Makes wireless networking equipment, switches and security cameras.",
+    "生产无线网络设备、交换机及安防摄像机。"
+  ],
+  "VIK": [
+    "Operates river, ocean and expedition cruises.",
+    "经营内河游轮、远洋游轮和探险邮轮业务。"
+  ],
+  "WALMEX.MX": [
+    "Operates supermarkets, discount stores and warehouse clubs in Mexico and Central America.",
+    "在墨西哥和中美洲经营超市、折扣店及会员仓储店。"
+  ],
+  "WCN": [
+    "Collects, recycles and disposes of waste in the United States and Canada.",
+    "在美国和加拿大提供废物收集、回收及处理服务。"
+  ],
+  "Z74.SI": [
+    "Provides mobile, broadband and enterprise technology services.",
+    "提供移动通信、宽带和企业技术服务。"
+  ],
+  "ZS": [
+    "Provides cloud security software for internet access and private applications.",
+    "提供保护互联网访问和企业内部应用的云安全软件。"
+  ],
   "005380.KS": [
     "Builds and sells passenger cars, SUVs and commercial vehicles.",
     "生产和销售轿车、SUV及商用车。"
