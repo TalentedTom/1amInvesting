@@ -343,7 +343,19 @@
             height=viewport.clientHeight;
             if(width&&height) populate();
         }
+        // Suspend the current drill-down while searching. A query with no
+        // matching tiles must not erase the visitor's sector or industry.
+        let beforeSearch;
         function refresh(next,settings,feed) {
+            if (settings.query && !beforeSearch) {
+                beforeSearch = {sector, industry, onlyData, nasdaq:settings.nasdaq};
+                sector = industry = '';
+                onlyData = false;
+            } else if (!settings.query && beforeSearch) {
+                if (beforeSearch.nasdaq === settings.nasdaq) ({sector, industry} = beforeSearch);
+                onlyData = beforeSearch.onlyData;
+                beforeSearch = null;
+            }
             state=settings;
             scores=feed;
             rows=next.filter(r=>Number.isFinite(r.cap)&&r.cap>0);

@@ -1653,7 +1653,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchResults = document.getElementById('sc-search-results');
     const searchJump = document.getElementById('search-jump');
     const searchStocks = document.getElementById('search-stocks');
-    const SEARCH_MAX_RESULTS = 8;
+    const SEARCH_PAGE_SIZE = 16;
     let searchMatches = [];
 
     // Exact ticker, ticker prefix, company prefix, then partial matches.
@@ -1664,15 +1664,19 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const row of displayRows) {
             const ticker = row.Ticker;
             if (!ticker) continue;
-            const symbol = ticker.toLocaleLowerCase();
             const name = listingName(row);
-            const names = [name, row.Name, row._englishName, english.get(ticker), TAIWAN_ENGLISH_NAMES[ticker]]
+            const issuer = window.SP500?.member(ticker) || window.SP500?.member(ticker, true);
+            const symbols = [ticker, ...(issuer?.symbols || [])].map(s => s.toLocaleLowerCase());
+            const names = [name, row.Name, row._englishName, english.get(ticker), TAIWAN_ENGLISH_NAMES[ticker],
+                issuer?.name, window.COMPANY_NAMES_ZH?.[ticker], issuer && window.SP500.companyName(ticker, 'zh-CN')]
                 .filter(Boolean).map(v => v.toLocaleLowerCase());
+            // Index share classes also accept exchange spellings such as BRK-B.
+            const key = issuer ? query.replace('-', '.') : query;
             let score;
-            if (symbol === query) score = 1000;
-            else if (symbol.startsWith(query)) score = 500 - symbol.length;
+            if (symbols.includes(key)) score = 1000;
+            else if (symbols.some(s => s.startsWith(key))) score = 500 - ticker.length;
             else if (names.some(n => n.startsWith(query))) score = 300;
-            else if (symbol.includes(query)) score = 200;
+            else if (symbols.some(s => s.includes(key))) score = 200;
             else if (names.some(n => n.includes(query))) score = 100;
             else continue;
             matches.push({ticker, name, score});
@@ -1681,13 +1685,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function renderSearchResults() {
-        if (!companyQuery) {
-            searchResults.classList.add('hidden');
-            searchStocks.replaceChildren();
-            return;
-        }
+        searchStocks.replaceChildren();
+        searchResults.classList.toggle('hidden', !companyQuery);
+        if (!companyQuery) return;
+        appendSearchMatches();
+        searchResults.scrollTop = 0;
+    }
+
+    // A view may only contain a subset (e.g. Nasdaq-100). Make every match
+    // reachable from the dropdown without building hundreds of rows per key.
+    function appendSearchMatches() {
+        const start = searchStocks.childElementCount;
+        if (start >= searchMatches.length) return;
         const {escape, logo} = window.CompanyCards;
-        searchStocks.innerHTML = searchMatches.slice(0, SEARCH_MAX_RESULTS).map(({ticker, name}) => {
+        const html = searchMatches.slice(start, start + SEARCH_PAGE_SIZE).map(({ticker, name}) => {
             const symbol = escape(ticker);
             const report = deepDiveAvailable.has(ticker)
                 ? `<button type="button" class="lookup-report" data-search-report="${symbol}" aria-label="${escape(tr('cards_report') + ' · ' + ticker)}">${escape(tr('cards_report'))}</button>`
@@ -1701,8 +1712,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>${report}
             </div>`;
         }).join('');
-        searchResults.scrollTop = 0;
-        searchResults.classList.remove('hidden');
+        searchStocks.insertAdjacentHTML('beforeend', html);
     }
 
     function clearSearch() {
@@ -1730,6 +1740,11 @@ document.addEventListener('DOMContentLoaded', () => {
             clearSearch();
             searchInput.focus({preventScroll: true});
         });
+        searchResults.addEventListener('scroll', () => {
+            if (searchResults.scrollTop + searchResults.clientHeight >= searchResults.scrollHeight - 100) {
+                appendSearchMatches();
+            }
+        }, {passive:true});
         searchJump.addEventListener('click', () => {
             searchResults.classList.add('hidden');
             const selected = document.querySelector('[data-portfolio-view][aria-pressed="true"]');
@@ -1754,7 +1769,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const {ticker, searchReport} = button.dataset;
             clearSearch();
             searchInput.focus({preventScroll: true});
-            if (ticker && indexActive()) return indexView.open(ticker, searchInput);
+            if (ticker && indexActive() && window.SP500.member(ticker, portfolioView === 'heatmap' && mapIndex === 'nasdaq100')) {
+                return indexView.open(ticker, searchInput);
+            }
             if (ticker && portfolioView === 'market' && opportunities?.open(ticker)) return;
             if (ticker && portfolioView === 'strength' && strength?.open(ticker)) return;
             if (ticker) cardBrowser.openCompany(ticker, searchInput);
@@ -2522,8 +2539,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const fullData = window.PORTFOLIO_DATA;
             if (!fullData || !fullData[currentLang]) return;
-            const wideRoster = ['cards', 'table', 'strength', 'market'].includes(portfolioView);
-            const rows = wideRoster ? window.ResearchRoster.extend(fullData[currentLang], indexDay) : fullData[currentLang];
+            // Search and company overviews always have the entire published roster.
+            const rows = window.ResearchRoster.extend(fullData[currentLang], indexDay);
             const data = personalBases.project(rows);
             for (const row of data) {
                 // Keep the full USD amount on the display copy for numeric sorting.
@@ -2544,24 +2561,15 @@ document.addEventListener('DOMContentLoaded', () => {
             personalBases.finish(data, parseLooseNumber, TARGET_QUARTER);
             data.filter(row => row._synthetic).forEach(row => _qPctCache.delete(row));
 
-            // Filter out empty rows AND apply the active filters. All are keyed
-            // off English columns so language switches don't break the logic.
-            const passesFilters = row => !marketCapFilter || (row._research
-                ? marketCapFilter.matchesAmount(row.Ticker, row[MARKET_CAP])
-                : marketCapFilter.matches(row.Ticker, !!row._synthetic));
-            let validData = data.filter(row => {
-                if (!row.Ticker || !passesFilters(row)) return false;
-
-                // Watchlist filter — starred tickers only. Keyed off the
-                // English row's canonical Ticker so it survives language
-                // switches, same as the filters above.
-                if (watchlistOnly) {
-                    const sym = String(row.Ticker).trim();
-                    if (!watchlist.has(sym)) return false;
-                }
-
-                return true;
-            });
+            // A query temporarily bypasses the browsing filters. Clearing it
+            // restores the same group, regions, cap range and Starred selection.
+            const searching = !!companyQuery;
+            const starsOnly = watchlistOnly && !searching;
+            const passesFilters = row => searching || ((!starsOnly || watchlist.has(row.Ticker)) &&
+                (!marketCapFilter || (row._research
+                    ? marketCapFilter.matchesAmount(row.Ticker, row[MARKET_CAP])
+                    : marketCapFilter.matches(row.Ticker, !!row._synthetic))));
+            const validData = data.filter(row => row.Ticker && passesFilters(row));
 
             // === Compute live ranks based on current Total ===
             // The Rank column in data.js was authored manually (or by a prior
@@ -2693,10 +2701,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const showIndex = indexActive();
             const nasdaq = portfolioView === 'heatmap' && mapIndex === 'nasdaq100';
             const inIndex = row => window.SP500.member(row.Ticker, nasdaq);
-            searchMatches = !companyQuery ? [] : showIndex
-                ? window.SP500.search(companyQuery, data, currentLang, nasdaq)
-                : matchingStocks(companyQuery, enData);
-            if (companyQuery && marketCapFilter) searchMatches = searchMatches.filter(r => marketCapFilter.inGroup(r.ticker));
+            searchMatches = searching ? matchingStocks(companyQuery, enData) : [];
             const matched = companyQuery && new Set(searchMatches.map(r => r.ticker));
             const candidates = showIndex ? validData.filter(inIndex) : validData;
             const shown = matched ? candidates.filter(r => matched.has(r.Ticker)) : candidates;
@@ -2713,14 +2718,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 indexView.refresh({
                     heatmap: portfolioView === 'heatmap', nasdaq, indexDay, quotes: latestQuotes, quoteTime: lastLiveDataMs,
                     language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
-                    factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly,
-                    allowed: (ticker, cap) => marketCapFilter.matchesAmount(ticker, cap),
+                    factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly: starsOnly,
+                    allowed: (ticker, cap) => searching || marketCapFilter.matchesAmount(ticker, cap),
                     resultCount(n) {
                         searchJump.hidden = !n && searchMatches.length > 0;
                         searchJump.disabled = !n;
                         searchJump.textContent = n ? tr('search_jump', {n}) : tr('no_rows');
                     },
-                    companies: data.filter(inIndex).map(row => ({
+                    // The index supplies its own standalone models and reference prices.
+                    companies: data.filter(row => !row._research && inIndex(row)).map(row => ({
                         ticker: row.Ticker, name: listingName(row), logo: window.COMPANY_LOGOS?.[row.Ticker]?.src,
                         price: parseLooseNumber(row['Current Price']), custom: row._baseCustom,
                         target: cardPriceTarget(row), upside: parseLooseNumber(scaledEvUpside(row))
@@ -2729,8 +2735,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             if (portfolioView === 'market' || portfolioView === 'strength') {
                 // Rankings use completed sessions. Displayed upside follows the current valuation.
-                const eligible = data.filter(r => (portfolioView === 'market' || !r._synthetic) && passesFilters(r)
-                    && (!watchlistOnly || watchlist.has(r.Ticker)));
+                const eligible = data.filter(r => (portfolioView === 'market' || !r._synthetic) && passesFilters(r));
                 if (portfolioView === 'strength') {
                     const members = eligible.filter(r => r.Ticker && (!matched || matched.has(r.Ticker)));
                     strength.refresh({
@@ -2749,8 +2754,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else opportunities.refresh({
                     language: currentLang, factor: multipleFactor(), starred: watchlist, portfolioStars,
                     quarters: QUARTER_COLS, horizon: TARGET_QUARTER, quoteTime: lastLiveDataMs,
-                    watchlistOnly, matches: matched,
-                    groupUnavailable: !data.some(r => marketCapFilter.inGroup(r.Ticker)),
+                    watchlistOnly: starsOnly, matches: matched,
+                    groupUnavailable: !searching && !data.some(r => marketCapFilter.inGroup(r.Ticker)),
                     companies: eligible.map(marketCompany),
                     peerRoster: new Map(data.map(r => [r.Ticker, r])),
                     marketCompany
@@ -2795,7 +2800,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modelOverview: tr('cards_overview'), price: tr('cards_price'), dailyChange: tr('cards_daily_change'), base: tr('cards_base'),
             upside: tr('cards_upside'), targets: tr('cards_targets'), currency: tr('cards_currency'),
             evExplanation: tr('cards_ev_explanation'), driverExplanation: tr('cards_driver_explanation'), disclaimer: tr('cards_disclaimer'), marketCap: tr('cap_title'),
-            empty: watchlistOnly ? tr('watchlist_no_match') : tr('no_rows')
+            empty: watchlistOnly && !companyQuery ? tr('watchlist_no_match') : tr('no_rows')
         };
         function asCard(row) {
             const priceTarget = cardPriceTarget(row);
@@ -2993,7 +2998,7 @@ document.addEventListener('DOMContentLoaded', () => {
             //   - ordinary over-filtering        -> generic
             let msg;
             if (watchlistOnly && watchlist.size === 0) msg = tr('watchlist_empty');
-            else if (watchlistOnly) msg = tr('watchlist_no_match');
+            else if (watchlistOnly && !companyQuery) msg = tr('watchlist_no_match');
             else msg = tr('no_rows');
             bodyHtml = `<tr class="empty-row"><td colspan="100%">${msg}</td></tr>`;
         }

@@ -992,6 +992,7 @@ window.MarketOpportunities = (() => {
         // Readings come from the verified scan. A missing PNG has no effect on rank.
         let readings = new Map(), haveAdr = false, showSignals = false;
         let modelQuarter, modelOrder = 'portfolio', cloudSide = 'all';
+        let beforeSearch;
         const adrSide = signed => signed <= -3 ? 'long' : signed >= 3 ? 'short' : 'neutral';
         const sides = ['all','long','neutral','short'];
         const initialSide = new URL(location.href).searchParams.get('side');
@@ -1040,6 +1041,10 @@ window.MarketOpportunities = (() => {
                 modelOrder = 'adr';
                 cloudSide = ['oversold','long'].includes(initialSide) ? 'long' :
                     ['overbought','short'].includes(initialSide) ? 'short' : initialSide === 'neutral' ? 'neutral' : 'all';
+                if (beforeSearch) {
+                    beforeSearch.cloudSide = cloudSide;
+                    cloudSide = 'all';
+                }
             }
         }
         function signalScreen() {
@@ -1290,6 +1295,15 @@ window.MarketOpportunities = (() => {
 
         function render() {
             if (!active) return;
+            // Search spans all signal buckets, including stocks without readings.
+            if (options.matches && !beforeSearch) {
+                beforeSearch = {cloudSide, showSignals};
+                cloudSide = 'all';
+                showSignals = false;
+            } else if (!options.matches && beforeSearch) {
+                ({cloudSide, showSignals} = beforeSearch);
+                beforeSearch = null;
+            }
             const app = $('app');
             if (options.groupUnavailable) {
                 comparison = null;

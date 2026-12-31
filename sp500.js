@@ -140,8 +140,18 @@
             dialog.showModal();
             dialog.scrollTop=0;
         }
+        let beforeSearch;
         function refresh(next) {
+            if (next.query && !beforeSearch) {
+                beforeSearch = {sector, coveredOnly, page};
+                sector = '';
+                coveredOnly = false;
+            }
             if (state?.query!==next.query || state?.watchlistOnly!==next.watchlistOnly) page=0;
+            if (!next.query && beforeSearch) {
+                ({sector, coveredOnly, page} = beforeSearch);
+                beforeSearch = null;
+            }
             state=next;
             const master=masterByIssuer(state.companies,state.nasdaq);
             const universe=state.nasdaq ? nasdaqCompanies : companies;
@@ -282,7 +292,7 @@
         return {refresh,open,setStrength,leaveMap(){heat?.leave();},hide(){if(dialog.open) dialog.close();}};
     }
     function companyName(ticker,lang) {
-        const item = member(ticker);
+        const item = member(ticker) || member(ticker,true);
         return item ? translate(item,lang === 'zh-CN') : ticker;
     }
     window.SP500={member,search,create,monogram,companyName};
