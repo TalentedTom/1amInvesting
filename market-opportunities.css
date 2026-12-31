@@ -714,3 +714,91 @@ dialog.chart-viewer{
 .rank-status{display:flex;justify-content:center;align-items:center;gap:10px;min-height:38px;margin:-6px 8px 4px;color:var(--muted);font-size:12px}
 .rank-status .retry{color:var(--blue);font-weight:600;min-height:40px}
 @media(max-width:600px){.rank-status .retry,.adr-tabs button{min-height:44px}}
+
+/* An inline comparison keeps the selected company's chart in reach. */
+.model-tools {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:4px 10px;
+    margin:9px 20px;
+}
+.model-tools:empty { display:none }
+.model-tools .model-snapshot-target { margin:0; text-align:left }
+.similar-button {
+    min-height:38px;
+    padding:7px 13px;
+    border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);
+    border-radius:10px;
+    color:var(--blue);
+    background:var(--bluebg);
+}
+.similar-button:hover,.similar-button[aria-expanded=true] { background:var(--blue); color:var(--card) }
+.chartPanel > .similar-button { margin:0 16px 8px }
+.peer-panel {
+    margin:10px 20px;
+    border:var(--line);
+    border-radius:12px;
+    overflow:hidden;
+    background:var(--card);
+}
+.peer-heading,.peer-notes,.peer-labels { background:var(--soft); color:var(--muted); font-size:12px }
+.peer-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:4px 10px;
+    flex-wrap:wrap;
+    padding:10px 13px 6px;
+}
+.peer-heading h3 { font-size:14px; margin:0; color:var(--ink) }
+.peer-line {
+    width:100%;
+    display:grid;
+    grid-template-columns:minmax(0,2.6fr) 1.15fr repeat(2,1fr) 1.15fr;
+    gap:6px;
+    text-align:right;
+    align-items:center;
+    padding:7px 13px;
+    font-size:13px;
+    font-variant-numeric:tabular-nums;
+}
+.peer-line > :first-child { text-align:left }
+.peer-line > :nth-child(2) { text-align:center }
+.peer-labels { font-size:11.5px; padding-top:0; font-weight:600 }
+button.peer-line { min-height:50px; border-top:1px solid var(--rule); white-space:normal; line-height:1.3 }
+button.peer-line:hover { color:var(--ink); background:var(--soft) }
+button.peer-line[aria-current=true] { background:var(--bluebg); box-shadow:inset 3px 0 var(--blue) }
+button.peer-line:focus-visible { outline-offset:-3px }
+.peer-name { display:flex; align-items:center; gap:9px; min-width:0 }
+.peer-name > span:last-child { min-width:0 }
+.peer-name b,.peer-name small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+.peer-name b { color:var(--blue) }
+.peer-name small,.peer-line .adr-cell small { color:var(--muted); font-size:11px; font-weight:500 }
+.peer-line .adr-cell { justify-items:center }
+.peer-line .adr-value { padding-inline:4px }
+.peer-notes { padding:7px 13px; border-top:1px solid var(--rule); font-size:11px }
+@media (max-width:1150px) {
+    .peer-name .logo { display:none }
+    .peer-line { font-size:12px; gap:4px; padding-inline:9px }
+    .peer-labels { font-size:11px }
+}
+@media (max-width:650px) {
+    .model-tools { margin:6px 10px; gap:4px }
+    .model-tools .model-snapshot-target { font-size:12px; flex:1 1 154px }
+    .similar-button { font-size:12px; padding:6px 9px; min-height:44px; gap:5px }
+    .peer-panel { margin:8px 9px }
+    .peer-heading { padding:8px 8px 6px; font-size:10.5px }
+    .peer-heading h3 { font-size:13px }
+    .peer-line { grid-template-columns:minmax(0,1fr) 58px 48px 48px minmax(56px,max-content); padding-inline:7px; gap:3px }
+    .peer-line .adr-value,.peer-line .model-upside { font-size:11.5px }
+    .peer-line .adr-cell small,.peer-name small,.peer-notes { font-size:10px }
+    .peer-notes { padding:7px 8px }
+}
+@media (max-width:389px) {
+    .peer-line { font-size:11px; grid-template-columns:minmax(0,1fr) 49px 43px 43px minmax(47px,max-content); gap:2px; padding-inline:5px }
+    .peer-line .adr-cell small { font-size:9px }
+    .peer-line .adr-value { padding:0 }
+    .peer-line .model-upside,.peer-labels { font-size:10px }
+}

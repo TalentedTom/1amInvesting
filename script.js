@@ -2505,6 +2505,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!document.hidden) pollLiveData(false);
     });
 
+    function marketCompany(r) {
+        return {
+            ticker: r.Ticker, name: listingName(r),
+            unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),
+            forecasts: QUARTER_COLS.map(q => parseLooseNumber(r[q])),
+            upsides: QUARTER_COLS.map(q => quarterPctChanges(r).get(q)),
+            referenceDate: r._referenceDate,
+            logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
+            description: window.COMPANY_DESCRIPTIONS[r.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0]
+        };
+    }
+
     // Initialize Data from global JS variable
     function renderData() {
         try {
@@ -2739,15 +2751,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     quarters: QUARTER_COLS, horizon: TARGET_QUARTER, quoteTime: lastLiveDataMs,
                     watchlistOnly, matches: matched,
                     groupUnavailable: !data.some(r => marketCapFilter.inGroup(r.Ticker)),
-                    companies: eligible.map(r => ({
-                        ticker: r.Ticker, name: listingName(r),
-                        unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),
-                        forecasts: QUARTER_COLS.map(q => parseLooseNumber(r[q])),
-                        upsides: QUARTER_COLS.map(q => quarterPctChanges(r).get(q)),
-                        referenceDate: r._referenceDate,
-                        logo: window.COMPANY_LOGOS?.[r.Ticker]?.src,
-                        description: window.COMPANY_DESCRIPTIONS[r.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0]
-                    }))
+                    companies: eligible.map(marketCompany),
+                    peerRoster: new Map(data.map(r => [r.Ticker, r])),
+                    marketCompany
                 });
             }
             researchTools.refresh();
@@ -3470,6 +3476,7 @@ document.addEventListener('DOMContentLoaded', () => {
         opportunities = window.MarketOpportunities.create(marketHost, {
             clearStockGroup: () => marketCapFilter.clearGroup(),
             ticker: marketTicker, toggleWatchlist, starAction, applyMultiple, tvPartner,
+            requestScores: () => strength?.refreshScores(),
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener),
             resultCount(n) {
                 if (portfolioView !== 'market') return;
@@ -3506,8 +3513,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (strengthHost && window.RelativeStrength) {
         strength = window.RelativeStrength.create(strengthHost, {
             ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol, tvPartner,
-            indexVisible: indexActive,
-            onPublicScores: feed => indexView?.setStrength(feed),
+            indexVisible: () => indexActive() || !!opportunities?.comparing(),
+            onPublicScores: feed => {
+                indexView?.setStrength(feed);
+                opportunities?.setStrength(feed);
+            },
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });
     }

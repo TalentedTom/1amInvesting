@@ -103,6 +103,7 @@ window.MarketOpportunities = (() => {
             },
             factors = [1, 1.25, 1.5];
         const paths = {
+            peers: 'M3 4h7v7H3zM14 4h7v7h-7zM6.5 11v5h11v-5M12 16v5',
             bars: 'M4 19V9m5 10V4m6 15v-7m5 7V7',
             date: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18',
             down: 'm6 9 6 6 6-6',
@@ -381,7 +382,7 @@ window.MarketOpportunities = (() => {
         function spotlight(x) {
             return '<section class="focus" id="spotlight"><div class="panel chartPanel">' +
                 stockNav() + '<div class="row charthead">' +
-                company(x) + '</div><div class="closeline"><span>' + esc(x.description) + '</span><time>' + t(
+                company(x) + '</div>' + similarButton(x) + '<div class="closeline"><span>' + esc(x.description) + '</span><time>' + t(
                     'Close · ', '收盘 · ') + date(x.date, true) + '</time></div><div class="spread phoneSignal">' +
                 signal(x) + '<div class="row"><span class="dim">' + t('Fair value', '公允价值') + '</span><b>' + money(fv(
                     x), x) + '</b>' + metric(rel(x)) + '</div></div>' + withSnapshot(x, chartBody(x), t('Price & ADR','股价与 ADR')) + '</div>' + insight(x) +
@@ -777,6 +778,7 @@ window.MarketOpportunities = (() => {
         function step(direction, fromList = false) {
             if (!active || stocks.length < 2) return;
             const {section, stock} = neighbor(direction);
+            if (comparison) return selectPeer(stock.ticker);
             if (signalScreen()) filter = section.key;
             open(stock.ticker, fromList);
         }
@@ -1041,7 +1043,7 @@ window.MarketOpportunities = (() => {
             }
         }
         function signalScreen() {
-            return !waitingForDaily() && !!data && (!haveAdr || showSignals);
+            return !comparison && !waitingForDaily() && !!data && (!haveAdr || showSignals);
         }
         function rankNavigation() {
             if (!haveAdr || !data) return '';
@@ -1051,7 +1053,7 @@ window.MarketOpportunities = (() => {
         }
         const sideName = side => side==='long' ? t('Oversold','超卖') : side==='short' ? t('Overbought','超买') :
             side==='neutral' ? t('Neutral','中性') : t('All','全部');
-        function cloudControls(universe) {
+        function cloudControls(universe, listed) {
             const tabs = sides.map(k => {
                 const unavailable = k !== 'all' && !haveAdr;
                 const n = k === 'all' ? universe.length :
@@ -1077,7 +1079,7 @@ window.MarketOpportunities = (() => {
                     t(count + '/' + universe.length + ' with ADR readings', count + '/' + universe.length + ' 只证券有 ADR 读数') +
                     '<br>' + esc(description) + '</div>';
             }
-            const hits = stocks.filter(x=>x.reading?.inCloud).length;
+            const hits = listed.filter(x=>x.reading?.inCloud).length;
             const note = t('Solid badges mark closes at or past the 7× edge','深色标签表示收盘价触及或越过7倍云带边界');
             return controls +
                 '<div class="adr-hint">' + t('Morning scan','早盘扫描') + ' · ' + date(data.date) + ' · ' + esc(description) +
@@ -1107,6 +1109,87 @@ window.MarketOpportunities = (() => {
             if (detail) return '<span class="adr-detail'+hitClass+'">' + value + '<small>' + sideName(side)+' · ' + stamp + '</small></span>';
             return '<span class="adr-cell'+hitClass+'">' + value + '<small>' + sideName(side) + '</small>' + '</span>';
         }
+        function modelUpside(r, i) {
+            const value = r.upsides?.[i];
+            if (!number(value)) return '';
+            const basis = r.referenceDate ? t('Research reference price','研究参考价') + ' · ' + r.referenceDate : t('Current price','当前股价');
+            return '<span class="model-upside ' + tone(value) + '" title="' + esc(t('Upside','上涨空间') + ' · ' + basis) + '">' +
+                window.ResearchRoster.upsideText(value) + (r.referenceDate ? '†' : '') + '</span>';
+        }
+        // A comparison is temporary. Leave the visitor's list, URL and saved
+        // selection intact as they browse peers outside the current filters.
+        let comparison = null, strengthFeed;
+        function groupFor(symbol) {
+            return options.peerRoster && window.SimilarStocks?.match(symbol, options.peerRoster);
+        }
+        function similarButton(x) {
+            if (!comparison && !groupFor(x.ticker)) return '';
+            const text = !comparison ? icon('peers') + t('Similar Stocks', '同业对比')
+                : x.ticker === comparison.origin ? icon('close') + t('Close comparison', '收起对比')
+                : icon('back') + t('Back to ', '返回 ') + esc(comparison.origin);
+            return tag('similar', '', text, 'similar-button', 'aria-expanded="' + !!comparison + '"');
+        }
+        function toggleComparison() {
+            if (comparison) {
+                wanted = comparison.origin;
+                comparison = null;
+            } else {
+                const origin = selected.ticker;
+                const group = groupFor(origin);
+                if (!group) return;
+                comparison = {...group, origin, current:origin};
+                site.requestScores();
+            }
+            render();
+            root.querySelector('.similar-button')?.focus({preventScroll:true});
+        }
+        function comparePanel() {
+            if (!comparison) return '';
+            const horizon = options.quarters.indexOf(options.horizon);
+            const fmtMove = window.RelativeStrength.formatMove;
+            const score = value => '<b class="' + tone(value) + '">' + fmtMove(value) + '</b>';
+            const rows = stocks.map(r => {
+                const rs = strengthFeed?.scores.get(r.ticker);
+                const instrument = '<span class="peer-name">' + logo(r,true) +
+                    '<span><b>' + ticker(r) + '</b><small>' + name(r) + '</small></span></span>';
+                return tag('peer', r.ticker, instrument +
+                    (r.reading ? adrBadge(r) : '<span class="dim">—</span>') +
+                    score(rs?.week) + score(rs?.month) + '<span>' + (modelUpside(r, horizon) || '—') + '</span>',
+                    'peer-line', 'aria-current="' + (r === selected) + '" title="' + name(r) + '"');
+            }).join('');
+            const notes = [];
+            const adrDate = indicatorDate || data?.date;
+            if (adrDate) notes.push('ADR · ' + date(adrDate));
+            notes.push(strengthFeed ? t('RS vs QQQ','相对 QQQ 强度') + ' · ' + date(strengthFeed.asOf)
+                : strengthFeed === undefined ? t('Loading RS…','正在加载相对强度…') : t('RS unavailable','暂无相对强度'));
+            if (!viewSnapshot || !snapshots.has(selected.ticker)) notes.push(quarter(options.horizon) + t(' upside','上涨空间'));
+            if (stocks.some(r => r.referenceDate)) notes.push(t('† Research reference price', '† 研究参考价'));
+            return '<section class="peer-panel" aria-labelledby="peer-title">' +
+                '<div class="peer-heading"><h3 id="peer-title">' + esc(t(comparison.en, comparison.zh)) +
+                '</h3><span>' + t('Select a stock to view its chart','选择股票查看图表') + '</span></div>' +
+                '<div class="peer-line peer-labels"><span>' + t('Company','公司') + '</span><span>ADR ×</span>' +
+                '<span>' + t('1W RS','1周 RS') + '</span><span>' + t('1M RS','1月 RS') + '</span>' +
+                '<span>' + t('Upside','上涨空间') + '</span></div>' + rows +
+                '<p class="peer-notes">' + notes.join('　') + '</p></section>';
+        }
+        function setStrength(feed) {
+            strengthFeed = feed || null;
+            const panel = root.querySelector('.peer-panel');
+            if (active && comparison && panel) {
+                const focus = root.activeElement?.dataset;
+                panel.outerHTML = comparePanel();
+                if (focus?.act === 'peer') {
+                    all('[data-act="peer"]').find(el => el.dataset.key === focus.key)?.focus({preventScroll:true});
+                }
+            }
+        }
+
+        function selectPeer(symbol) {
+            if (!comparison || !stocks.some(r => r.ticker === symbol)) return;
+            comparison.current = symbol;
+            render();
+            all('[data-act="peer"]').find(el => el.dataset.key === symbol)?.focus({preventScroll:true});
+        }
         function modelScreen() {
             const {quarters, horizon, matches, companies} = options;
             const active = quarters.indexOf(horizon);
@@ -1119,13 +1202,6 @@ window.MarketOpportunities = (() => {
                 const v = price(x, i);
                 return v === null ? '—' : fmt(v, x);
             };
-            const upside = (r, i) => {
-                const value = r.upsides?.[i];
-                if (!number(value)) return '';
-                const basis = r.referenceDate ? t('Research reference price','研究参考价') + ' · ' + r.referenceDate : t('Current price','当前股价');
-                return '<span class="model-upside ' + tone(value) + '" title="' + esc(t('Upside','上涨空间') + ' · ' + basis) + '">' +
-                    window.ResearchRoster.upsideText(value) + (r.referenceDate ? '†' : '') + '</span>';
-            };
             const heading = t('Quarterly targets', '季度目标价');
             const universe = companies.filter(x => !matches || matches.has(x.ticker)).map(x => (
                 {...x, pic:x.logo, reading:readings.get(x.ticker)}));
@@ -1137,6 +1213,16 @@ window.MarketOpportunities = (() => {
             sections = [{key:cloudSide, name:sideName(cloudSide), rows:stocks}];
             selected = stocks.find(x => x.ticker === wanted) || stocks.find(x => x.ticker === selected?.ticker)
                 || (modelOrder === 'adr' ? stocks[0] : stocks.find(x => x.forecasts.every(v => v > 0))) || stocks[0];
+            const listed = stocks;
+            if (comparison && !universe.some(r => r.ticker === comparison.origin)) comparison = null;
+            if (comparison) {
+                stocks = [comparison.origin, ...comparison.peers].filter(k => options.peerRoster.has(k)).map(k => {
+                    const c = options.marketCompany(options.peerRoster.get(k));
+                    return {...c, pic:c.logo, reading:readings.get(k)};
+                });
+                sections = [{key:'similar', name:t('Similar','同业'), rows:stocks}];
+                selected = stocks.find(r => r.ticker === comparison.current) || stocks[0];
+            }
             const x = selected;
             if (!universe.length) return '<p class="empty">' + t('No matching companies. Try changing the filters.', '未找到匹配的公司，请调整筛选条件。') + '</p>';
             if (waitingForDaily()) {
@@ -1162,12 +1248,14 @@ window.MarketOpportunities = (() => {
                 '<div class="row charthead">' + logo(x) + '<div class="grow">' + title +
                 '<div class="symbol">' + ticker(x) + ' · ' + esc(x.unit) + '</div></div>' + adrBadge(x,true) + star(x) + '</div>' +
                 (x.description ? '<p class="model-description">' + esc(x.description) + '</p>' : '') +
+                '<div class="model-tools">' +
                 (viewSnapshot && snapshots.has(x.ticker) ? '<div class="model-snapshot-target">' +
                     quarter(horizon) + t(' target','目标价') + ' <b>' + amount(x,active) + ' ' + esc(x.unit) +
-                    '</b> ' + upside(x,active) + '</div>' : '') +
+                    '</b> ' + modelUpside(x,active) + '</div>' : '') +
+                similarButton(x) + '</div>' + comparePanel() +
                 withSnapshot(x, '<div class="spread model-quote"><div><small>' + quarter(quarters[index]) + t(' target','目标价') +
                 '</small><div class="titleName" aria-live="polite">' + amount(x,index) + ' <small>' + esc(x.unit) +
-                '</small> ' + upside(x,index) + '</div></div>' + modes() + '</div>' +
+                '</small> ' + modelUpside(x,index) + '</div></div>' + modes() + '</div>' +
                 '<div class="forecast-bars" role="group" aria-label="' + heading + '">' + bars + '</div>', heading) +
                 '<div class="spread model-foot"><span>' + (x.referenceDate
                     ? t('† Research reference price','† 研究参考价') + ' · ' + esc(x.referenceDate)
@@ -1178,10 +1266,10 @@ window.MarketOpportunities = (() => {
                 tag('overview',x.ticker,t('Company overview','公司概览') + icon('arrow'),'blue') + '</div></section>';
             };
             const ranked = haveAdr && modelOrder === 'adr';
-            const rows = stocks.map((r,i) => '<div class="model-row" aria-current="' + (x === r) + '">' +
+            const rows = listed.map((r,i) => '<div class="model-row" aria-current="' + (x?.ticker === r.ticker) + '">' +
                 tag('stock', r.ticker, logo(r,true) + '<span class="model-company"><b>' + ticker(r) +
                     '</b><small>' + name(r) + '</small></span>' + adrBadge(r) + '<span>' + (number(r.base) ? r.base : '—') +
-                    '</span><b>' + amount(r,active) + '<small>' + esc(r.unit) + ' ' + upside(r,active) + '</small></b>' +
+                    '</span><b>' + amount(r,active) + '<small>' + esc(r.unit) + ' ' + modelUpside(r,active) + '</small></b>' +
                     (ranked && r.reading ? '<span class="adr-rank">'+(i+1)+'</span>' : ''), 'model-open') +
                 star(r) + '</div>').join('');
             const order = [...(haveAdr ? [['adr',t('ADR% multiple ↓','ADR% 倍数 ↓')]] : []),
@@ -1194,8 +1282,8 @@ window.MarketOpportunities = (() => {
                 '">ADR% ×' + (modelOrder==='adr' ? ' ↓' : '') + '</span>' : '';
             return '<div class="model-layout">' + chartPanel() + '<section class="panel model-list' + (haveAdr ? ' has-adr' : '') +
                 (ranked ? ' has-ranks' : '') + '"><div class="spread">' +
-                '<h2>' + stocks.length + t(' stocks',' 只股票') + '</h2><select id="model-order" aria-label="' +
-                t('Sort stocks','股票排序') + '">' + order + '</select></div>' + cloudControls(universe) + '<div class="model-cols"><span>' +
+                '<h2>' + listed.length + t(' stocks',' 只股票') + '</h2><select id="model-order" aria-label="' +
+                t('Sort stocks','股票排序') + '">' + order + '</select></div>' + cloudControls(universe, listed) + '<div class="model-cols"><span>' +
                 t('Company','公司') + '</span>' + adrHead + '<span>' + t('Base','基础分') + '</span><span>' +
                 (zh && haveAdr ? horizon.slice(-4)+'年Q'+horizon[1] : quarter(horizon)) + '</span></div><div class="model-rows">' + rows + '</div></section></div>';
         }
@@ -1204,6 +1292,7 @@ window.MarketOpportunities = (() => {
             if (!active) return;
             const app = $('app');
             if (options.groupUnavailable) {
+                comparison = null;
                 stocks = [];
                 sections = [];
                 selected = undefined;
@@ -1255,6 +1344,7 @@ window.MarketOpportunities = (() => {
         }
 
         function open(ticker, scrollToChart = true) {
+            if (comparison) toggleComparison();
             const found = stocks.find(x => x.ticker === ticker);
             if (!found) return false;
             wanted = ticker;
@@ -1288,6 +1378,11 @@ window.MarketOpportunities = (() => {
         }
         // Keep navigation in the same filtered and sorted order as buttons and swipes.
         document.addEventListener('keydown', e => {
+            if (comparison && e.key === 'Escape' && !e.defaultPrevented && !$('modal').open &&
+                (e.target === host || e.target === document.body) && !document.querySelector('dialog[open]')) {
+                toggleComparison();
+                return;
+            }
             if (!active || !selected || stocks.length < 2 || e.defaultPrevented || e.isComposing ||
                 e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
             const direction = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 :
@@ -1423,6 +1518,7 @@ window.MarketOpportunities = (() => {
 
         root.addEventListener('change', e => {
             if (e.target.id === 'model-order') {
+                if (comparison) toggleComparison();
                 modelOrder = e.target.value;
                 root.querySelector('.model-rows').scrollTop = 0;
                 if (modelOrder === 'adr' && stocks.length) open(stocks.slice().sort(byCloudRank)[0].ticker, false);
@@ -1451,9 +1547,16 @@ window.MarketOpportunities = (() => {
                 key: k
             } = el.dataset, scope = el.closest('dialog') ? '#modal ' : '#app ';
             switch (act) {
+                case 'similar':
+                    toggleComparison();
+                    return;
+                case 'peer':
+                    selectPeer(k);
+                    return;
                 case 'clear-group': site.clearStockGroup(); return;
                 case 'rank-view': {
                     if (!haveAdr) break;
+                    comparison = null;
                     showSignals = k === 'signals';
                     if (showSignals) filter = 'all';
                     render();
@@ -1461,6 +1564,7 @@ window.MarketOpportunities = (() => {
                 }
                 case 'cloud-side': {
                     if (!haveAdr || !sides.includes(k) || (cloudSide===k && modelOrder==='adr')) break;
+                    comparison = null;
                     cloudSide = k;
                     modelOrder = 'adr';
                     wanted = '';
@@ -1614,6 +1718,7 @@ window.MarketOpportunities = (() => {
             const version = JSON.stringify([next.language, next.factor, next.horizon, next.quoteTime, next.watchlistOnly, next.groupUnavailable, [...next.starred],
                 [...next.portfolioStars], next.matches && [...next.matches], next.companies.map(x => x.ticker)
             ]);
+            if (comparison) site.requestScores();
             if (!entering && signature === version) {
                 if (Date.now() - lastRefresh > 300000) load();
                 return;
@@ -1634,6 +1739,7 @@ window.MarketOpportunities = (() => {
         function hide() {
             cancelGesture();
             active = false;
+            comparison = null;
             resize.disconnect();
             if ($('modal').open) $('modal').close()
         }
@@ -1648,6 +1754,8 @@ window.MarketOpportunities = (() => {
             hide,
             setDark,
             open,
+            comparing: () => !!comparison,
+            setStrength,
             modalOpen: () => $('modal').open
         };
     }
