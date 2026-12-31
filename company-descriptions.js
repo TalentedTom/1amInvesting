@@ -1,5 +1,357 @@
 /* One-sentence business profiles in English and Simplified Chinese, keyed by listing. */
 window.COMPANY_DESCRIPTIONS = {
+  "0016.HK": [
+    "Develops housing and owns shopping centres and offices in Hong Kong and mainland China.",
+    "在香港和中国内地开发住宅，并持有商场和写字楼。"
+  ],
+  "028260.KS": [
+    "Runs construction, trading, fashion and resort businesses and holds stakes in Samsung companies.",
+    "经营建筑、贸易、时装和度假村业务，并持有多家三星系公司的股份。"
+  ],
+  "032830.KS": [
+    "Sells life insurance and retirement products in South Korea.",
+    "在韩国销售人寿保险及养老产品。"
+  ],
+  "068270.KS": [
+    "Develops and sells biologic medicines, including biosimilars.",
+    "研发和销售生物药，包括生物类似药。"
+  ],
+  "105560.KS": [
+    "Provides banking, securities and insurance services in South Korea.",
+    "在韩国提供银行、证券和保险服务。"
+  ],
+  "1919.HK": [
+    "Operates container shipping routes and port terminals worldwide.",
+    "经营全球集装箱航运和港口码头业务。"
+  ],
+  "2010.SR": [
+    "Produces petrochemicals, polymers and fertilizers.",
+    "生产石化产品、聚合物和化肥。"
+  ],
+  "2259.HK": [
+    "Operates gold mines outside China.",
+    "在中国境外经营金矿。"
+  ],
+  "2382.TW": [
+    "Builds notebook computers and servers for global technology brands.",
+    "为全球科技品牌生产笔记本电脑和服务器。"
+  ],
+  "2412.TW": [
+    "Provides mobile, broadband and enterprise communications services in Taiwan.",
+    "在台湾提供移动通信、宽带和企业通信服务。"
+  ],
+  "2882.TW": [
+    "Provides life insurance, banking and asset management services.",
+    "提供人寿保险、银行和资产管理服务。"
+  ],
+  "300059.SZ": [
+    "Offers online securities trading, fund distribution and financial information.",
+    "提供互联网证券交易、基金销售和财经资讯服务。"
+  ],
+  "4578.T": [
+    "Develops medicines and sells nutrition products and beverages.",
+    "研发药品，销售营养品和饮料。"
+  ],
+  "600150.SH": [
+    "Builds and repairs commercial ships and supplies marine equipment.",
+    "建造和维修商船，并供应船用设备。"
+  ],
+  "600276.SH": [
+    "Develops and markets medicines for cancer and other diseases.",
+    "研发和销售治疗肿瘤等疾病的药物。"
+  ],
+  "600919.SH": [
+    "Provides deposits, loans and payment services to individuals and businesses in China.",
+    "为中国个人和企业客户提供存款、贷款和支付服务。"
+  ],
+  "601211.SH": [
+    "Provides securities brokerage, investment banking and asset management services.",
+    "提供证券经纪、投资银行和资产管理服务。"
+  ],
+  "601225.SH": [
+    "Mines and sells coal, primarily for power generation and industrial use.",
+    "开采和销售煤炭，主要用于发电和工业生产。"
+  ],
+  "601601.SH": [
+    "Sells life, health and property insurance and manages investments.",
+    "经营寿险、健康险、财产险和资产管理业务。"
+  ],
+  "601816.SH": [
+    "Operates the Beijing–Shanghai high-speed rail line and provides access to other train operators.",
+    "运营京沪高速铁路，并向其他铁路运输企业提供线路使用服务。"
+  ],
+  "603993.SH": [
+    "Mines copper, cobalt and other metals and trades minerals worldwide.",
+    "开采铜、钴等金属，并在全球开展矿产贸易。"
+  ],
+  "6178.T": [
+    "Provides postal, parcel, banking and insurance services across Japan.",
+    "在日本提供邮政、包裹配送、银行和保险服务。"
+  ],
+  "6367.T": [
+    "Makes air conditioners, heat pumps and refrigerants.",
+    "生产空调、热泵和制冷剂。"
+  ],
+  "688836.SH": [
+    "Designs and manufactures quadruped and humanoid robots.",
+    "研发和制造四足机器人及人形机器人。"
+  ],
+  "6954.T": [
+    "Makes industrial robots and computer controls for machine tools.",
+    "生产工业机器人和机床数控系统。"
+  ],
+  "8015.T": [
+    "Trades vehicles, industrial materials and energy products worldwide.",
+    "在全球经营汽车、工业原料和能源产品贸易。"
+  ],
+  "8591.T": [
+    "Provides leasing and financial services and invests in businesses and real estate.",
+    "提供租赁和金融服务，并投资企业及房地产。"
+  ],
+  "8630.T": [
+    "Sells property, casualty and life insurance and operates eldercare services.",
+    "经营财产险、意外险、寿险及养老护理业务。"
+  ],
+  "8750.T": [
+    "Sells life insurance, savings and retirement products in Japan and overseas.",
+    "在日本及海外销售寿险、储蓄和养老产品。"
+  ],
+  "9618.HK": [
+    "Operates online retail, delivery and logistics businesses in China.",
+    "在中国经营网络零售、配送和物流业务。"
+  ],
+  "ABEV3.SA": [
+    "Brews beer and sells soft drinks across the Americas.",
+    "在美洲酿造啤酒并销售软饮料。"
+  ],
+  "ADANIPOWER.NS": [
+    "Operates power plants and supplies electricity in India.",
+    "在印度运营发电厂并供应电力。"
+  ],
+  "ADCB.AE": [
+    "Provides personal and corporate banking in the United Arab Emirates.",
+    "在阿联酋提供个人和企业银行服务。"
+  ],
+  "ALC.SW": [
+    "Makes contact lenses and equipment for eye surgery.",
+    "生产隐形眼镜和眼科手术设备。"
+  ],
+  "ANTO.L": [
+    "Produces copper and by-products including gold at mines in Chile.",
+    "在智利开采铜矿并生产黄金等副产品。"
+  ],
+  "AU": [
+    "Operates gold mines in Africa, Australia and the Americas.",
+    "在非洲、澳大利亚和美洲开采黄金。"
+  ],
+  "BBCA.JK": [
+    "Provides deposit, payment and lending services in Indonesia.",
+    "在印度尼西亚提供存款、支付和贷款服务。"
+  ],
+  "BIP": [
+    "Owns and operates utilities, transport, energy and data infrastructure.",
+    "持有并运营公用事业、交通、能源和数据基础设施。"
+  ],
+  "BMPS.MI": [
+    "Provides retail and business banking in Italy.",
+    "在意大利提供个人和企业银行服务。"
+  ],
+  "BMW.DE": [
+    "Makes premium cars and motorcycles and provides vehicle financing.",
+    "生产高档汽车和摩托车，并提供汽车金融服务。"
+  ],
+  "CBK.DE": [
+    "Provides banking services to households and businesses, including German exporters.",
+    "为个人及企业客户提供银行服务，客户包括德国出口商。"
+  ],
+  "CSU.TO": [
+    "Acquires and operates software companies serving specialized industries.",
+    "收购并运营为特定行业提供应用软件的企业。"
+  ],
+  "DANSKE.CO": [
+    "Offers banking and wealth management services across the Nordic countries.",
+    "在北欧各国提供银行和财富管理服务。"
+  ],
+  "DEWA.AE": [
+    "Generates electricity and supplies desalinated water in Dubai.",
+    "在迪拜发电并供应淡化海水。"
+  ],
+  "DIVISLAB.NS": [
+    "Manufactures active pharmaceutical ingredients and makes compounds for drug developers.",
+    "生产原料药，并为药企定制合成化合物。"
+  ],
+  "DOL.TO": [
+    "Operates discount stores selling household goods, snacks and seasonal products.",
+    "经营折扣店，销售家居用品、零食和应季商品。"
+  ],
+  "DTG.DE": [
+    "Builds commercial trucks and buses and provides parts and maintenance.",
+    "生产商用卡车和客车，并提供零件和维修服务。"
+  ],
+  "EQT.ST": [
+    "Manages private equity and infrastructure investment funds.",
+    "管理私募股权和基础设施投资基金。"
+  ],
+  "ESLT.TA": [
+    "Supplies defence electronics, sensors and unmanned aircraft.",
+    "供应国防电子设备、传感器和无人机。"
+  ],
+  "ETERNAL.NS": [
+    "Operates the Zomato food delivery and Blinkit rapid grocery delivery platforms in India.",
+    "在印度经营 Zomato 外卖和 Blinkit 即时零售平台。"
+  ],
+  "EXPN.L": [
+    "Provides credit reports, identity checks and data analysis for lenders and consumers.",
+    "为贷款机构和消费者提供信用报告、身份核验和数据分析服务。"
+  ],
+  "FEMSA-UBD.MX": [
+    "Operates OXXO convenience stores and holds a stake in Coca-Cola FEMSA.",
+    "经营 OXXO 便利店，并持有可口可乐装瓶商 Coca-Cola FEMSA 的股份。"
+  ],
+  "GMG.AX": [
+    "Develops and manages logistics properties and data centres.",
+    "开发和管理物流地产及数据中心。"
+  ],
+  "HAL.NS": [
+    "Builds and maintains aircraft, helicopters and engines for India's armed forces.",
+    "为印度军方制造和维护飞机、直升机及发动机。"
+  ],
+  "HCLTECH.NS": [
+    "Provides IT services, software development and engineering support to large organizations.",
+    "为大型机构提供信息技术服务、软件开发和工程支持。"
+  ],
+  "HLN.L": [
+    "Sells consumer health products including toothpaste and over-the-counter medicines.",
+    "销售牙膏、非处方药等消费健康产品。"
+  ],
+  "HNR1.DE": [
+    "Provides property, casualty, life and health reinsurance to insurers.",
+    "为保险公司提供财产、意外、人寿和健康再保险。"
+  ],
+  "IMB.L": [
+    "Manufactures and sells cigarettes, tobacco and alternative nicotine products.",
+    "生产和销售卷烟、烟草及其他尼古丁产品。"
+  ],
+  "INSM": [
+    "Develops treatments for serious lung diseases and other rare conditions.",
+    "研发治疗严重肺部疾病及其他罕见病的药物。"
+  ],
+  "ITC.NS": [
+    "Sells cigarettes, packaged foods and personal care products and makes paperboard.",
+    "销售卷烟、包装食品和个人护理用品，并生产纸板。"
+  ],
+  "KOG.OL": [
+    "Develops defence technology including missiles and air defence systems.",
+    "研发导弹、防空系统等国防技术。"
+  ],
+  "LDO.MI": [
+    "Makes helicopters, aircraft components and defence electronics.",
+    "生产直升机、飞机零部件及国防电子设备。"
+  ],
+  "LR.PA": [
+    "Supplies electrical and network equipment for buildings and data centres.",
+    "为建筑和数据中心供应电气及网络设备。"
+  ],
+  "MBG.DE": [
+    "Makes luxury cars and vans and provides vehicle financing.",
+    "生产豪华轿车和厢式车，并提供汽车金融服务。"
+  ],
+  "PKN.WA": [
+    "Refines crude oil, sells fuel and operates gas and power businesses in Europe.",
+    "在欧洲经营炼油、燃料零售、天然气和电力业务。"
+  ],
+  "POW.TO": [
+    "Holds interests in life insurance, retirement services and asset management companies.",
+    "持有寿险、养老服务和资产管理公司的股份。"
+  ],
+  "PST.MI": [
+    "Provides postal, parcel, savings, payment and insurance services in Italy.",
+    "在意大利提供邮政、包裹配送、储蓄、支付和保险服务。"
+  ],
+  "QSR": [
+    "Franchises restaurant chains including Burger King, Tim Hortons and Popeyes.",
+    "经营汉堡王、Tim Hortons 和 Popeyes 等连锁餐饮品牌的特许经营业务。"
+  ],
+  "RKT.L": [
+    "Sells household cleaning, hygiene and consumer health products.",
+    "销售家用清洁、卫生和消费健康产品。"
+  ],
+  "ROSN.ME": [
+    "Produces and refines oil and supplies natural gas and petroleum products.",
+    "开采和炼制原油，并供应天然气和石油产品。"
+  ],
+  "RPRX": [
+    "Acquires rights to royalties on sales of medicines.",
+    "收购药品销售特许权使用费的收益权。"
+  ],
+  "RVMD": [
+    "Develops targeted cancer treatments that inhibit RAS proteins.",
+    "研发抑制 RAS 蛋白的靶向抗癌药物。"
+  ],
+  "SAAB-B.ST": [
+    "Develops military aircraft, radar systems and other defence equipment.",
+    "研发军用飞机、雷达系统和其他国防装备。"
+  ],
+  "SAND.ST": [
+    "Supplies mining equipment, rock processing systems and metal cutting tools.",
+    "供应采矿设备、岩石加工系统和金属切削工具。"
+  ],
+  "SCHN.SW": [
+    "Installs, modernizes and maintains elevators and escalators.",
+    "安装、改造和维护电梯及自动扶梯。"
+  ],
+  "SDZ.SW": [
+    "Develops and supplies generic drugs and biosimilars.",
+    "研发和供应仿制药及生物类似药。"
+  ],
+  "SEB-A.ST": [
+    "Provides banking and investment services to companies and individuals in northern Europe.",
+    "向北欧企业和个人提供银行及投资服务。"
+  ],
+  "SGO.PA": [
+    "Makes insulation, glass and other building materials.",
+    "生产保温材料、玻璃和其他建筑材料。"
+  ],
+  "SIKA.SW": [
+    "Makes concrete additives, adhesives and waterproofing materials for construction and industry.",
+    "为建筑和工业领域生产混凝土外加剂、胶黏剂和防水材料。"
+  ],
+  "SLF.TO": [
+    "Provides life and health insurance, retirement products and asset management.",
+    "提供人寿及健康保险、养老产品和资产管理服务。"
+  ],
+  "SSE.L": [
+    "Operates electricity networks and generates power in the UK and Ireland.",
+    "在英国和爱尔兰运营电网并从事发电业务。"
+  ],
+  "TLS.AX": [
+    "Provides mobile, broadband and business telecommunications services in Australia.",
+    "在澳大利亚提供移动通信、宽带和企业电信服务。"
+  ],
+  "TLX.DE": [
+    "Provides industrial and retail insurance and holds a majority stake in Hannover Re.",
+    "经营企业和个人保险业务，并控股汉诺威再保险。"
+  ],
+  "ULTRACEMCO.NS": [
+    "Produces cement and ready-mixed concrete for construction.",
+    "为建筑行业生产水泥和预拌混凝土。"
+  ],
+  "VALE3.SA": [
+    "Mines iron ore, copper and nickel and operates rail and port infrastructure.",
+    "开采铁矿石、铜和镍，并运营铁路及港口设施。"
+  ],
+  "VOD.L": [
+    "Offers mobile, broadband and business communications services in Europe and Africa.",
+    "在欧洲和非洲提供移动通信、宽带和企业通信服务。"
+  ],
+  "VOW3.DE": [
+    "Makes passenger cars and commercial vehicles and provides vehicle financing.",
+    "生产乘用车和商用车，并提供汽车金融服务。"
+  ],
+  "WDS.AX": [
+    "Develops oil and gas fields and supplies liquefied natural gas.",
+    "开发油气田，并供应液化天然气。"
+  ],
   "000858.SZ": [
     "Produces and sells Chinese baijiu under the Wuliangye brand.",
     "生产和销售五粮液等品牌的白酒。"

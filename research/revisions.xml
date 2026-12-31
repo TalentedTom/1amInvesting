@@ -7,6 +7,13 @@
     <description>Latest published model target revision per company, ordered by posting time.</description>
     <atom:link href="https://www.1aminvesting.com/research/revisions.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>SHAZ −22% · Q4’27 model target revision</title>
+      <link>https://www.1aminvesting.com/?lang=en#sharon-ai-fills-part-of-its-capacity-gap-as-financing-costs-rise-20261230</link>
+      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#sharon-ai-fills-part-of-its-capacity-gap-as-financing-costs-rise-20261230/SHAZ</guid>
+      <pubDate>Thu, 31 Dec 2026 13:44:18 GMT</pubDate>
+      <description>Debt repayments and expected share issuance reduce our estimate per diluted share.</description>
+    </item>
+    <item>
       <title>ANT −40% · Q4’27 model target revision</title>
       <link>https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222</link>
       <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#how-lower-valuation-multiples-change-our-q4-2027-estimates-20261222/ANT</guid>
@@ -271,13 +278,6 @@
       <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#dell-s-server-revenue-surged-even-as-unit-sales-fell-20261213/DELL</guid>
       <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
       <description>We expect some server price gains to fade and data center preparation to take longer.</description>
-    </item>
-    <item>
-      <title>SHAZ +114% · Q4’27 valuation method change</title>
-      <link>https://www.1aminvesting.com/?lang=en#how-financing-affects-our-sharonai-valuation-20261212</link>
-      <guid isPermaLink="false">https://www.1aminvesting.com/?lang=en#how-financing-affects-our-sharonai-valuation-20261212/SHAZ</guid>
-      <pubDate>Mon, 14 Dec 2026 13:40:30 GMT</pubDate>
-      <description>Switching from 20× operating profit to 6× sales lifted the estimate.</description>
     </item>
     <item>
       <title>NBIS −5% · Q4’27 model target revision</title>
