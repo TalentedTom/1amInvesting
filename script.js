@@ -682,7 +682,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N.en, {
         filters_group: 'Stock group', filters_group_all: 'All', filters_ai: 'AI stocks', filters_group_other: 'Other',
-        filters_group_note: 'The original 200 listings are in AI stocks. Later additions are in Other.',
+        filters_group_note: 'AI stocks include the original 200 listings and selected additions. All remaining listings appear in Other.',
         filters_title: 'Filters', filters_region: 'Region', filters_all_regions: 'All regions', filters_usa: 'USA', filters_china: 'China',
         filters_europe: 'Europe', filters_eastasia: 'East Asia', filters_other: 'Other regions',
         filters_region_note: 'Choose one or more listing markets. East Asia includes Taiwan, Japan and South Korea. U.S.-listed ADRs are included in USA.',
@@ -696,7 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     Object.assign(I18N['zh-CN'], {
         filters_group: '股票分组', filters_group_all: '全部', filters_ai: 'AI 股', filters_group_other: '其他',
-        filters_group_note: '“AI 股”包括最初收录的 200 只证券，后续新增股票归入“其他”。',
+        filters_group_note: '“AI 股”包括最初收录的 200 只证券和后续精选的股票。其余证券归入“其他”。',
         filters_title: '筛选', filters_region: '地区', filters_all_regions: '全部地区', filters_usa: '美国', filters_china: '中国',
         filters_europe: '欧洲', filters_eastasia: '东亚', filters_other: '其他地区',
         filters_region_note: '可选择一个或多个上市市场。东亚包括台湾、日本和韩国。在美国上市的 ADR 归入美国。',

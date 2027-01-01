@@ -26,6 +26,10 @@
                 if (item.name && !info.has(ticker)) info.set(ticker, {name:item.name, cap:item.cap});
             }
         }
+        // Public identity only. An existing roster or model keeps priority.
+        for (const [ticker, listing] of Object.entries(root.AI_COVERAGE?.listings || {})) {
+            if (!info.has(ticker)) info.set(ticker, {name:listing.name, currency:listing.currency});
+        }
         function extend(master, day) {
             const rows = master.slice();
             const seen = new Set(master.map(r => r.Ticker));
@@ -36,7 +40,7 @@
                 const cap = day?.caps?.[ticker];
                 rows.push({
                     Ticker:ticker, Name:meta.name, _englishName:meta.name,
-                    _research:true, _currency:model?.currency || 'USD',
+                    _research:true, _currency:model?.currency || meta.currency || 'USD',
                     _referenceDate:model?.priceDate || model?.date, _cap:cap > 0 ? cap : meta.cap,
                     'Artifact Updated':model?.date, 'Current Price':model?.reference,
                     'Change %':Number.isFinite(move) ? (move > 0 ? '+' : '') + move.toFixed(2) + '%' : '',

@@ -122,9 +122,10 @@
         SMTC SNDK SNPS SOI.PA SPCX STM STX SYNA TER TSEM
         TSM TWST TXN VIAV VICR VRT WDC WMT WOLF XFAB
     `.trim().split(/\s+/));
+    const verifiedAI = new Set(root.AI_COVERAGE?.symbols || []);
     const stockGroups = ['all', 'ai', 'other'];
     function matchesGroup(ticker, group) {
-        return group === 'all' || group === (originalListings.has(ticker) ? 'ai' : 'other');
+        return group === 'all' || group === (originalListings.has(ticker) || verifiedAI.has(ticker) ? 'ai' : 'other');
     }
     function loadStockGroup(storage) {
         try {
