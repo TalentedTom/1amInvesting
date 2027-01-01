@@ -364,7 +364,7 @@ body.table-view .discovery-options .company-sort-label { display: none; }
 .compare-picker select { width:100%; max-width:100%; color-scheme:dark; background:var(--bg-panel); }
 .light-mode .compare-picker select { color-scheme:light; }
 .research-tools .compare-table { position:static; table-layout:fixed; width:100%; min-width:0; border-collapse:collapse; white-space:normal; font-size:.88rem; }
-.research-tools .compare-table :is(th,td) { position:static; width:auto; min-width:0; height:auto; white-space:normal; overflow-wrap:anywhere; text-align:left; vertical-align:top; padding:10px 6px; border:0; border-bottom:1px solid var(--border); background:transparent; color:var(--text-primary); }
+.research-tools .compare-table :is(th,td) { position:static; width:auto; min-width:0; max-width:none; font-size:inherit; line-height:1.4; height:auto; white-space:normal; overflow-wrap:anywhere; text-align:left; vertical-align:top; padding:10px 6px; border:0; border-bottom:1px solid var(--border); background:transparent; color:var(--text-primary); }
 .research-tools .compare-table tbody th { color:var(--text-secondary); font-size:.76rem; }
 .compare-table .compare-personal { color:#b37810; }
 @media (max-width:600px) {
@@ -560,4 +560,23 @@ body.market-view:has(#market-browser[data-modal]) { overflow:hidden }
     .company-card .card-target-value { font-size:.84rem }
     .company-card .research-link, .company-card .card-base-control .card-label { font-size:.67rem }
     .company-card .model-history-link { font-size:.65rem }
+}
+
+/* Give the side-by-side company comparison room without resizing other dialogs. */
+.research-tools:has(.compare-picker) { width: calc(100% - 16px); max-width: 1120px; }
+@media (min-width: 701px) {
+    .research-tools:has(.compare-picker) { width: calc(100% - 48px); padding-inline: clamp(24px, 2vw, 38px); }
+    .research-tools:has(.compare-picker) h2 { font-size: clamp(1.35rem, 2vw, 1.8rem); }
+    .compare-picker, .compare-picker + .research-note, .research-tools .compare-table tbody th { font-size: .98rem; }
+    .compare-picker select { min-height: 52px; font-size: 1.08rem; }
+    .research-tools .compare-table { font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+    .research-tools .compare-table :is(th,td) { padding: 14px 12px; }
+    .research-tools .compare-table thead th { font-size: 1.18rem; }
+    .research-tools .compare-table thead td { width: 24%; }
+    .compare-table small, .compare-table a { font-size: .95rem; }
+}
+@media (max-width: 700px) {
+    .research-tools .compare-table { font-size: .96rem; }
+    .research-tools .compare-table tbody th, .compare-picker, .compare-table small { font-size: .84rem; }
+    .research-tools .compare-table thead td { width: 27%; }
 }

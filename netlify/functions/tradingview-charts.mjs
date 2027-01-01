@@ -16,7 +16,7 @@ const id = /^[a-f0-9]{64}$/;
 function validIndex(data, today) {
     if (!data || data.version !== 1 || data.date !== today ||
         Object.keys(data).sort().join() !== 'charts,date,version' ||
-        !Array.isArray(data.charts) || data.charts.length < 1 || data.charts.length > 1000) return false;
+        !Array.isArray(data.charts) || data.charts.length < 1 || data.charts.length > 2000) return false;
     const tickers = new Set(), images = new Set();
     for (const item of data.charts) {
         const fields = item && Object.keys(item).sort().join();
@@ -58,6 +58,21 @@ function extendsBeta(prior, next) {
     return fingerprint(prior.data.charts) === verified && fingerprint(original) === verified;
 }
 
+// A verified image-only release may receive its first rankings on the same
+// Toronto day. Preserve the full ordered batch and every original capture.
+function addsRankings(prior, next) {
+    if (!prior.etag || !validIndex(prior.data, next.date) ||
+        prior.data.charts.length !== next.charts.length) return false;
+    let ranked = 0;
+    for (const [i, row] of next.charts.entries()) {
+        const original = prior.data.charts[i];
+        if (original.adr100 !== undefined || original.ticker !== row.ticker ||
+            original.hash !== row.hash || original.at !== row.at) return false;
+        if (row.adr100 !== undefined) ranked++;
+    }
+    return ranked * 100 >= next.charts.length * 95;
+}
+
 // The index is the only public pointer. Change it only after every PNG is present.
 async function commit(store, body) {
     let next;
@@ -66,7 +81,7 @@ async function commit(store, body) {
     const prior = await store.getWithMetadata('current',{type:'json'});
     if (!prior || JSON.stringify(prior.data) !== JSON.stringify(next)) {
         const sameDay = prior?.data.date === next.date;
-        if (prior && (prior.data.date > next.date || (sameDay && !extendsBeta(prior, next)))) return fail(409);
+        if (prior && (prior.data.date > next.date || (sameDay && !extendsBeta(prior, next) && !addsRankings(prior, next)))) return fail(409);
         let complete = true;
         await eachBatch(next.charts, async entry => {
             const key = 'images/' + entry.hash;
@@ -113,7 +128,7 @@ export async function respond(request, store) {
         return fail(403);
     const body = Buffer.from(await request.arrayBuffer());
     if (digest(body) !== hash) return fail(400);
-    if (action === 'index') return body.length > 175000 ? fail(413) : commit(store,body);
+    if (action === 'index') return body.length > 350000 ? fail(413) : commit(store,body);
     if (!validPng(body)) return fail(400);
     await store.set('images/'+hash,new Uint8Array(body),{onlyIfNew:true});
     return fail(204);

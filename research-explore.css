@@ -122,3 +122,47 @@
     .sector-company .sector-figures { flex-wrap: wrap; gap: 5px; }
     .sector-figures small { flex-basis: 100%; }
 }
+
+/* Compare uses the whole workspace. Keep the research directories compact. */
+.hub:has(.pickers) { max-width: 1728px; }
+.hub main.explore:has(.pickers) { width: calc(100% - 2 * var(--edge)); }
+.explore:has(.pickers) #pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
+    gap: 12px;
+}
+#pairs a { justify-content: center; min-height: 54px; font-size: 1.05rem; overflow-wrap: anywhere; }
+#pairs span { font-size: .88rem; margin-inline: 10px; }
+.pickers label { min-width: 0; }
+.pair-stock b { font-variant-numeric: tabular-nums; }
+@media (min-width: 721px) {
+    .explore:has(.pickers) h1 { font-size: clamp(2.15rem, 3vw, 3.1rem); }
+    .explore:has(.pickers) .lead, .pair-stock .business p, .business .to-report { font-size: 1.05rem; }
+    .hub .pickers, .pair { column-gap: clamp(16px, 1.5vw, 28px); }
+    .pickers label, #pair-status, #pair-context, #feed-dates:not(:empty) { font-size: .96rem; }
+    .pickers select, .pickers button { min-height: 54px; font-size: 1.12rem; }
+    .pickers button { padding-inline: clamp(24px, 3vw, 52px); }
+    .pair-stock { padding: clamp(20px, 2vw, 34px); }
+    .pair-stock .stock-name { font-size: clamp(1.7rem, 2.1vw, 2.3rem); gap: 14px; }
+    .pair-stock .issuer-logo { width: 52px; height: 52px; padding: 6px; border-radius: 12px; }
+    .pair-stock h2, .pair-stock h3 { font-size: clamp(1.18rem, 1.5vw, 1.45rem); }
+    .pair-stock > div:first-child p, .pair-stock small { font-size: .95rem; }
+    .pair-stat, .pair-stock li:not([hidden]) { padding-block: 11px; font-size: clamp(1.1rem, 1.38vw, 1.4rem); }
+    .pair-stat span, .pair-stock li span, .pair-stock .story { font-size: clamp(1rem, 1.12vw, 1.13rem); }
+    .pair-stat:first-child b { font-size: clamp(1.4rem, 1.8vw, 1.85rem); }
+    .pair-stock .story strong { font-size: 1.32rem; }
+}
+@media (max-width: 720px) {
+    .hub main.explore:has(.pickers) { width: calc(100% - 16px); }
+    .explore:has(.pickers) #pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    #pairs a { padding: 8px 4px; font-size: clamp(.82rem, 3.6vw, 1rem); min-height: 50px; }
+    #pairs span { font-size: .8rem; margin-inline: 5px; }
+    .pickers label, .pair-stat span, .pair-stock li span { font-size: .88rem; }
+    .pickers select, .pickers button { min-height: 48px; font-size: 1rem; }
+    .pair-stock .stock-name { font-size: clamp(1.16rem, 4.7vw, 1.5rem); }
+    .pair-stock .issuer-logo { width: 31px; height: 31px; }
+    .pair-stock h2, .pair-stock h3 { font-size: 1.05rem; }
+    .pair-stat b, .pair-stock li b { font-size: 1.1rem; }
+    .pair-stat:first-child b { font-size: 1.3rem; }
+    .pair-stock p, .pair-stock .story, .business .to-report { font-size: .91rem; }
+}

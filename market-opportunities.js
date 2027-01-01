@@ -37,7 +37,7 @@ window.MarketOpportunities = (() => {
     function snapshotLinks(feed) {
         const batch = Date.parse(feed?.date);
         if (feed?.version !== 1 || !Array.isArray(feed.charts) || !feed.charts.length ||
-            feed.charts.length > 1000 || !session.test(feed.date) || !Number.isFinite(batch) ||
+            feed.charts.length > 2000 || !session.test(feed.date) || !Number.isFinite(batch) ||
             batch > Date.now() || Date.now() - batch > 8 * 86400000) throw Error('Invalid chart batch');
         const links = new Map();
         const calendar = new Intl.DateTimeFormat('en-CA', {
@@ -900,18 +900,27 @@ window.MarketOpportunities = (() => {
         // The index determines both the default stock and whether it has a daily chart.
         let firstChartCheck = true;
         const waitingForDaily = () => firstChartCheck && viewSnapshot;
-        async function refreshSnapshots() {
+        async function refreshSnapshots(retry = false) {
             if (checking || Date.now() - checkedAt < 300000) return;
             checking = true;
             let redraw = firstChartCheck;
             try {
-                const feed = await read(chartFeed, '');
+                const feed = await read(retry ? chartFeed + '?verify=1' : chartFeed, '');
                 if (feed.date && (feed.date > snapshotDate ||
                     (feed.date === snapshotDate && feed.charts?.length > snapshots.size))) {
                     snapshots = snapshotLinks(feed);
                     snapshotDate = feed.date;
                     acceptIndicators(feed);
                     redraw = true;
+                } else if (feed.date && feed.date === snapshotDate && !indicatorDate &&
+                        feed.charts?.length === snapshots.size && feed.charts.some(r => Number.isSafeInteger(r.adr100))) {
+                    // Rankings can follow the original images without a new date or count.
+                    const links = snapshotLinks(feed);
+                    if (feed.charts.every(({ticker}) => links.get(ticker).at === snapshots.get(ticker)?.at &&
+                            links.get(ticker).image === snapshots.get(ticker)?.image)) {
+                        acceptIndicators(feed);
+                        redraw = true;
+                    }
                 }
             } catch {
                 // Keep the existing view if the image service is unavailable.
@@ -1613,7 +1622,7 @@ window.MarketOpportunities = (() => {
                     break;
                 case 'retry':
                     checkedAt = 0;
-                    refreshSnapshots();
+                    refreshSnapshots(true);
                     load();
                     break;
                 case 'reload':
