@@ -2702,8 +2702,9 @@
   },
   "GFS": {
     "format": "pdf",
-    "version": "b1d3a0e3aba070df",
-    "updated": "2026-12-20T06:06:11.812000+00:00"
+    "version": "9edc986a5f856ade",
+    "edition": "public",
+    "updated": "2027-01-01T19:37:22.244000+00:00"
   },
   "GILD": {
     "format": "pdf",
@@ -4545,8 +4546,9 @@
   },
   "STM": {
     "format": "pdf",
-    "version": "a8b68b39f50b5d5e",
-    "updated": "2026-12-22T20:09:57.338000+00:00"
+    "version": "3a62a2fdb3bcd5f3",
+    "edition": "public",
+    "updated": "2027-01-01T19:37:18.348000+00:00"
   },
   "STT": {
     "format": "pdf",
@@ -4756,8 +4758,9 @@
   },
   "TSEM": {
     "format": "pdf",
-    "version": "87c024392b417421",
-    "updated": "2026-12-13T06:24:46.067000+00:00"
+    "version": "c9591c3f2acff6b0",
+    "edition": "public",
+    "updated": "2027-01-01T19:37:14.019000+00:00"
   },
   "TSLA": {
     "format": "pdf",
