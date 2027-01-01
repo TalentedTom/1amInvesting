@@ -72,17 +72,17 @@ class Chart:
                 self.text(90,392+(i-(len(lines)-1)/2)*47,line,35,WHITE,limit=1010)
             return
         self.text(52,260,("模型目标价 · 每股 " if self.zh else "Model targets · per share in ")+currency,27,SKY,True)
-        lo = min(0,min(n for _,n,_ in points))
-        hi = max(0,max(n for _,n,_ in points))
+        lo = min(0,min(n for _,n,_,_ in points))
+        hi = max(0,max(n for _,n,_,_ in points))
         def height(n):
             return 455-round(112*(n-lo)/(hi-lo or 1))
         zero = height(0)
         self.draw.line((52,zero,1148,zero),fill=LINE,width=2)
         step = 1096/len(points)
-        for i,(q,n,value) in enumerate(points):
+        for i,(q,n,value,active) in enumerate(points):
             x = round(52+step*(i+.5))
             y = height(n)
-            color = SKY if i+1==len(points) else "#3A75CF"
+            color = SKY if active else "#3A75CF"
             self.draw.rounded_rectangle((x-49,min(y,zero),x+49,max(y,zero)+1),5,fill=color)
             self.text(x,311,value,29,WHITE,True,"m",step-14)
             self.text(x,503,q,23,MUTED,False,"m",step-10)

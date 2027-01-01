@@ -1,6 +1,6 @@
 """Research collections and comparisons share the same public stock records as /r/."""
 from html import escape as e
-from research_pages import FOCUS, MARK, bilingual, event, money, page, put
+from research_pages import DISPLAY_QUARTERS, FOCUS, MARK, bilingual, event, money, page, put
 
 # Editorial themes can overlap. Index sectors follow the site's public S&P roster.
 THEMES = [
@@ -46,7 +46,6 @@ SECTORS_PATH = "/research/sectors/"
 QUARTER, YEAR = FOCUS.split()
 FOCUS_ZH = f"{YEAR}年{QUARTER}"
 FOCUS_LONG_ZH = f"{YEAR}年第{'一二三四'[int(QUARTER[1])-1]}季度"
-SAME_QUARTERS = tuple(f"{QUARTER} {int(YEAR) + offset}" for offset in (-1, 0, 1))
 
 
 def pair_path(a,b):
@@ -80,9 +79,6 @@ class Explore:
                 self.groups[en.lower().replace(" ","-")] = (en,cn,sorted(public & members))
         self.pairs = [(a,b) for a,b in (entry.split() for entry in FEATURED.split(","))
                       if a in public and b in public]
-        self.all_q = sorted({key for t in public for key in lib.rows.get(t,{})
-                             if len(key)==7 and key[:2] in ("Q1","Q2","Q3","Q4") and key[2]==" " and key[3:].isdigit()}
-                            | set(lib.quarters),key=lambda q:(q[3:],q[1]))
 
     def company(self,t,zh,name,summary,unit,points,stamp,model_date,reference):
         pick = lambda en,cn: cn if zh else en
@@ -106,7 +102,7 @@ class Explore:
         stats += stat("cap",pick("Market cap · USD","市值 · 美元"))
         stats += stat("week",pick("1W RS vs QQQ","相对QQQ · 1周"))
         stats += stat("month",pick("1M RS vs QQQ","相对QQQ · 1个月"))
-        series = "".join(f'<li data-quarter="{q}"><span>{q[3:]} Q{q[1]}</span><b>{money(values.get(q))}</b></li>' for q in self.all_q)
+        series = "".join(f'<li data-quarter="{q}"><span>{q[3:]} Q{q[1]}</span><b>{money(values.get(q))}</b></li>' for q in DISPLAY_QUARTERS)
         latest = self.lib.latest.get(t)
         note = event(latest,zh) if latest and (not zh or latest["zh"]) else ""
         link = f'<a class="to-report" href="{profile_path(t,zh)}">{pick("View research","查看研究")} ↗</a>'
@@ -155,7 +151,7 @@ class Explore:
                 name = self.lib.listing[t,zh]
                 values,unit,summary,_ = self.records[t,zh]
                 targets = "".join(f'<span>{q[3:]} {q[:2]}<b>{money(values.get(q))}</b></span>'
-                                  for q in SAME_QUARTERS)
+                                  for q in DISPLAY_QUARTERS)
                 if not unit:
                     targets = pick("Read full report","阅读完整报告")+" ↗"
                 cards.append(f'''<a class="sector-company" href="{profile_path(t,zh)}">

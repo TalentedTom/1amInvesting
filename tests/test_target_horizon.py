@@ -64,9 +64,14 @@ class TargetHorizonTests(unittest.TestCase):
         self.assertEqual(target, 'Q1 2028')
         self.assertEqual(target, score.TARGET_COLS[0])
         self.assertNotIn('RS_UPSIDE_QUARTER', script)
-        from research_explore import FOCUS, SAME_QUARTERS, FOCUS_ZH, FOCUS_LONG_ZH
+        from research_explore import FOCUS, DISPLAY_QUARTERS, FOCUS_ZH, FOCUS_LONG_ZH
         self.assertEqual(FOCUS, target)
-        self.assertEqual(SAME_QUARTERS, ('Q1 2027', target, 'Q1 2029'))
+        window = re.search(r'const QUARTER_COLS = \[([^\]]+)\]', script).group(1)
+        js_quarters = tuple(re.findall(r'"(Q[1-4] \d{4})"', window))
+        self.assertEqual(js_quarters, ('Q1 2027', 'Q2 2027', 'Q3 2027', 'Q4 2027', target, 'Q2 2028'))
+        self.assertEqual(DISPLAY_QUARTERS, js_quarters)
+        self.assertEqual(score.display_quarters('Q2 2028'), js_quarters[1:] + ('Q3 2028',))
+        self.assertIn('parseLooseNumber(row[QUARTER_COLS[0]])', script)
         self.assertEqual(FOCUS_ZH, '2028年Q1')
         self.assertEqual(FOCUS_LONG_ZH, '2028年第一季度')
         self.assertIn('SyntheticPortfolios.refresh(data, QUARTER_COLS, parseLooseNumber, TARGET_QUARTER)', script)
@@ -78,6 +83,8 @@ class TargetHorizonTests(unittest.TestCase):
         q1 = record(q4, [row], {}, 'Q1 2028', 'roll')
         self.assertEqual(q1['TEST'][:-1], q4['TEST'])
         self.assertTrue(q1['TEST'][-1]['quarterBaseline'])
+        # January moved both ends of the display window after the early target roll.
+        row.update({'Q1 2027': 150, 'Q2 2028': 650})
         self.assertEqual(record(q1, [row], {}, 'Q1 2028', 'repeat'), q1)
         row['Q1 2028'] = 450
         revised = record(q1, [row], {}, 'Q1 2028', 'rescore')
@@ -86,6 +93,16 @@ class TargetHorizonTests(unittest.TestCase):
         row['Base'] = 80
         changed = record(q4, [row], {}, 'Q1 2028', 'roll-with-base-change')
         self.assertNotIn('quarterBaseline', changed['TEST'][-1])
+
+    def test_research_graphic_highlights_focus_even_with_a_missing_quarter(self):
+        from research_pages import company_chart
+        for zh in (False, True):
+            with patch('research_graphics.render', return_value='preview') as render:
+                company_chart(ROOT, 'TEST', zh, 'Test', '', 'USD',
+                              [('Q1 2027', -1), ('Q1 2028', 100), ('Q2 2028', 200)], '', None)
+                series = render.call_args.args[-1]
+                self.assertEqual([n for _, n, _, active in series if active], [100])
+                self.assertEqual(series[-1][0], '2028年Q2' if zh else 'Q2 2028')
 
     def test_dram_uses_holdings_q1_scores_in_regeneration_and_live(self):
         from synthetic_portfolios import refresh_synthetic_rows

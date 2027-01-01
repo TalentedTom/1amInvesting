@@ -119,13 +119,18 @@
             if (!result) {
                 dialog.innerHTML += `<p class="sp-note">${t('No published target yet.','暂未发布目标价。')}</p>`;
             } else {
+                const periods = result.quarters || data.quarters;
+                const quarterCells = state.quarters.map(q => {
+                    const value = result.targets[periods.indexOf(q)];
+                    return `<span class="${q===state.horizon?'sp-selected':''}">
+                        ${esc(quarter(q))}<b>${Number.isFinite(value)?'$'+money(value*state.factor):'—'}</b></span>`;
+                });
                 dialog.innerHTML += `<p class="sp-note">${t('Research date','研究日期')} ${date(result.date)}${result.priceDate ? ' · '+t('Reference price as of ','参考价日期 ')+date(result.priceDate) : ''} · ${t('Score','评分')} ${result.score}/100</p>
                     <div class="sp-metrics"><span>${t('Reference price','参考价')}<b>$${money(result.reference)}</b></span>
                     <span>${esc(quarter(state.horizon))}<b>${row.target==='—'?'—':'$'+row.target}</b></span>
                     <span>${t('Upside','上涨空间')}<b class="${color(row.upside)}">${signed(row.upside)}</b></span></div>
                     <h3>${t('Weighted targets per share','每股加权目标价')} · USD${state.factor!==1?' × '+state.factor:''}</h3>
-                    <div class="sp-quarters">${(result.quarters || data.quarters).map((q,i)=>`<span class="${q===state.horizon?'sp-selected':''}">
-                        ${esc(quarter(q))}<b>${Number.isFinite(result.targets[i])?'$'+money(result.targets[i]*state.factor):'—'}</b></span>`).join('')}</div>
+                    <div class="sp-quarters">${quarterCells.join('')}</div>
                     <p class="sp-note">${t('Each model estimate covers four quarters starting with the quarter shown. Upside uses the research reference price.',
                         '每项模型估值均以所示季度为起点，覆盖连续四个季度。上涨空间按研究参考价计算。')}</p>`;
             }

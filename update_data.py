@@ -219,6 +219,11 @@ def main():
         # fields set — the next cron tick fills them in normally.
         for row in data_en:
             apply_anthropic_share_basis(row)
+            # The public research page uses only the model date. The rest of
+            # this cell may contain private review scores and workbook names.
+            if "Artifact Updated" in row:
+                stamp = re.search(r"\b20\d\d-\d\d-\d\d\b", str(row["Artifact Updated"]))
+                row["Artifact Updated"] = stamp[0] if stamp else ""
             t = str(row.get("Ticker") or "").strip()
             if t and t in prior:
                 for k, v in prior[t].items():

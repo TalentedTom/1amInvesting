@@ -296,11 +296,21 @@ def ev_upside(base: int, high: float, price: float) -> int:
 
 
 # Column name for the target price that drives Upside + EV Upside.
-# Q1 2028 was selected early. January 1 advances only the display window.
+# The active target is four quarters ahead of the first displayed quarter.
 # Keep in sync with script.js TARGET_QUARTER, which also drives frontend DRAM.
 # Upside = target/price; EV Upside = Base * target/price - 100.
 # Legacy annual/range names remain supported; other quarters are not fallbacks.
 TARGET_COLS = ("Q1 2028", "FY2028", "1y EV", "Ceiling Target")
+
+
+def display_quarters(target):
+    """Six calendar quarters with the active target in position five."""
+    quarter, year = target.split()
+    start = int(year) * 4 + int(quarter[1]) - 1 - 4
+    return tuple(f"Q{i % 4 + 1} {i // 4}" for i in range(start, start + 6))
+
+
+DISPLAY_QUARTERS = display_quarters(TARGET_COLS[0])
 
 
 def target_cell(row):

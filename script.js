@@ -17,13 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // phones access to the P/E value is also gone (its source column no
     // longer exists, and FY targets are richer than one toggle can carry).
     // Six-quarter window; roll on Jan/Apr/Jul/Oct 1 (see CLAUDE.md).
-    // Q3'26 was retired from the website on 2026-10-01; source data is retained.
     const QUARTER_COLS = [
-        "Q4 2026", "Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027",
-        "Q1 2028"
+        "Q1 2027", "Q2 2027", "Q3 2027", "Q4 2027", "Q1 2028", "Q2 2028"
     ];
     // The ~1-year-forward quarter that drives Upside + EV Upside (tinted in the UI).
-    // Q1 2028 was selected early. January 1 advances only the display window.
+    // Four quarters ahead of the first displayed quarter, including the January 2027 roll.
     const TARGET_QUARTER = "Q1 2028";
     const MARKET_CAP = 'Market Cap';
     const simpleCols = [
@@ -213,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
         "EV Upside": "EVUp",
         "_upsideMix": "UpsideMix",
     };
-    // Short quarter headers: "Q4 2026" -> "Q4'26".
+    // Short quarter headers: "Q1 2027" -> "Q1'27".
     QUARTER_COLS.forEach(q => {
         const [qq, yy] = q.split(" ");
         displayNames[q] = `${qq}'${yy.slice(2)}`;
@@ -752,7 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!withInfo) return tr('cap_title');
             return `<button type="button" aria-label="${tr('cap_title')}" title="${tr('cap_title')}">${tr('col_cap')}</button>`;
         }
-        // Quarter headers are language-neutral ("Q4'26") — return directly.
+        // Quarter headers are language-neutral ("Q1'27") — return directly.
         if (QUARTER_COLS.indexOf(col) !== -1) return currentLang === 'zh-CN' ? window.Mandarin.quarter(col) : displayNames[col];
         const eng = displayNames[col] || col;
         const label = tr(`col_${eng}`);
@@ -2717,7 +2715,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 strength?.refreshScores();
                 indexView.refresh({
                     heatmap: portfolioView === 'heatmap', nasdaq, indexDay, quotes: latestQuotes, quoteTime: lastLiveDataMs,
-                    language: currentLang, horizon: TARGET_QUARTER, starred: watchlist, portfolioStars,
+                    language: currentLang, horizon: TARGET_QUARTER, quarters: QUARTER_COLS, starred: watchlist, portfolioStars,
                     factor: multipleFactor(), query: companyQuery, matches: matched, watchlistOnly: starsOnly,
                     allowed: (ticker, cap) => searching || marketCapFilter.matchesAmount(ticker, cap),
                     resultCount(n) {
@@ -3344,7 +3342,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return out || `<span style="color: #64748b;">-</span>`;
         }
 
-        // Quarterly target prices (Q4'26 -> Q1'30). Native currency, sometimes
+        // Quarterly target prices in the current six-quarter window. Native currency, sometimes
         // with a single-letter prefix (e.g. "A12.50" for AUD). Reuse the price
         // compactor so big numbers render "3.82m" not "3,822,000", keeping the
         // 14-column block scannable. Every quarter carries a tiny green/red

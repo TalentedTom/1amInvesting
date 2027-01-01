@@ -5,7 +5,13 @@ const {record,synopsis}=require('../scripts/build-comparisons.cjs');
 const focus='Q1 2028';
 const profile={ticker:'AAA',currency:'USD',summaries:{en:'Makes widgets.','zh-CN':'生产零件。'},
     targets:[{quarter:'Q4 2027',value:100},{quarter:focus,value:110}]};
-const panel='<article data-ticker="AAA" data-unit="USD" data-target="110" data-reference="">';
+const panel='<article data-ticker="AAA" data-unit="USD" data-target="110" data-reference=""><li data-quarter="Q4 2027"></li><li data-quarter="Q1 2028"></li></article>';
+test('comparison ranges follow the visible window without trimming source history',()=>{
+    const history=[{quarter:'Q4 2026',value:9},...profile.targets,{quarter:'Q3 2028',value:999}];
+    const row=record({...profile,targets:history},panel,{},focus);
+    assert.deepEqual(row.targets,profile.targets);
+    assert.equal(history.length,4);
+});
 test('use matching quote units and the same reference price as the card',()=>{
     const feed={quotes:{ts:'2026-12-30T21:01:01Z',tickers:{AAA:{price:'$125.00',change_pct:'−1.24%'}}}};
     const live=record(profile,panel,feed,focus);

@@ -81,19 +81,24 @@ through `Q4 2030` where supplied. (`Change %` is injected by
 the live-price job, not the xlsx.) The owner edits
 columns freely — the xlsx has been restructured many times; the code adapts.
 
-The website displays only Q4 2026 through Q1 2028 (six quarters) on all
+The website displays only Q1 2027 through Q2 2028 (six quarters) on all
 devices. Later quarters and the 2029/2030 reveal buttons are not shown.
 Keep ALL historical/later forecasts in Excel and generated data; this is
 only a display limit. Never restore those columns during routine refreshes.
 
 ### Quarterly roll-forward (authorized October 2, 2026)
 - On January 1, April 1, July 1 and October 1, advance the six-quarter
-  display window by one quarter. Next: January 1, 2027, Q1 2027–Q2 2028.
+  display window by one quarter. On April 1, 2027 show Q2 2027 through Q3 2028
+  and use Q2 2028 for the active target.
 - The owner advanced the active target to Q1 2028 on December 27, 2026.
-  On January 1, 2027 advance only the six visible quarters. Keep the
-  target at Q1 2028 across all views, research comparisons, Python, live scoring and DRAM.
-  From April 1, 2027 use the quarter four quarters ahead of the current calendar quarter.
-  Research comparisons and graphics use the scoring target automatically.
+  The January 1, 2027 window starts at Q1 2027 and retains that Q1 2028
+  baseline across all views, research, comparisons, Python, live scoring and DRAM.
+  Preserve the December 27 quarterBaseline and same-quarter history for 30-day
+  rescores. Changing the visible window alone adds no snapshot or email alert.
+  At each subsequent roll, use the quarter four quarters ahead of the current
+  calendar quarter. Keep script.js QUARTER_COLS and TARGET_QUARTER aligned with
+  scripts/score.py. Research charts highlight the active target in the fifth slot.
+  Retain missing forecasts as blanks and the complete source history in the data.
 - The recurring thread automation `roll-portfolio-quarter-forward` runs at
   8:45 a.m. America/Toronto on those dates, starting January 1, 2027.
 - Verify the needed source targets exist before shipping. Do not manufacture
@@ -109,7 +114,7 @@ only a display limit. Never restore those columns during routine refreshes.
 - Immediately right of EV Upside, but NOT an EV calculation: no Base score
   or probability weighting. `upside-breakdown.js` computes the display-only
   heuristic from current/live price P, first displayed quarter N (currently
-  Q4 2026), and active target T (currently Q1 2028).
+  Q1 2027), and active target T (currently Q1 2028).
 - R = max(0, N/P − 1); G = max(0, T/N − 1). Normalize R and G to 100%.
   The two percentage moves have different denominators; this is NOT an
   additive attribution of total return or proof of actual multiple expansion.

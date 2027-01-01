@@ -9,7 +9,7 @@ from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
 from research_discovery import URL, Discovery, head_links, revision
-from score import TARGET_COLS
+from score import DISPLAY_QUARTERS, TARGET_COLS
 
 FOCUS = TARGET_COLS[0]
 
@@ -256,9 +256,8 @@ def company_chart(repo, ticker, zh, company, summary, currency, points, date, mo
     from research_graphics import render
     if not currency:
         points = []
-    # Six published quarters ending at the comparison horizon where available.
-    cutoff = next((i+1 for i,(q,_) in enumerate(points) if q==FOCUS),len(points))
-    series = [(q[3:]+"年Q"+q[1] if zh else q,n,money(n)) for q,n in points[max(cutoff-6,0):cutoff]]
+    series = [(q[3:]+"年Q"+q[1] if zh else q, n, money(n), q == FOCUS)
+              for q, n in points]
     if not series and not summary:
         return ""
     label = ("季度估值" if zh else "Quarterly valuation") if series else ("公司研究" if zh else "Company research")
@@ -361,8 +360,10 @@ class Library:
         title = f"{company}（{ticker}）| 1amInvesting 研究报告" if zh else f"{company} ({ticker}) | 1amInvesting Research"
         target = "/?report="+quote(ticker,safe="")+("&amp;lang=zh-CN" if zh else "&amp;lang=en")
         image = path+"cover.png?v="+version
-        points = [(k,v) for k,v in sorted(targets.items(),key=lambda pair:pair[0][3:]+pair[0][1])
+        history_points = [(k,v) for k,v in sorted(targets.items(),key=lambda pair:pair[0][3:]+pair[0][1])
                   if money(v)!="—"]
+        # Keep the machine-readable history intact. Limit the page and its image by calendar.
+        points = [(q, v) for q, v in history_points if q in DISPLAY_QUARTERS]
         graphic = company_chart(self.repo,ticker,zh,company,summary,currency,points,stamp,model_date)
         share = share_panel(zh,graphic,ticker+("-zh" if zh else "")+"-research")
         intro = f'''<section class="hero"><div><div class="meta"><b>{e(ticker)}</b>{' · '+e(industry) if industry else ''}</div>
@@ -372,7 +373,7 @@ class Library:
 <a href="{target}" class="cover"><img alt="{e(company)} {pick('report cover','报告封面')}" src="{image}" width="600" height="600"></a></section>'''
         latest = self.latest.get(ticker)
         # Share the rounded values displayed by the page, including negative targets.
-        public_targets = [{"quarter":q, "value":float(money(n).replace(",",""))} for q,n in points]
+        public_targets = [{"quarter":q, "value":float(money(n).replace(",",""))} for q,n in history_points]
         report = self.discovery.record(ticker,zh,company,summary,version,model_date,
                                        stamp if not model_date else None,currency,public_targets,latest)
         notes = ""
@@ -411,14 +412,14 @@ class Library:
                     risk = pick(f"Model targets range from {currency} {money(low[1])} in {a} to {currency} {money(high[1])} in {b}.",
                                 f"模型目标价最低为{a}的 {money(low[1])} {currency}，最高为{b}的 {money(high[1])} {currency}。")
                     if low[0]==first[0] and high[0]==last[0]:
-                        risk += pick(" The highest target depends on improvements persisting through the last forecast quarter."," 最高目标价取决于改善趋势能否延续至预测期末。")
+                        risk += pick(" The highest target depends on improvements persisting through the last quarter shown."," 最高目标价取决于改善趋势能否延续至图示的最后一个季度。")
                     else:
                         risk += pick(" The choice of forecast quarter affects the valuation."," 预测季度的选择会影响估值。")
                     chart += f'<h3>{pick("Timing risk","估值时点风险")}</h3><p>{e(risk)}</p>'
             chart += '</section>'
         elif not notes:
             notes = '<section><h2>'+pick('Research notes','研究要点')+'</h2><p>'+pick("See the full report for the assumptions, evidence and risks behind the analysis.","完整报告列出了分析所依据的假设、证据和风险。")+'</p></section>'
-        links = self.explore.company(ticker,zh,company,summary,currency,points,stamp,model_date,
+        links = self.explore.company(ticker,zh,company,summary,currency,history_points,stamp,model_date,
                                      standalone.get("reference") if standalone else None)
         links += self.related(ticker,zh)
         return page(path,zh,title,f"{company} ({ticker}) · {summary}",intro+notes+chart+links,graphic or image,version,icons=self.icons,report=report)

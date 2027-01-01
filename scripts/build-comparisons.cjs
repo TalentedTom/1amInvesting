@@ -41,7 +41,10 @@ async function marketFeeds(){
     return {strength,quotes};
 }
 function record(profile, panel, feed, focus){
-    const {ticker,currency,targets}=profile;
+    const {ticker,currency}=profile;
+    // Use the same calendar as the comparison panel, even when a ticker has gaps.
+    const visible=new Set(Array.from(panel.matchAll(/data-quarter="([^"]+)"/g),m=>m[1]));
+    const targets=profile.targets.filter(item=>visible.has(item.quarter));
     const attr=k=>panel.match(new RegExp('data-'+k+'="([^"]*)"'))?.[1];
     check(attr('ticker')===ticker && (currency||'')===attr('unit'),'profile mismatch '+ticker);
     const target=attr('target') ? Number(attr('target')) : null;
@@ -55,7 +58,7 @@ function record(profile, panel, feed, focus){
     const change=raw?.change_pct;
     const day=facts.quote(raw?.price,currency) && typeof change==='string' && /^[+−-]?\d+(\.\d+)?%$/.test(change) ?
         Number(change.slice(0,-1).replace('−','-')) : live?.index_day?.changes?.[ticker];
-    return {...profile,target,price,price_basis:ref?'research_reference':price?'published_quote':null,
+    return {...profile,targets,target,price,price_basis:ref?'research_reference':price?'published_quote':null,
         price_as_of:price&&!ref?live.ts:null,upside:facts.upside(target,price),
         week:rs?.week??null,month:rs?.month??null,
         day:Number.isFinite(day)?day:null,market_cap_usd:caps.valid(capUsd)?capUsd:null};

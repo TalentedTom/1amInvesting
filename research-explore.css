@@ -120,7 +120,8 @@
     .pair-stock .issuer-logo { display: none; }
     .sector-figures b { font-size: .8rem; }
     .sector-company .sector-figures { flex-wrap: wrap; gap: 5px; }
-    .sector-figures small { flex-basis: 100%; }
+    .sector-figures span { flex: 1 0 30%; }
+.sector-figures small { flex-basis: 100%; }
 }
 
 /* Compare uses the whole workspace. Keep the research directories compact. */
