@@ -127,6 +127,26 @@ class ArtifactSyncTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "version mismatch"):
             sync.published_index_reports(self.root, ["AAPL"])
 
+    def test_reviewed_editions_survive_sync_only_for_eligible_tickers(self):
+        folder = self.root / "deep-dives"
+        folder.mkdir()
+        pdf = b"%PDF-1.4\nreviewed"
+        entry = {"format": "pdf", "version": hashlib.sha256(pdf).hexdigest()[:16], "edition": "public"}
+        index = folder / "index.json"
+        index.write_text(json.dumps(dict.fromkeys(["MU", "OLD"], entry)))
+        (folder / "MU.pdf").write_bytes(pdf)
+        with patch.object(sync, "REPO", self.root), patch.object(sync, "DEEP_DIVES", folder), \
+                patch.object(sync, "load_artifacts", return_value={}), \
+                patch.object(sync, "load_tickers", return_value=["MU"]), \
+                patch.object(sync, "select_artifact", side_effect=AssertionError("raw source selected")):
+            sync.main()
+            sync.main()
+            self.assertEqual(json.loads(index.read_text()), {"MU": entry})
+            self.assertEqual((folder / "MU.pdf").read_bytes(), pdf)
+            (folder / "MU.pdf").write_bytes(pdf + b"changed")
+            with self.assertRaisesRegex(ValueError, "version mismatch"):
+                sync.main()
+
     def test_pruning_rejects_source_directory(self):
         with patch.object(sync, 'REPO', self.root), patch.object(sync, 'DEEP_DIVES', self.root):
             with self.assertRaises(ValueError):

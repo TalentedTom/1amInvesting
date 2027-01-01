@@ -372,7 +372,10 @@ don't rebind it per render.
 - scripts/sync_deep_dives.py matches root-level Artifacts PDFs to data.js
   tickers, including company-first filenames, versioned names, the SKHY
   wrapper and exchange aliases. Newest matching PDF wins, with deterministic
-  tie-breaking. Original PDFs are copied unchanged, never rewritten or flattened.
+  tie-breaking. Copy public-ready originals unchanged. For reviewed public
+  editions, retain the last approved PDF and verify its version on each sync.
+  Only the separate review process can replace a public edition. Always
+  preserve the original research files.
 - deep-dives/index.json maps tickers to {format, version, updated}, using a content hash
   for cache busting. Report links accept PDF entries only; old Markdown
   manifests cannot restore private reports. Stock table data is NOT filtered.

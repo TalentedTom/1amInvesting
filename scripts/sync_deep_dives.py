@@ -178,25 +178,31 @@ def prune_private_artifacts(public_tickers=()):
 
 
 def published_index_reports(repo, master_tickers):
-    """Retain only already-published, unmodified S&P PDFs outside the master."""
+    """Retain verified index reports and reviewed public editions in current coverage."""
     folder = repo / "deep-dives"
     index = folder / "index.json"
-    if not index.exists() or not (repo / "sp500-data.js").exists():
+    if not index.exists():
         return {}
     from report_social_previews import sp500_names
-    eligible = set(sp500_names(repo)).difference(master_tickers)
+    master = set(master_tickers)
+    eligible = set(sp500_names(repo)).difference(master) if (repo / "sp500-data.js").exists() else set()
     retained = {}
     for ticker, item in json.loads(index.read_text(encoding="utf-8")).items():
-        if ticker not in eligible or item.get("format") != "pdf":
+        reviewed = item.get("edition") == "public"
+        if ticker not in eligible and not (reviewed and ticker in master):
+            continue
+        if item.get("format") != "pdf":
+            if reviewed:
+                raise ValueError(f"Invalid public edition format for {ticker}")
             continue
         if not re.fullmatch(r"[A-Z0-9]+(?:[.-][A-Z0-9]+)*", ticker):
-            raise ValueError(f"Invalid S&P report symbol: {ticker}")
+            raise ValueError(f"Invalid public report symbol: {ticker}")
         path = folder / f"{ticker}.pdf"
         if path.is_symlink() or not path.is_file():
-            raise ValueError(f"Missing public S&P PDF for {ticker}")
+            raise ValueError(f"Missing public PDF for {ticker}")
         content = path.read_bytes()
         if not content.startswith(b"%PDF-") or hashlib.sha256(content).hexdigest()[:16] != item.get("version"):
-            raise ValueError(f"Public S&P PDF version mismatch for {ticker}")
+            raise ValueError(f"Public PDF version mismatch for {ticker}")
         retained[ticker] = item
     return retained
 
@@ -216,6 +222,10 @@ def main():
     manifest = published_index_reports(REPO, tickers)
     copied, missing = [], []
     for ticker in tickers:
+        # A fresh source may contain confidential material. Only the reviewed
+        # edition publisher can replace these files after a successful review.
+        if manifest.get(ticker, {}).get("edition") == "public":
+            continue
         path, src_name = select_artifact(ticker, artifacts)
         if path is None:
             missing.append(ticker)
