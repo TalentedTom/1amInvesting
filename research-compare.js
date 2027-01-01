@@ -8,6 +8,17 @@
     const zh = document.documentElement.lang === 'zh-CN';
     const t = (en,cn)=>zh?cn:en;
     const [left,right] = form.querySelectorAll('select');
+    const directory = window.ComparisonDirectory;
+    if (directory) {
+        for (const select of [left,right]) {
+            const fragment = document.createDocumentFragment();
+            fragment.append(new Option(t('Select stock','选择股票'),''));
+            for (const [ticker,en,cn] of directory.companies) {
+                fragment.append(new Option(ticker+' · '+t(en,cn),ticker));
+            }
+            select.replaceChildren(fragment);
+        }
+    }
     const options = new Set(Array.from(left.options,o=>o.value).filter(Boolean));
     const args = new URLSearchParams(location.search);
     const cards = () => [...pair.querySelectorAll('.pair-stock')];
@@ -15,6 +26,7 @@
     const [a,b] = selected.length ? selected : ['a','b'].map(k=>(args.get(k)||'').toUpperCase());
     const index = new URL(form.action);
     const paths = new Set(Array.from(document.querySelectorAll('#pairs a'),a=>a.pathname));
+    for(const row of directory?.rows || []) paths.add(row.path+(zh?'zh/':''));
     function destination(a,b) {
         for (const [x,y] of [[a,b],[b,a]]) {
             const path = '/research/compare/'+x.toLowerCase()+'-vs-'+y.toLowerCase()+'/'+(zh?'zh/':'');
@@ -22,16 +34,23 @@
         }
         return index.pathname+'?'+new URLSearchParams({a,b});
     }
+    if (directory && !selected.length && options.has(a) && options.has(b)) {
+        const url=destination(a,b);
+        if(paths.has(url)) {location.replace(url);return;}
+    }
     // Keep the existing static links and their permanent URLs as a fallback.
     // Build the rest against the current report picker, using the same business
     // lines and issuer aliases as Similar Stocks. Only open reports on demand.
     async function featuredPairs() {
         const grid = document.getElementById('pairs');
-        const originals = [...grid.querySelectorAll('a')].map(link =>
+        const originals = directory?.originals || [...grid.querySelectorAll('a')].map(link =>
             link.textContent.trim().split(/\s+(?:vs|对比)\s+/));
-        await Promise.all([import('/sp500-data.js'), import('/sp500-industries.js')]);
-        await import('/similar-stocks.js');
-        const rows = window.SimilarStocks.comparisons(options, originals);
+        let rows=directory?.rows;
+        if (!rows) {
+            await Promise.all([import('/sp500-data.js'),import('/sp500-industries.js')]);
+            await import('/similar-stocks.js');
+            rows=window.SimilarStocks.comparisons(options, originals);
+        }
         if (!rows.length) return;
 
         const labels = new Map([...left.options].map(o => [o.value, o.textContent]));
@@ -139,6 +158,14 @@
                 if (exact) return tickers.every(symbol=>row.a===symbol || row.b===symbol);
                 return terms.every(word=>row.text.includes(word));
             });
+            const browsing = !query && !industry.value;
+            const pagination = document.querySelector('.pair-pages');
+            if (pagination) pagination.hidden = !browsing;
+            // Direct links to numbered pages keep the same items as their HTML.
+            if (browsing && Number(grid.dataset.page)>1) {
+                const start=(Number(grid.dataset.page)-1)*batch;
+                results=ordered.slice(start,start+batch);
+            }
             shown = 0;
             reset.disabled = !search.value && !industry.value;
             count.textContent = results.length.toLocaleString()+t(' pairs',' 组');
@@ -173,8 +200,24 @@
     if (options.has(b)) right.value=b;
     lock();
     const format = window.RelativeStrength.formatMove;
+    const brief=document.querySelector('.pair-brief');
+    function updateBrief(keys) {
+        if(!brief) return;
+        const values=cards().map(card=>{
+            const row={ticker:card.dataset.ticker};
+            for (const key of keys) row[key]=card.querySelector('[data-stat="'+key+'"]').valueAsPercent;
+            return row;
+        });
+        const summary=ComparisonFacts.summary(values,brief.dataset.focus,zh);
+        for(const key of keys) {
+            const line=brief.querySelector('[data-finding="'+key+'"]');
+            line.hidden=!summary[key];
+            line.textContent=summary[key]||'';
+        }
+    }
     function move(card,key,n) {
         const node = card.querySelector('[data-stat="'+key+'"] b');
+        node.parentElement.valueAsPercent=n;
         node.textContent=key==='day' && Number.isFinite(n)
             ? (n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2)+'%' : format(n);
         node.classList.toggle('up', Number.isFinite(n)&&n>0);
@@ -196,9 +239,12 @@
             const row=feed.scores.get(card.dataset.ticker);
             for(const key of ['week','month']) move(card,key,row?.[key]);
         }
+        updateBrief(['week','month']);
+        dates.querySelector('[data-snapshot="strength"]')?.remove();
         stamp('RS · '+feed.asOf);
     }
     function quote(raw,unit) {
+        if(window.ComparisonFacts) return ComparisonFacts.quote(raw,unit);
         if(typeof raw!=='string') return null;
         const m=raw.match(/^(\$|[A-Za-z]{3} )(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/);
         if(!m) return null;
@@ -217,7 +263,7 @@
             if(price && !card.dataset.reference){
                 usedQuote=true;
                 card.querySelector('[data-stat=price] b').textContent=price.toLocaleString('en-US',{maximumFractionDigits:6});
-                if(target) move(card,'upside',(Number(target)/price-1)*100);
+                if(target!=='') move(card,'upside',(Number(target)/price-1)*100);
             }
             let cap = live.market_caps?.currency==='USD' ? MarketCaps.impliedUsd(live.market_caps.tickers?.[ticker],raw) : null;
             if(!cap && MarketCaps.valid(live.index_day?.caps?.[ticker])){
@@ -233,8 +279,11 @@
             } else if(Number.isFinite(change)) usedIndex=true;
             move(card,'day',change);
         }
+        if (cards().every(card=>Number.isFinite(card.querySelector('[data-stat="upside"]').valueAsPercent))) updateBrief(['upside']);
+        if(usedQuote) dates.querySelector('[data-snapshot="quotes"]')?.remove();
         if(usedQuote) stamp(t('Quote feed · ','行情更新 · ')+new Date(live.ts).toLocaleString(zh?'zh-CN':'en-US',
             {timeZone:'America/Toronto',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' ET');
+        if(usedIndex) dates.querySelector('[data-snapshot="index"]')?.remove();
         if(usedIndex) stamp(t('Index data · ','指数数据 · ')+live.index_day.asOf);
     }
     async function load(ticker){
@@ -281,11 +330,14 @@
         }
         for(const c of panels) {
             if(!c.querySelector('li[data-quarter]:not([hidden])')) c.querySelector('ul').parentElement.hidden=true;
+            const stat=c.querySelector('[data-stat=upside]');
+            const basis=stat.querySelector('b').dataset.percent;
+            if(basis!==undefined) stat.valueAsPercent=Number(basis);
             if(c.dataset.reference && c.dataset.target)
                 move(c,'upside',(Number(c.dataset.target)/Number(c.dataset.reference)-1)*100);
         }
-        strength().catch(()=>stamp(t('RS unavailable','相对强度暂无数据')));
-        prices().catch(()=>stamp(t('Quotes unavailable','行情暂无数据')));
+        strength().catch(()=>{if(!dates.querySelector('[data-snapshot="strength"]')) stamp(t('RS unavailable','相对强度暂无数据'));});
+        prices().catch(()=>{if(!dates.querySelector('[data-snapshot="quotes"]')) stamp(t('Quotes unavailable','行情暂无数据'));});
     }
     init().catch(()=>{status.textContent=t('Could not load this pair. Please try again.','无法加载对比数据，请重试。');});
 })();

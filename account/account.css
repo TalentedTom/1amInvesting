@@ -69,3 +69,12 @@ html:has(#account-dialog[open]) {overflow:hidden}
 .traffic-filter {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:650;margin-top:16px}
 .traffic-filter select {min-width:0;max-width:100%;font-size:.85rem}
 #traffic .traffic-controls > button,.account-panel #traffic-open {color:color-mix(in srgb,var(--accent) 60%,var(--text-primary))}
+.traffic-citations { margin-block:16px; padding:15px; border:1px solid var(--border); border-radius:14px; }
+.traffic-citations summary, .traffic-citations a { cursor:pointer; color:var(--accent); overflow-wrap:anywhere; }
+.traffic-citations summary { font-weight:600; padding:8px 0; }
+.citation-row { display:flex; justify-content:space-between; gap:12px; font-size:.86rem; padding:6px 0; }
+.citation-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:10px; }
+.citation-form label { display:grid; gap:5px; min-width:0; color:var(--text-secondary); }
+.citation-form input { width:100%; max-width:100%; min-width:0; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--bg-panel); color:var(--text-primary); font-size:1rem; }
+.citation-form label:last-of-type, .citation-form p { grid-column:1/-1; }
+.citation-form button { min-height:44px; }

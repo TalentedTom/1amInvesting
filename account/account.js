@@ -64,11 +64,12 @@
     async function checkTraffic(id){
         if (dialog && !dialog.open) return;
         const run=++check;
-        async function request(params){
+        async function request(params,upload){
             const {data,error}=await sdk.auth.getSession();
             if(error || !data.session?.access_token || data.session.user.id!==id || run!==check) return new Response(null,{status:401});
             return fetch('/.netlify/functions/ai-traffic?'+params,{
-                headers:{Authorization:'Bearer '+data.session.access_token},credentials:'omit',
+                method:upload?'POST':'GET',body:upload?JSON.stringify(upload):undefined,
+                headers:{Authorization:'Bearer '+data.session.access_token,...(upload?{'Content-Type':'application/json'}:{})},credentials:'omit',
                 redirect:'error',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)
             });
         }

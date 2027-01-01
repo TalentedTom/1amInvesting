@@ -192,8 +192,8 @@ GUIDE = """# 1amInvesting
 - [公司研究](https://www.1aminvesting.com/research/zh/) — 中文公司简介、季度目标价和研究报告。
 - [Sector research](https://www.1aminvesting.com/research/sectors/) — Companies grouped by sector and theme.
 - [行业研究](https://www.1aminvesting.com/research/sectors/zh/) — 按行业与投资主题浏览。
-- [Compare stocks](https://www.1aminvesting.com/research/compare/) — Featured pairs and a two-stock comparison tool.
-- [股票对比](https://www.1aminvesting.com/research/compare/zh/) — 比较两家公司的目标价、估值空间和相对强度。
+- [Compare stocks](https://www.1aminvesting.com/research/compare/) — For each featured pair, follow featured_comparisons[].data in the research catalog for a bilingual snapshot with dated inputs, target paths, relative strength, sources and methods.
+- [股票对比](https://www.1aminvesting.com/research/compare/zh/) — 研究目录中每组精选对比的 featured_comparisons[].data 链接提供双语数据，包含日期、季度目标价、相对强度、来源与计算方法。
 
 ## Updates
 

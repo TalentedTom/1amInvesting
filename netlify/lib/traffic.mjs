@@ -37,6 +37,7 @@ export function classifyWith(catalog) {
     const pairs = new Map(catalog.featured_comparisons.map(p=>[new URL(p.pages.en).pathname,p.tickers]));
     const sectors = new Set(catalog.collections.map(c=>new URL(c.pages.en).pathname));
     const pages = new Map([
+        ['/research/compare/','compare'],['/comparison-sitemap.xml','sitemap'],
         ['/','home'],['/research/','library'],['/weekly/','weekly'],['/weekly/revisions.json','weekly'],
         ['/research/catalog.json','catalog'],['/llms.txt','guide'],['/sitemap.xml','sitemap'],
         ['/research/revisions.xml','feed'],['/research/zh/revisions.xml','feed']
@@ -55,6 +56,9 @@ export function classifyWith(catalog) {
                 const ticker=url.searchParams.get(param)?.toUpperCase();
                 if (tickers.has(ticker)) { event.symbols=[ticker]; break; }
             }
+        } else if (path.endsWith('/data.json') && pairs.has(path.slice(0,-9))) {
+            event.page='pairdata';
+            event.symbols=pairs.get(path.slice(0,-9));
         } else if (pairs.has(path)) {
             event.page='comparison';
             event.symbols=pairs.get(path);

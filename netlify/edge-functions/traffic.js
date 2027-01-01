@@ -13,6 +13,6 @@ export default function traffic(request, context) {
     // Pass through to the normal site, including cached static resources.
 }
 export const config = {
-    path:['/','/index.html','/r/*','/research/*','/weekly/*','/deep-dives/*','/llms.txt','/sitemap.xml'],
+    path:['/','/index.html','/r/*','/research/*','/weekly/*','/deep-dives/*','/llms.txt','/sitemap.xml','/comparison-sitemap.xml'],
     onError:'bypass'
 };

@@ -534,3 +534,23 @@ subscriber feed. A quarter switch alone never counts as a revision.
 
 Paths in this repo are now portable (no hardcoded usernames). The only
 machine-specific input is the `Artifacts/` location, handled by step 2/`$PORTFOLIO_XLSX`.
+
+## Featured comparisons and AI traffic
+
+The production build runs `scripts/build-comparisons.cjs` after the account build.
+Regenerate the public library and catalog through the existing research workflow.
+When adding coverage, check for a matching business in `similar-stocks.js` or
+`sp500-industries.js`. Keep both English and Mandarin labels for any new group.
+The next deployment automatically pairs public reports within each group and
+keeps the original curated pairs. Reports without a match stay selectable in
+the custom comparison tool. Review new unmatched symbols in the build log.
+
+Netlify generates the bilingual pages, directories, company and sector links,
+per-pair data.json, expanded catalog and comparison-sitemap.xml from the clean
+checkout. Keep these build outputs out of routine source commits. The dated
+snapshots use the published quote and relative strength feeds when available.
+The browser refreshes those readings. For a local test with disposable inputs,
+run `node --test tests/comparisons.test.cjs tests/traffic.test.mjs`.
+The private AI traffic dashboard counts requests automatically. Actual Bing
+page citations come from the owner's latest imported AI Performance Pages CSV
+and retain their own date range. Keep these reports outside the public tree.

@@ -114,3 +114,38 @@ test('both probes and dashboard reads check the current Supabase user',async()=>
     assert.equal((await res.json()).daily.length,30);
     assert.equal((await serve(api(),env,()=>{throw Error()},check,match)).status,503);
 });
+
+test('comparison records count both symbols without keeping URL arguments',()=>{
+    const pair=catalog.featured_comparisons[0];
+    const result=visit(new URL(pair.pages.en).pathname+'data.json?private=1');
+    assert.deepEqual(result.symbols,pair.tickers);
+    assert.equal(result.page,'pairdata');
+    assert(!JSON.stringify(result).includes('private'));
+    assert.equal(visit('/research/compare/zh/').page,'compare');
+    assert.equal(visit('/comparison-sitemap.xml').page,'sitemap');
+});
+test('citation imports require the verified owner, strip queries and stay separate from traffic',async()=>{
+    const store=memory(),login=async()=>Response.json(owner);
+    store.setJSON=async(key,data)=>store.rows.set(key,{data});
+    const send=(csv,auth=login,token='Bearer test.mock.token')=>serve(
+        new Request(site+'/.netlify/functions/ai-traffic?citations=1',{method:'POST',
+            headers:{authorization:token,'content-type':'application/json'},
+            body:JSON.stringify({csv,start:'2025-01-01',end:'2025-01-15'})}),env,()=>store,auth,match);
+    const csv='\uFEFFPage URL,Citations\n"'+site+'/r/v/?source=private","1,000"\n'+site+'/research/compare/v-vs-axp/zh/,5';
+    assert.equal((await send(csv,login,'')).status,401);
+    assert.equal((await send(csv,async()=>Response.json({...owner,identities:[]}))).status,403);
+    for (const bad of [csv.replace(site,'https://example.org'),csv.replace('Page URL','Query'),
+        csv.replace('/r/v/','/account/'),csv.replace('1,000','-1'),csv+'\n'+site+'/r/v/?source=private,1']){
+        assert.equal((await send(bad)).status,400);
+    }
+    assert.equal(store.rows.size,0);
+    assert.equal((await send(csv)).status,200);
+    const report=await (await serve(api(),env,()=>store,login,match)).json();
+    assert.equal(report.citations.total,1005);
+    assert.deepEqual(report.citations.top[0],['/r/v/',1000]);
+    assert(!JSON.stringify(report).includes('private'));
+    assert.equal(report.totals.refs,0);
+    assert.equal(report.totals.bots,0);
+    assert.equal((await (await send('页面,引用次数\n'+site+'/r/v/zh/,32')).json()).total,32);
+    assert.equal(store.rows.size,1);
+});

@@ -221,3 +221,28 @@
     #pairs small { font-size: .78rem; }
     .pair-count { font-size: .85rem; margin-inline-start: .2rem; }
 }
+
+/* Crawlable comparison pages and the shared live summary. */
+.hub .pair-pages { justify-content: center; gap: 20px; padding: 12px 0; margin: 6px 0; }
+.hub .pair-pages[hidden], .pair-findings [hidden] { display:none; }
+.pair-pages a, .pair-data, .sector-pairs summary, .pair-brief summary {
+    color:var(--link); font-weight:600; cursor:pointer;
+}
+.hub .pair-data { display:inline-block; padding:6px 0; color:var(--link); }
+.sector-pairs { margin-bottom:14px; }
+.pair-brief {
+    padding:clamp(14px,1.5vw,24px); margin:14px 0 18px;
+    border-radius:14px; border:1px solid var(--border); background:var(--bg-panel);
+    line-height:1.5; overflow-wrap:anywhere;
+}
+.explore .pair-brief h2 { margin:0 0 10px; }
+.pair-findings { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr)); gap:12px; }
+.pair-findings p { border-left:3px solid var(--accent); padding-left:12px; font-variant-numeric:tabular-nums; }
+.explore .pair-findings p { color:var(--text-primary); font-weight:500; }
+.pair-brief > p, .pair-brief details { margin-top:12px; font-size:.94rem; }
+.pair-brief small { display:block; margin-top:6px; font-size:.85rem; }
+.pair-brief details p { padding-top:8px; }
+@media (max-width:720px) {
+    .pair-brief { font-size:.91rem; }
+    .pair-findings { gap:9px; }
+}

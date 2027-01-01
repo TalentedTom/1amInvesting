@@ -1,3 +1,4 @@
+import {key as citationKey, parse as parseCitations} from './citations.mjs';
 import { pbkdf2Sync, timingSafeEqual } from 'node:crypto';
 import { report, storage } from './traffic.mjs';
 
@@ -24,7 +25,8 @@ const headers = {
 };
 const empty=status=>new Response(null,{status,headers});
 export async function serve(request,env,getStore,authFetch=fetch,matchEmail=matches) {
-    if (request.method!=='GET') return empty(405);
+    const importing = request.method==='POST' && new URL(request.url).searchParams.get('citations')==='1';
+    if (!importing && request.method!=='GET') return empty(405);
     const bearer=request.headers.get('authorization')||'';
     if (bearer.length>16384 || !/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(bearer)) return empty(401);
     const url=env.ACCOUNT_PROJECT_URL, apikey=env.ACCOUNT_PUBLIC_KEY;
@@ -36,9 +38,20 @@ export async function serve(request,env,getStore,authFetch=fetch,matchEmail=matc
         if (!response.ok) return empty([400,401,403].includes(response.status)?401:503);
         if (!isOwner(await response.json(),env.ANALYTICS_OWNER_ID,matchEmail)) return empty(403);
         const params=new URL(request.url).searchParams;
+        if (importing) {
+            if(request.headers.get('content-type')?.split(';')[0]!=='application/json' ||
+               Number(request.headers.get('content-length'))>1800000)return empty(400);
+            let snapshot;
+            try {snapshot=parseCitations(await request.json());}
+            catch {return empty(400);}
+            await getStore(storage).setJSON(citationKey,snapshot);
+            return Response.json(snapshot,{headers});
+        }
         if (params.get('check')==='1') return empty(204);
         const days=Number(params.get('days')||7);
         if (![1,7,30].includes(days)) return empty(400);
-        return Response.json(await report(getStore(storage),days),{headers});
+        const store=getStore(storage);
+        const [stats,citations]=await Promise.all([report(store,days),store.get(citationKey,{type:'json'})]);
+        return Response.json({...stats,citations:citations||null},{headers});
     } catch { return empty(503); }
 }

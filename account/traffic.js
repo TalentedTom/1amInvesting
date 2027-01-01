@@ -8,7 +8,7 @@ const languages={
         engines:'Search crawlers',empty:'No requests recorded',none:'No matching requests yet for this period.',
         note:'Counts begin when tracking goes live. Bot names come from request headers. Referrals use a recognized assistant domain or source tag. Both can be missing or misidentified. Counts include repeat requests.',
         detail:'Search bots are separate. Company and page totals include crawler requests and AI referrals. Comparisons count toward both companies.',
-        cats:{home:'Website & tools',library:'Research library',weekly:'Weekly updates',profile:'Company pages',comparison:'Comparisons',
+        cats:{home:'Website & tools',library:'Research library',weekly:'Weekly updates',profile:'Company pages',comparison:'Comparisons',pairdata:'Comparison data',compare:'Compare directory',
             json:'Company data',pdf:'PDF reports',sector:'Sectors',feed:'RSS feeds',catalog:'Research catalog',guide:'llms.txt',sitemap:'Sitemap'}
     },
     'zh-CN':{
@@ -19,7 +19,7 @@ const languages={
         empty:'暂无记录',none:'所选时段暂无相关请求。',
         note:'数据从统计功能上线时开始记录。爬虫名称根据请求头识别，AI 引荐访问根据来源域名或标记识别，两者都可能漏计或误判。重复请求会计入总数。',
         detail:'搜索引擎爬虫单独统计。公司和页面数据包括 AI 与数据爬虫请求以及 AI 引荐访问。对比页的请求会分别计入两家公司。',
-        cats:{home:'主页与工具',library:'研究库',weekly:'每周更新',profile:'公司页面',comparison:'公司对比',json:'公司数据',
+        cats:{home:'主页与工具',library:'研究库',weekly:'每周更新',profile:'公司页面',comparison:'公司对比',pairdata:'对比数据',compare:'对比目录',json:'公司数据',
             pdf:'PDF 研究报告',sector:'行业',feed:'RSS 订阅',catalog:'研究目录',guide:'llms.txt',sitemap:'站点地图'}
     }
 };
@@ -56,6 +56,17 @@ export function openTraffic(panel,lang,request,close){
             box.append(create('span','',t[k]),create('strong','',fmt(totals[k])));stats.append(box);
         }
         panel.append(stats);
+        citationBlock(panel,lang,report.citations,async data=>{
+            const active=current;
+            const res=await request('citations=1',data);
+            if(active!==current)return;
+            if([401,403].includes(res.status))return close(true);
+            if(!res.ok)throw Error();
+            const snapshot=await res.json();
+            if(active!==current)return;
+            report.citations=snapshot;
+            render();
+        });
         if(!keys.some(k=>totals[k]))panel.append(create('p','traffic-empty',t.none));
         else {
             if(days>1){
@@ -132,4 +143,56 @@ export function openTraffic(panel,lang,request,close){
     }
     load(days);
     return {dispose(){current++;report=null;panel.replaceChildren();},language(next){lang=next;render();}};
+}
+
+
+function citationBlock(panel, lang, data, save) {
+    const zh=lang==='zh-CN', t=(en,cn)=>zh?cn:en;
+    const box=create('section','traffic-citations');
+    box.append(create('h3','',t('AI citations','AI 引用')));
+    if (data) {
+        box.append(create('strong','',data.total.toLocaleString(lang)+t(' page citations',' 次页面引用')),
+            create('p','traffic-note',`Bing AI Performance · ${data.start} – ${data.end} · ${data.pages}${t(' pages',' 个页面')}`));
+        const ranking=create('details');
+        ranking.append(create('summary','',t('Most cited pages','引用次数最多的页面')));
+        for (const [path,n] of data.top) {
+            const row=create('div','citation-row'),link=create('a','',path);
+            link.href='https://www.1aminvesting.com'+path;
+            link.target='_blank';link.rel='noopener noreferrer';
+            row.append(link,create('strong','',n.toLocaleString(lang)));
+            ranking.append(row);
+        }
+        box.append(ranking);
+    } else box.append(create('p','traffic-note',t('No Bing citation report imported yet.','尚未导入必应引用报告。')));
+    box.append(create('p','traffic-note',t('Counts come from the latest Bing Pages export for its own date range. One answer can cite several pages.','引用次数来自最新导入的必应页面报告，按报告日期单独统计。一个回答可引用多个页面。')));
+    const upload=create('details');
+    upload.append(create('summary','',t('Import Bing citations','导入必应引用报告')));
+    const help=create('a','',t('Bing Webmaster Tools ↗','必应网站管理员工具 ↗'));
+    help.href='https://www.bing.com/webmasters/';help.target='_blank';help.rel='noreferrer noopener';
+    upload.append(help,create('p','traffic-note',t('Export AI Performance → Pages as CSV. Enter the export dates. Saving replaces the displayed report.','请导出 AI 性能报告中“页面”的 CSV 文件，填写报告日期。保存后将替换当前显示的报告。')));
+    const form=create('form','citation-form');
+    const input=(text,type)=>{
+        const label=create('label','',text),el=create('input');
+        el.type=type; el.required=true;
+        if(type==='date') el.max=new Date().toISOString().slice(0,10);
+        label.append(el);form.append(label);return el;
+    };
+    const start=input(t('Start date','开始日期'),'date'),end=input(t('End date','结束日期'),'date');
+    const file=input(t('Pages CSV','页面 CSV 文件'),'file');file.accept='.csv,text/csv';
+    const submit=create('button','',t('Save report','保存报告'));
+    const status=create('p','traffic-note');status.setAttribute('role','status');
+    form.append(submit,status);
+    form.onsubmit=async e=>{
+        e.preventDefault();submit.disabled=true;
+        status.textContent=t('Checking report…','正在检查报告…');
+        try {
+            const f=file.files[0];
+            if(!f || f.size>1500000 || start.value>end.value)throw Error();
+            await save({start:start.value,end:end.value,csv:await f.text()});
+        } catch {
+            status.textContent=t('Could not save. Check the dates, site and Pages CSV with URL and Citations columns.','保存失败，请检查日期、网站和页面 CSV 中的网址与引用次数列。');
+            submit.disabled=false;
+        }
+    };
+    upload.append(form);box.append(upload);panel.append(box);
 }
