@@ -251,9 +251,11 @@ Construction equipment|建筑设备|URI CAT
         }
         const id = ticker => issuer.get(ticker) || ticker;
         const groups = new Map();
+        const businessLines = [];
         for (const [en, zh, tickers] of [...lines, ...industries]) {
             const members = tickers.split(/\s+/);
             const group = {en, zh, members};
+            businessLines.push(group);
             for (const ticker of members) {
                 if (!groups.has(ticker)) groups.set(ticker, []);
                 groups.get(ticker).push(group);
@@ -276,7 +278,31 @@ Construction equipment|建筑设备|URI CAT
             }
             return null;
         }
-        return {match};
+        // Featured comparisons use every shared business line. The daily chart
+        // picker still shows only its closest five peers in the first match.
+        function comparisons(available, featured = []) {
+            const pairs = new Map();
+            function add(a, b, group) {
+                if (!available.has(a) || !available.has(b) || a === b) return;
+                // Preserve deliberate listing comparisons in the original set.
+                if (group && id(a) === id(b)) return;
+                const key = [id(a), id(b)].sort().join('|');
+                if (!pairs.has(key)) pairs.set(key, {a, b, groups: []});
+                const pair = pairs.get(key);
+                if (group && !pair.groups.some(g => g.en === group.en)) {
+                    pair.groups.push({en: group.en, zh: group.zh});
+                }
+            }
+            for (const [a, b] of featured) add(a, b);
+            for (const group of businessLines) {
+                const members = group.members.filter(t => available.has(t));
+                for (let i = 0; i < members.length; ++i) {
+                    for (let j = i + 1; j < members.length; ++j) add(members[i], members[j], group);
+                }
+            }
+            return [...pairs.values()];
+        }
+        return {match, comparisons};
     }
     if (typeof module !== 'undefined' && module.exports) module.exports = {create, lines};
     else root.SimilarStocks = create(root.SP500_INDUSTRIES, root.SP500_DATA?.companies.map(row => row[0]));

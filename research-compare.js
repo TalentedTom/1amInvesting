@@ -22,6 +22,142 @@
         }
         return index.pathname+'?'+new URLSearchParams({a,b});
     }
+    // Keep the existing static links and their permanent URLs as a fallback.
+    // Build the rest against the current report picker, using the same business
+    // lines and issuer aliases as Similar Stocks. Only open reports on demand.
+    async function featuredPairs() {
+        const grid = document.getElementById('pairs');
+        const originals = [...grid.querySelectorAll('a')].map(link =>
+            link.textContent.trim().split(/\s+(?:vs|对比)\s+/));
+        await Promise.all([import('/sp500-data.js'), import('/sp500-industries.js')]);
+        await import('/similar-stocks.js');
+        const rows = window.SimilarStocks.comparisons(options, originals);
+        if (!rows.length) return;
+
+        const labels = new Map([...left.options].map(o => [o.value, o.textContent]));
+        const local = g => t(g.en, g.zh);
+        const normalize = s => s.normalize('NFKC').toLowerCase().trim();
+        const industries = new Map();
+        const featured = new Set(originals.map(([x,y]) => x+'|'+y));
+        const visited = new Set();
+        const chosen = new Set([a,b].filter(ticker => options.has(ticker)));
+        const related = [], picks = [], examples = [], remaining = [];
+        for (const row of rows) {
+            const {a:x, b:y, groups} = row;
+            for (const g of groups) industries.set(g.en, local(g));
+            row.text = normalize([labels.get(x), labels.get(y),
+                ...groups.flatMap(g => [g.en, g.zh])].join(' '));
+            // Put relevant alternatives first on a stock or pair page. On the
+            // directory, mix the original picks with different business lines.
+            const key = groups[0]?.en;
+            if (chosen.has(x) !== chosen.has(y)) related.push(row);
+            else if (featured.has(x+'|'+y)) picks.push(row);
+            else if (!visited.has(key)) {
+                visited.add(key);
+                examples.push(row);
+            } else remaining.push(row);
+        }
+        const ordered = [...related];
+        // Similar Stocks is ordered by industry. Sample across that order
+        // so the first screen spans several industries as well.
+        const stride = Math.max(1, Math.ceil(examples.length / Math.max(1,picks.length)));
+        picks.forEach((pick,i) => {
+            ordered.push(pick);
+            if (examples[i*stride]) ordered.push(examples[i*stride]);
+        });
+        ordered.push(...examples.filter((_,i)=>!picks.length || i%stride), ...remaining);
+
+        const heading = grid.previousElementSibling;
+        const toolbar = document.createElement('div');
+        toolbar.className = 'pair-toolbar';
+        const count = document.createElement('span');
+        count.className = 'pair-count';
+        count.setAttribute('role','status');
+        const search = document.createElement('input');
+        search.type = 'search';
+        search.placeholder = t('Search by ticker, company or industry','搜索股票代码、公司或行业');
+        search.setAttribute('aria-label',t('Search featured comparisons','搜索精选对比'));
+        search.autocomplete = 'off';
+        search.spellcheck = false;
+        const industry = document.createElement('select');
+        industry.setAttribute('aria-label',t('Filter by industry','按行业筛选'));
+        industry.add(new Option(t('All industries','全部行业'),''));
+        const collator = new Intl.Collator(document.documentElement.lang);
+        for (const [key,label] of [...industries].sort((x,y) => collator.compare(x[1],y[1]))) {
+            industry.add(new Option(label,key));
+        }
+        const reset = document.createElement('button');
+        reset.type = 'button';
+        reset.textContent = t('Clear','清除');
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'pair-more';
+        for (const control of [search,industry,next]) control.setAttribute('aria-controls','pairs');
+        const empty = document.createElement('p');
+        empty.className = 'pair-empty';
+        empty.textContent = t('No pairs found. Try another stock or industry.','没有找到匹配的组合，请尝试其他股票或行业。');
+        heading.append(' ',count);
+        toolbar.append(search,industry,reset);
+        grid.before(toolbar);
+        grid.after(empty,next);
+
+        let results, shown;
+        const batch = 60;
+        function showMore(focus) {
+            const fragment = document.createDocumentFragment();
+            for (const row of results.slice(shown,shown+batch)) {
+                const {a:x,b:y,groups} = row;
+                const group = groups.find(g=>g.en===industry.value) || groups[0];
+                const link = document.createElement('a');
+                link.href = destination(x,y);
+                link.title = labels.get(x)+t(' vs ',' 对比 ')+labels.get(y);
+                link.setAttribute('aria-label',link.title);
+                const tickers = document.createElement('b');
+                const vs = document.createElement('span');
+                vs.textContent = t('vs','对比');
+                if (x.length+y.length > 14) tickers.className = 'long-pair';
+                tickers.append(x,vs,y);
+                const name = document.createElement('small');
+                name.textContent = group ? local(group) : t('Featured','精选');
+                link.append(tickers,name);
+                fragment.append(link);
+            }
+            const first = fragment.firstElementChild;
+            shown += fragment.childElementCount;
+            grid.append(fragment);
+            next.hidden = shown >= results.length;
+            next.textContent = t('Show more','显示更多')+' · '+shown.toLocaleString()+' / '+results.length.toLocaleString();
+            if (focus) first?.focus();
+        }
+        function filter() {
+            const query = normalize(search.value);
+            const terms = query.replace(/对比|\bvs\b\.?/g,' ').split(/\s+/).filter(Boolean);
+            const tickers = terms.map(word=>word.toUpperCase());
+            const exact = tickers.every(ticker=>options.has(ticker));
+            results = ordered.filter(row => {
+                if (industry.value && !row.groups.some(g=>g.en===industry.value)) return false;
+                if (exact) return tickers.every(symbol=>row.a===symbol || row.b===symbol);
+                return terms.every(word=>row.text.includes(word));
+            });
+            shown = 0;
+            reset.disabled = !search.value && !industry.value;
+            count.textContent = results.length.toLocaleString()+t(' pairs',' 组');
+            empty.hidden = !!results.length;
+            grid.replaceChildren();
+            showMore(false);
+        }
+        next.addEventListener('click',()=>showMore(true));
+        reset.addEventListener('click',()=>{
+            search.value = industry.value = '';
+            filter();
+            search.focus();
+        });
+        search.addEventListener('input',filter);
+        industry.addEventListener('change',filter);
+        filter();
+    }
+    featuredPairs().catch(() => { /* Offline or incomplete group data keeps the original links. */ });
+
     const lock = () => {
         for (const option of right.options) option.disabled = !!option.value && option.value===left.value;
         if (right.value===left.value) right.value = '';

@@ -48,3 +48,43 @@ test('group names are bilingual and suggestions always refer to covered, distinc
         assert.ok(peers.every(k => k !== ticker && available.has(k)), ticker);
     }
 });
+
+test('featured pairs span every shared business and keep curated order and issuer identity', () => {
+    const peers = create([
+        ['Services','服务','XA XB XC XD XE XF XG'],
+        ['Hardware','硬件','XC XB XH'],
+        ['Other','其他','XI XJ']
+    ], [['XA','XAA']]);
+    const available = new Set('XA XAA XB XC XD XE XF XG XH XI'.split(' '));
+    const pairs = peers.comparisons(available,[['XB','XA'],['XAA','XB'],['XI','XJ']]);
+    const find = (a,b) => pairs.find(p=>p.a===a && p.b===b);
+    assert.equal(pairs.length,23);
+    assert.ok(find('XB','XA'));
+    assert.ok(find('XA','XG'));
+    assert.ok(find('XC','XH'));
+    assert.ok(!pairs.some(p=>p.a==='XI'||p.b==='XI'));
+    assert.deepEqual(find('XB','XC').groups.map(g=>g.zh),['服务','硬件']);
+    available.add('XJ');
+    assert.equal(peers.comparisons(available).length,24);
+    assert.ok(!peers.match('XA',available).peers.includes('XG'));
+});
+
+test('Compare keeps public links, removes reverse pairs and adds all three payment card pairs', () => {
+    const catalog = JSON.parse(fs.readFileSync(path.join(__dirname,'..','research','catalog.json'),'utf8'));
+    const reports = new Set(catalog.companies.map(c=>c.ticker));
+    const original = catalog.featured_comparisons.map(c=>c.tickers);
+    const pairs = groups.comparisons(reports,original);
+    assert.deepEqual(pairs.slice(0,original.length).map(p=>[p.a,p.b]),original);
+    const seen = new Set();
+    for (const {a,b,groups:tags} of pairs) {
+        const key = [a,b].sort().join('|');
+        assert.ok(a!==b && reports.has(a) && reports.has(b) && !seen.has(key),key);
+        seen.add(key);
+        assert.ok(tags.every(tag=>tag.en && tag.zh));
+    }
+    const cards = pairs.filter(p=>p.groups.some(g=>g.en==='Payment card networks'));
+    assert.deepEqual(cards.map(p=>[p.a,p.b]),[['V','MA'],['V','AXP'],['MA','AXP']]);
+    const automatic = groups.comparisons(reports);
+    assert.ok(automatic.every(p=>p.groups.length));
+    assert.ok(!automatic.some(p=>[p.a,p.b].includes('SKHY') && [p.a,p.b].includes('000660.KS')));
+});
