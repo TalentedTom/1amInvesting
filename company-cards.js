@@ -29,6 +29,8 @@
         return short ? `<span class="card-full">${escape(full)}</span><span class="card-short">${escape(short)}</span>` : escape(full);
     }
     function targetMetric(row, labels, prefix = 'card') {
+        if (row.unavailable && prefix==='card') return '<span class="it-card-reason" id="card-target-'+escape(row.ticker)+'">'+escape(row.unavailable)+'</span>';
+        if (row.unavailable) return '<button type="button" class="it-explain" data-stock-info="'+escape(row.ticker)+'">'+escape(row.unavailable)+'</button>';
         return `<span class="card-target-metric" id="${escape(prefix)}-target-${escape(row.ticker)}"><span class="card-label">${cardLabel(labels.priceTarget, prefix === 'card' && labels.compactTarget)}</span>` +
             `<span class="card-target-value">${escape(row.priceTarget)} <small>${escape(row.quoteCurrency)}</small></span></span>`;
     }
@@ -52,6 +54,7 @@
                 `<div class="overview-metrics"><div><span class="card-label">${escape(labels.ev)}</span><div class="card-ev">${row.ev}</div></div>` +
                 `<div>${targetMetric(row, labels, 'overview')}${historyButton(row)}</div>${row.calculation ? `<p class="target-calculation">${escape(row.calculation)}</p>` : ''}<div class="overview-metric-driver"><span class="card-label">${escape(labels.driver)}</span>${row.driver}</div></div>` +
                 `<p class="overview-explanation">${escape(row.explanation || labels.evExplanation)}</p>` +
+                (row.dataLabel ? '<button type="button" class="it-explain" data-stock-info="'+escape(row.ticker)+'">'+escape(row.dataLabel)+' ↗</button>' : '') +
                 `<dl class="overview-facts"><div><dt>${escape(labels.price)}</dt><dd>${row.price} <small>${escape(row.quoteCurrency)}</small></dd></div>` +
                 `<div><dt>${escape(labels.dailyChange)}</dt><dd class="quote-change quote-${dailyChange(row.dailyChange).tone}">${escape(dailyChange(row.dailyChange).label)}</dd></div>` +
                 `<div><dt>${escape(labels.base)}</dt><dd>${row.base}</dd></div><div><dt>${escape(labels.upside)}</dt><dd>${escape(row.upside)}</dd></div>` +
@@ -59,6 +62,7 @@
                 `<h3 class="overview-heading">${escape(labels.targets)}</h3><p class="overview-currency">${escape(labels.currency)}</p>` +
                 `<div class="overview-quarters">${row.quarters.map(q => `<div${q.active ? ' class="overview-target"' : ''}><span class="card-label">${escape(q.label)}</span><strong>${q.html}</strong></div>`).join('')}</div>` +
                 `<h3 class="overview-heading">${escape(labels.driver)}</h3><p class="overview-explanation">${escape(labels.driverExplanation)}</p>` +
+                (row.compareUrl?'<a class="it-compare-link" href="'+escape(row.compareUrl)+'">'+escape(row.compareMany)+' →</a>':'')+
                 `<div class="overview-actions"><button type="button" data-overview-action="compare" aria-haspopup="dialog">${escape(row.compareLabel)}</button>` +
                 `${row.isEtf ? `<button type="button" class="overview-primary" data-overview-action="etf">${escape(labels.etf)}</button>` : ''}` +
                 `<button type="button" data-overview-action="chart">${escape(labels.chart)}</button>` +

@@ -415,7 +415,11 @@ class Library:
                         risk += pick(" The highest target depends on improvements persisting through the last quarter shown."," 最高目标价取决于改善趋势能否延续至图示的最后一个季度。")
                     else:
                         risk += pick(" The choice of forecast quarter affects the valuation."," 预测季度的选择会影响估值。")
-                    chart += f'<h3>{pick("Timing risk","估值时点风险")}</h3><p>{e(risk)}</p>'
+                    heading = pick("Timing risk","估值时点风险")
+                    if ticker=="688010.SH" and model_date=="2026-11-25" and history_points[-1][0]=="Q2 2027":
+                        heading = pick("Funding shortfall","资金缺口")
+                        risk = pick("The model projects cash below the required reserve in Q2 2028. Each target requires four funded quarters, so values stop at Q2 2027. See page 5 of the report.","模型预计 2028 年第二季度的现金将低于所需储备。每个目标价都要求连续四个季度资金充足，因此仅列示至 2027 年第二季度。详见报告第 5 页。")
+                    chart += f'<h3>{heading}</h3><p>{e(risk)}</p>'
             chart += '</section>'
         elif not notes:
             notes = '<section><h2>'+pick('Research notes','研究要点')+'</h2><p>'+pick("See the full report for the assumptions, evidence and risks behind the analysis.","完整报告列出了分析所依据的假设、证据和风险。")+'</p></section>'

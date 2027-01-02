@@ -171,8 +171,8 @@ class Explore:
     def comparisons(self,zh):
         pick = lambda en,cn: cn if zh else en
         label = pick("Compare stocks","股票对比")
-        desc = pick("Compare two companies’ quarterly targets, upside, market caps and relative strength against QQQ.",
-                    "对比两家公司的季度目标价、上涨空间、市值以及相对 QQQ 的强弱表现。")
+        desc = pick("Compare up to five companies’ quarterly targets, upside, market caps and relative strength against QQQ.",
+                    "最多可对比五家公司的季度目标价、上涨空间、市值以及相对 QQQ 的强弱表现。")
         links = "".join(comparison_link(a,b,zh) for a,b in self.pairs)
         foot = pick(f"Targets use published base assumptions. Upside compares the {FOCUS} target with the price shown. Quotes may be delayed. RS measures performance against QQQ over 5 and 21 trading sessions. A dash means data is unavailable.",
                     f"目标价采用已发布的基准情景。上涨空间以{FOCUS_LONG_ZH}目标价与所列股价计算。行情可能延迟。相对强度衡量过去5个及21个交易日相对QQQ的表现。横线表示暂无数据。")

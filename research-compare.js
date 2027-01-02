@@ -24,6 +24,8 @@
     const cards = () => [...pair.querySelectorAll('.pair-stock')];
     const selected = cards().map(el=>el.dataset.ticker);
     const [a,b] = selected.length ? selected : ['a','b'].map(k=>(args.get(k)||'').toUpperCase());
+    const extras=selected.length ? [] : ['c','d','e'].map(k=>(args.get(k)||'').toUpperCase()).filter(Boolean);
+    const symbols=[a,b,...extras].filter(Boolean);
     const index = new URL(form.action);
     const paths = new Set(Array.from(document.querySelectorAll('#pairs a'),a=>a.pathname));
     for(const row of directory?.rows || []) paths.add(row.path+(zh?'zh/':''));
@@ -34,7 +36,7 @@
         }
         return index.pathname+'?'+new URLSearchParams({a,b});
     }
-    if (directory && !selected.length && options.has(a) && options.has(b)) {
+    if (!extras.length && directory && !selected.length && options.has(a) && options.has(b)) {
         const url=destination(a,b);
         if(paths.has(url)) {location.replace(url);return;}
     }
@@ -185,20 +187,102 @@
     }
     featuredPairs().catch(() => { /* Offline or incomplete group data keeps the original links. */ });
 
-    const lock = () => {
-        for (const option of right.options) option.disabled = !!option.value && option.value===left.value;
-        if (right.value===left.value) right.value = '';
-    };
-    left.addEventListener('change',lock);
+    const pickers=[left,right], submit=form.querySelector('button');
+    const plus=document.createElement('button');
+    plus.type='button';plus.className='add-picker';plus.textContent=t('+ Add company','＋ 添加公司');
+    const heading=form.closest('main').querySelector('.lead');
+    if(!selected.length&&heading)heading.textContent=t('Compare up to five companies by upside, relative strength, size and quarterly targets.','最多可对比五家公司的上涨空间、相对强度、市值和季度目标价。');
+    function lock() {
+        const active=new Set(pickers.map(el=>el.value).filter(Boolean));
+        pickers.forEach((el,i)=>{
+            el.name='abcde'[i];
+            for(const o of el.options)o.disabled=!!o.value&&el.value!==o.value&&active.has(o.value);
+            if(i>1)el.parentElement.querySelector('span').textContent=t('Stock ','股票 ')+(i+1);
+        });
+        plus.hidden=pickers.length===5;
+    }
+    function add(symbol='') {
+        if(pickers.length>=5)return;
+        const wrap=document.createElement('label'), label=document.createElement('span'), select=left.cloneNode(true);
+        select.removeAttribute('id');select.value=options.has(symbol)?symbol:'';
+        const remove=document.createElement('button');
+        remove.type='button';remove.textContent='×';remove.className='drop-picker';
+        remove.setAttribute('aria-label',t('Remove stock','移除股票'));
+        remove.onclick=()=>{pickers.splice(pickers.indexOf(select),1);wrap.remove();lock();plus.focus()};
+        wrap.append(label,remove,select);form.insertBefore(wrap,plus);pickers.push(select);lock();
+        if(!symbol)select.focus();
+    }
+    plus.onclick=()=>add();
+    form.insertBefore(plus,submit);
+    form.addEventListener('change',lock);
     form.addEventListener('submit',e=>{
         e.preventDefault();
-        if(options.has(left.value) && options.has(right.value) && left.value!==right.value) {
-            location.assign(destination(left.value,right.value));
+        const values=pickers.map(el=>el.value);
+        if(values.some(v=>!options.has(v))||new Set(values).size!==values.length){
+            status.textContent=t('Select different companies.','请选择不同的公司。');return;
         }
+        const query=new URLSearchParams(pickers.map(el=>[el.name,el.value]));
+        location.assign(values.length===2?destination(...values):index.pathname+'?'+query);
     });
-    if (options.has(a)) left.value=a;
-    if (options.has(b)) right.value=b;
+    if(options.has(a))left.value=a;
+    if(options.has(b))right.value=b;
+    for(const ticker of extras)add(ticker);
     lock();
+    // Only like-for-like percentages and USD market caps are ranked across listings.
+    const ranks=document.createElement('section');
+    ranks.className='metric-ranks';pair.before(ranks);
+    function rankMetrics(){
+        const panels=cards();
+        if(panels.length<2)return;
+        const keys=['upside','day','week','month','cap'];
+        const table=document.createElement('table');
+        const el=(parent,tag,text)=>{
+            const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;
+        };
+        const head=table.createTHead().insertRow();
+        el(head,'th',t('Metric','指标'));
+        panels.forEach(card=>el(head,'th',card.dataset.ticker));
+        const body=table.createTBody();
+        for(const key of keys){
+            const cells=panels.map(card=>card.querySelector('[data-stat="'+key+'"]'));
+            const values=cells.map(c=>{
+                const printed=c.querySelector('b').textContent.replaceAll(',','').replace('−','-');
+                if(key==='cap'){
+                    const match=printed.match(/([\d.]+)\s*([mbt])$/i);
+                    return match?Number(match[1])*({m:1,b:1e3,t:1e6})[match[2].toLowerCase()]:null;
+                }
+                return printed.endsWith('%')?Number(printed.slice(0,-1)):null;
+            });
+            const valid=values.filter(Number.isFinite);
+            const low=Math.min(...valid),high=Math.max(...valid);
+            const row=body.insertRow();
+            el(row,'th',cells[0].querySelector('span').textContent);
+            cells.forEach((c,i)=>{
+                const value=values[i];
+                const badge=el(row,'td',c.querySelector('b').textContent);
+                if(!Number.isFinite(value)){
+                    const d=el(badge,'details','');
+                    el(d,'summary',t('Why?','原因'));
+                    el(d,'span',key==='upside'&&panels[i].dataset.ticker==='688010.SH'&&!panels[i].dataset.target&&panels[i].textContent.includes('2026-11-25')?
+                        t('Funding shortfall in the model','模型预计资金不足'):
+                        key==='upside'?t('A target or price is missing','缺少目标价或股价'):
+                        key==='cap'?t('USD cap unavailable','暂无美元市值'):
+                        key==='day'?t('No daily change','暂无涨跌幅'):t('No matching RS reading','暂无对应相对强度数据'));
+                } else if(high>low&&(value===low||value===high)){
+                    badge.className=value===high?'highest':'lowest';
+                    el(badge,'small',value===high?t('Highest','最高'):t('Lowest','最低'));
+                }
+            });
+        }
+        const scroll=document.createElement('div');
+        const position=ranks.querySelector('div')?.scrollLeft||0;
+        scroll.tabIndex=0;scroll.append(table);
+        ranks.replaceChildren();
+        el(ranks,'h2',t('At a glance','指标对比'));
+        if(panels.length>2)el(ranks,'small',t('Swipe sideways to see all companies →','左右滑动查看全部公司 →')).className='rank-swipe';
+        ranks.append(scroll);scroll.scrollLeft=position;
+        el(ranks,'p',t('Ranked by displayed values. Prices and targets are in each listing’s currency.','按显示数值排名。股价和目标价均以各自的上市货币计。'));
+    }
     const format = window.RelativeStrength.formatMove;
     const brief=document.querySelector('.pair-brief');
     function updateBrief(keys) {
@@ -299,17 +383,18 @@
             const params = new URLSearchParams();
             if(options.has(a)) params.set('a',a);
             if(options.has(b)) params.set('b',b);
+            extras.forEach((v,i)=>params.set('cde'[i],v));
             for(const flag of document.querySelectorAll('a.flag-btn')) flag.search=params.toString();
             if(!a && !b) return;
-            if(!options.has(a) || (b && (!options.has(b)||a===b))){
-                status.textContent=t('Choose two different stocks with reports.','请选择两只有研究报告的不同股票。');
+            if(!options.has(a) || symbols.some(s=>!options.has(s)) || symbols.length!==new Set(symbols).size || (extras.length&&!b)){
+                status.textContent=t('Choose two to five different stocks with reports.','请选择两到五只有研究报告的不同股票。');
                 return;
             }
             if(!b) return;
             status.textContent=t('Loading reports…','正在加载研究报告…');
-            pair.replaceChildren(...await Promise.all([load(a),load(b)]));
+            pair.replaceChildren(...await Promise.all(symbols.map(load)));
             status.textContent='';
-            document.querySelector('main h1').textContent = a+t(' vs ',' 对比 ')+b;
+            document.querySelector('main h1').textContent = symbols.join(t(' vs ',' 对比 '));
             document.querySelector('main .lead').hidden=true;
             document.title = document.querySelector('main h1').textContent+' | 1amInvesting';
         }
@@ -317,17 +402,13 @@
         // Keep the comparison controls and the current pair together after a back navigation.
         window.addEventListener('pageshow',event=>{
             if(!event.persisted) return;
-            left.value=a;
-            right.value=b;
+            pickers.forEach((el,i)=>el.value=symbols[i]||'');
             lock();
         });
         const quarters=panels.map(c=>[...c.querySelectorAll('li[data-quarter]')]);
-        for(const li of quarters[0]){
-            const other=quarters[1].find(x=>x.dataset.quarter===li.dataset.quarter);
-            if(other && [li,other].every(row=>row.querySelector('b').textContent==='—')) {
-                li.hidden=other.hidden=true;
-            }
-        }
+        const available=new Set(quarters.flat().filter(li=>li.querySelector('b').textContent!=='—').map(li=>li.dataset.quarter));
+        for(const li of quarters.flat())li.hidden=!available.has(li.dataset.quarter);
+        pair.classList.toggle('many',panels.length>2);
         for(const c of panels) {
             if(!c.querySelector('li[data-quarter]:not([hidden])')) c.querySelector('ul').parentElement.hidden=true;
             const stat=c.querySelector('[data-stat=upside]');
@@ -336,8 +417,9 @@
             if(c.dataset.reference && c.dataset.target)
                 move(c,'upside',(Number(c.dataset.target)/Number(c.dataset.reference)-1)*100);
         }
-        strength().catch(()=>{if(!dates.querySelector('[data-snapshot="strength"]')) stamp(t('RS unavailable','相对强度暂无数据'));});
-        prices().catch(()=>{if(!dates.querySelector('[data-snapshot="quotes"]')) stamp(t('Quotes unavailable','行情暂无数据'));});
+        rankMetrics();
+        strength().then(rankMetrics).catch(()=>{if(!dates.querySelector('[data-snapshot="strength"]')) stamp(t('RS unavailable','相对强度暂无数据'));});
+        prices().then(rankMetrics).catch(()=>{if(!dates.querySelector('[data-snapshot="quotes"]')) stamp(t('Quotes unavailable','行情暂无数据'));});
     }
-    init().catch(()=>{status.textContent=t('Could not load this pair. Please try again.','无法加载对比数据，请重试。');});
+    init().catch(()=>{status.textContent=t('Could not load the comparison. Please try again.','无法加载对比数据，请重试。');});
 })();

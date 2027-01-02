@@ -803,7 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const heatHost = document.getElementById('heatmap-browser');
     let mapIndex = new URLSearchParams(location.search).get('heatmap') === 'nasdaq100' ? 'nasdaq100' : '1';
     const indexActive = () => portfolioView === 'sp500' || portfolioView === 'heatmap';
-    let strength, indexView, latestQuotes, indexDay;
+    let strength, indexView, latestQuotes, indexDay, investorTools;
     const normalizeView = view => view === 'heatmap' && heatHost && window.HeatMap && window.SP500
         ? 'heatmap' : view === 'sp500' && indexHost && window.SP500
         ? 'sp500' : view === 'market' && marketHost && window.MarketOpportunities
@@ -2523,6 +2523,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function marketCompany(r) {
         return {
             ticker: r.Ticker, name: listingName(r),
+            unavailable:window.InvestorTools?.reason(r,TARGET_QUARTER,currentLang==='zh-CN'),
             unit: listingUnit(r), base: parseLooseNumber(r._sourceBase),
             forecasts: QUARTER_COLS.map(q => parseLooseNumber(r[q])),
             upsides: QUARTER_COLS.map(q => quarterPctChanges(r).get(q)),
@@ -2557,6 +2558,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // Only synthetic rows change; ordinary Excel targets stay untouched.
             window.SyntheticPortfolios.refresh(data, QUARTER_COLS, parseLooseNumber, TARGET_QUARTER);
             personalBases.finish(data, parseLooseNumber, TARGET_QUARTER);
+            investorTools?.update();
             data.filter(row => row._synthetic).forEach(row => _qPctCache.delete(row));
 
             // A query temporarily bypasses the browsing filters. Clearing it
@@ -2802,16 +2804,20 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         function asCard(row) {
             const priceTarget = cardPriceTarget(row);
+            const unavailable = window.InvestorTools?.reason(row,TARGET_QUARTER,currentLang==='zh-CN');
             const cap = window.MarketCaps.shortUsd(row[MARKET_CAP]);
             const quoteCurrency = listingUnit(row);
             return {
                 ticker: row.Ticker, name: window.CompanyCards.companyName(row, currentLang, TAIWAN_ENGLISH_NAMES), logo: companyLogoSrc(row.Ticker),
                 description: window.COMPANY_DESCRIPTIONS[row.Ticker]?.[currentLang === 'zh-CN' ? 1 : 0] || '',
+                unavailable, dataLabel: currentLang==='zh-CN'?'数据与日期':'Data & dates',
                 historyLabel: row._research ? '' : researchTools.stamp(row.Ticker),
                 explanation: row._research ? (currentLang === 'zh-CN'
                     ? '季度目标价已计入各情景的概率。上涨空间按研究参考价计算。'
                     : 'The quarterly target includes scenario weights. Upside uses the research reference price.') : '', historyAction:window.ResearchTools.copy[currentLang].history,
                 compareLabel:window.ResearchTools.copy[currentLang].compare,
+                compareMany:currentLang==='zh-CN'?'最多对比五家公司':'Compare up to five companies',
+                compareUrl:deepDiveAvailable.has(row.Ticker)?'/research/compare/'+(currentLang==='zh-CN'?'zh/':'')+'?a='+encodeURIComponent(row.Ticker):'',
                 marketCapTitle: cap ? marketCapFilter?.calculation(row.Ticker) : '',
                 marketCap: row._synthetic ? tr('cap_etf') : cap ? cap + (currentLang === 'zh-CN' ? ' 美元' : ' USD') : tr('cap_unavailable'),
                 ev: formatCell('EV Upside', row['EV Upside'], row, {card:true}), priceTarget, calculation: targetCalculation(row, priceTarget, quoteCurrency), driver: formatCell('_upsideMix', null, row),
@@ -3182,6 +3188,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function formatCell(colName, value, row, {card = false} = {}) {
+        if (row && !card && (colName===TARGET_QUARTER || colName==='Upside' || colName==='EV Upside')) {
+            const why=window.InvestorTools?.reason(row,TARGET_QUARTER,currentLang==='zh-CN');
+            if (why) return '<button type="button" class="it-explain" data-stock-info="'+window.CompanyCards.escape(row.Ticker)+'">'+why+'</button>';
+        }
         if (colName === MARKET_CAP) {
             const cap = window.MarketCaps.shortUsd(value);
             if (!cap) return '—';
@@ -3516,14 +3526,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (strengthHost && window.RelativeStrength) {
         strength = window.RelativeStrength.create(strengthHost, {
             ticker: strengthTicker, toggleWatchlist, starAction, toTradingViewSymbol, tvPartner,
-            indexVisible: () => indexActive() || !!opportunities?.comparing(),
+            indexVisible: () => indexActive() || !!opportunities?.comparing() || investorTools?.visible(),
             onPublicScores: feed => {
                 indexView?.setStrength(feed);
+                investorTools?.scores(feed);
                 opportunities?.setStrength(feed);
             },
             overview: (ticker, opener) => cardBrowser.openCompany(ticker, opener)
         });
     }
+    investorTools = window.InvestorTools?.create({
+        owner: () => watchlistOwner, lang: () => currentLang, horizon: TARGET_QUARTER,
+        rows: () => displayRows, name: listingName, cap: r => r[MARKET_CAP],
+        comparable: ticker => deepDiveAvailable.has(ticker),
+        time: () => ({live:lastLiveDataMs, index:indexDay?.asOf}),
+        quoted: ticker => !!latestQuotes?.[ticker]?.price,
+        scores: () => strength?.refreshScores(), star: toggleWatchlist, starAction,
+        stars: scope => scope === 'holding' ? portfolioStars : scope === 'watch'
+            ? new Set([...watchlist].filter(t => !portfolioStars.has(t))) : watchlist,
+        company: (ticker,opener) => cardBrowser.openCompany(ticker,opener),
+        history: (ticker,opener) => researchTools.open('history',ticker,opener)
+    });
     setPortfolioView(portfolioView, false);
     renderData();
     loadDeepDiveManifest().then(() => {

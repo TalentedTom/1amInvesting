@@ -1263,7 +1263,8 @@ window.MarketOpportunities = (() => {
                 '<div class="symbol">' + ticker(x) + ' · ' + esc(x.unit) + '</div></div>' + adrBadge(x,true) + star(x) + '</div>' +
                 (x.description ? '<p class="model-description">' + esc(x.description) + '</p>' : '') +
                 '<div class="model-tools">' +
-                (viewSnapshot && snapshots.has(x.ticker) ? '<div class="model-snapshot-target">' +
+                (x.unavailable ? '<button type="button" class="it-explain" data-stock-info="'+esc(x.ticker)+'">'+esc(x.unavailable)+'</button>' :
+                viewSnapshot && snapshots.has(x.ticker) ? '<div class="model-snapshot-target">' +
                     quarter(horizon) + t(' target','目标价') + ' <b>' + amount(x,active) + ' ' + esc(x.unit) +
                     '</b> ' + modelUpside(x,active) + '</div>' : '') +
                 similarButton(x) + '</div>' + comparePanel() +
