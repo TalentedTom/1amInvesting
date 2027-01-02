@@ -6,6 +6,8 @@ on:
       - 'netlify/functions/screen-mail.mjs'
       - 'netlify/lib/screen-mail.mjs'
       - 'scripts/screen-email.cjs'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
       - '.github/workflows/watchlist-email.yml'
   workflow_dispatch:
   schedule:
