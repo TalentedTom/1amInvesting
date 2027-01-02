@@ -53,5 +53,15 @@
             else localStorage.removeItem(colorKey(uid));
         } catch { /* The current tab still shows the selection. */ }
     }
-    window.WebsiteAccounts={client,rpc,guestStars,portfolioStars,savePortfolioStars};
+    async function screenMail(uid,payload) {
+        const sdk=await client();
+        const {data,error}=await sdk.auth.getSession();
+        if(error || !uid || data.session?.user.id!==uid)throw Error('Sign in required');
+        const res=await fetch('/.netlify/functions/screen-mail',{method:'POST',cache:'no-store',
+            headers:{Authorization:'Bearer '+data.session.access_token,'Content-Type':'application/json'},
+            body:JSON.stringify(payload),redirect:'error',signal:AbortSignal.timeout(18000)});
+        if(!res.ok)throw Object.assign(Error('Email settings unavailable'),{status:res.status});
+        return res.json();
+    }
+    window.WebsiteAccounts={client,rpc,screenMail,guestStars,portfolioStars,savePortfolioStars};
 })();

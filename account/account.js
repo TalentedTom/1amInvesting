@@ -14,6 +14,7 @@
 <label class="check"><input type="checkbox" id="enabled"><span data-copy="subscribe"></span></label><label class="field"><span data-copy="mailLanguage"></span>
 <select id="mail-language"><option value="en">English</option><option value="zh-CN">简体中文</option></select></label>
 <button class="primary" id="save" data-copy="save"></button></form>
+<p id="screen-settings" hidden><a id="screen-manage" data-copy="screenLink"></a></p>
 <div class="session"><button id="logout" data-copy="logout"></button><button id="delete" data-copy="delete"></button></div></section>
 <section id="stop" hidden><p data-copy="stopIntro"></p><button id="stop-confirm" data-copy="stop"></button></section>
 <details id="privacy"><summary data-copy="privacy"></summary><p data-copy="privacyBody"></p></details>
@@ -22,9 +23,9 @@
         en:{title:'Account',intro:'Sign in to save starred companies across devices. Your first sign-in creates your account.',via:'Continue with ',
             stars:'Starred companies',empty:'Star a company on the website to follow it.',import:'Add stars from this browser',updates:'Email updates',
             subscribe:'Email me a daily summary when research or model forecasts change for my starred companies.',mailLanguage:'Email language',
-            save:'Save email preference',saved:'Email preference saved.',logout:'Sign out',delete:'Delete account',confirm:'Delete your account, saved stars and email subscription?',
+            save:'Save email preference',saved:'Email preference saved.',logout:'Sign out',delete:'Delete account',confirm:'Delete your account, saved stars and all email subscriptions?',
             stopIntro:'Turn off starred-company emails for this subscription.',stop:'Unsubscribe',stopped:'You’re unsubscribed.',deleted:'Your account was deleted.',
-            privacy:'Account data and privacy',privacyBody:'1amInvesting uses Supabase for sign-in and stores your account email, starred companies and email preference there. If you subscribe, Resend receives the delivery address and the updates for your stars. You can unsubscribe from any email or delete the account and its saved preferences here. Gold and red stars both count toward updates. Red portfolio markers stay in this browser. We count crawler requests and visits from AI assistants by day, source and public content. These totals are separate from your account.',
+            screenLink:'Manage daily screener emails →',privacy:'Account data and privacy',privacyBody:'1amInvesting uses Supabase for sign-in and stores your account email, starred companies and email preference there. If you subscribe, Resend receives the delivery address and the updates for your stars. If you enable screener emails separately, Netlify stores your selected conditions and match history for daily comparisons. Resend receives your verified address, criteria and newly matching tickers. You can unsubscribe from any email or delete the account and its saved preferences here. Gold and red stars both count toward updates. Red portfolio markers stay in this browser. We count crawler requests and visits from AI assistants by day, source and public content. These totals are separate from your account.',
             wait:'Loading account…',unavailable:'Visitor accounts are awaiting activation.',error:'Couldn’t complete that action. Please try again.',retry:'Try again',
             imported:'Stars added to your account.',confirmed:'Email updates require a confirmed email from your sign-in provider.',badLink:'This unsubscribe link is incomplete.',
             declined:'Sign-in was interrupted. You can try again.'},
@@ -33,7 +34,7 @@
             subscribe:'自选公司的研究或模型预测发生变化时，通过邮件向我发送每日摘要。',mailLanguage:'邮件语言',
             save:'保存邮件偏好',saved:'已保存邮件偏好。',logout:'退出登录',delete:'删除账户',confirm:'确定删除账户、自选股和邮件订阅吗？',
             stopIntro:'关闭此订阅的自选股更新邮件。',stop:'取消订阅',stopped:'已取消订阅。',deleted:'账户已删除。',
-            privacy:'账户数据与隐私',privacyBody:'1amInvesting 使用 Supabase 提供登录服务，并在其中保存账户邮箱、自选股及邮件偏好。订阅后，Resend 会收到收件地址及自选股更新内容，用于发送邮件。您可以通过邮件中的链接取消订阅，也可以在此删除账户及已保存的偏好。金星自选股和红星持仓股均可接收更新。红星持仓标记仅保存在此浏览器中。我们按日期、来源和公开内容汇总爬虫请求及 AI 助手引荐的访问量，这些统计数据与账户信息分开保存。',
+            screenLink:'管理每日选股邮件 →',privacy:'账户数据与隐私',privacyBody:'1amInvesting 使用 Supabase 提供登录服务，并在其中保存账户邮箱、自选股及邮件偏好。订阅后，Resend 会收到收件地址及自选股更新内容，用于发送邮件。如果您另行订阅选股邮件，Netlify 会保存筛选条件和匹配记录，用于每日比较。Resend 会收到已验证的邮箱、筛选条件及新增股票代码。您可以通过邮件中的链接取消订阅，也可以在此删除账户及已保存的偏好。金星自选股和红星持仓股均可接收更新。红星持仓标记仅保存在此浏览器中。我们按日期、来源和公开内容汇总爬虫请求及 AI 助手引荐的访问量，这些统计数据与账户信息分开保存。',
             wait:'正在加载账户…',unavailable:'访客账户功能尚待启用。',error:'操作未完成，请重试。',retry:'重试',
             imported:'已将自选股添加到账户。',confirmed:'接收更新需要登录服务商提供已验证的邮箱。',badLink:'退订链接不完整。',
             declined:'登录已中断，可以重试。'}
@@ -113,6 +114,8 @@
             b.textContent=t.via+({google:'Google',apple:'Apple',facebook:'Facebook'})[provider]+(locale==='zh-CN'?'登录':'');return b;
         }));
         if (user && prefs) {
+            el('screen-settings').hidden=!config.email;
+            el('screen-manage').href='/?tools=screen&lang='+locale;
             el('address').textContent=user.email || '';el('symbols').textContent=prefs.stars.join(' · ') || t.empty;
             const local=WebsiteAccounts.guestStars().filter(s=>!prefs.stars.includes(s));
             el('import').textContent=t.import+' ('+local.length+')';el('import').hidden=!local.length;
@@ -179,6 +182,7 @@
     el('logout').onclick=()=>action(async()=>{const {error}=await sdk.auth.signOut({scope:'local'});if(error)throw error;await sessionState(null,true);});
     el('delete').onclick=()=>{if(confirm(copy[locale].confirm))action(async()=>{
         const id=user.id;
+        if(config.email && WebsiteAccounts.screenMail)await WebsiteAccounts.screenMail(id,{op:'clear'});
         await WebsiteAccounts.rpc('watch_delete_account',{},id);
         WebsiteAccounts.savePortfolioStars(id,new Set());
         await sdk.auth.signOut({scope:'local'});await sessionState(null,true);status='deleted';

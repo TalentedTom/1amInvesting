@@ -119,3 +119,14 @@ button.it-explain,.investor-dialog button.it-explain {background:transparent;col
  .it-rule select{font-size:14px}
 }
 a.it-compare-link {display:inline-block;padding:10px 0;font-size:14px;font-weight:650;color:var(--accent);text-decoration:none}
+
+.it-mail {margin-top:8px;font-size:13px;overflow-wrap:anywhere}
+.it-mail:empty,.it-mail-status:empty {display:none}
+.it-mail small {font-size:13px;line-height:1.45;color:var(--text-secondary)}
+.it-mail summary {cursor:pointer;color:var(--it-brand);padding:9px 0;font-weight:650}
+.it-mail-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:6px 0}
+.it-mail-row>span,.it-mail-row>small {flex:1 1 230px;min-width:0}
+.it-mail-row>strong {color:var(--it-brand)}
+.it-mail-status {font-weight:600;line-height:1.5}
+.it-mail details .it-mail-row {padding:8px 0;border-top:1px solid var(--it-line)}
+@media(max-width:600px){.it-mail button,.it-mail summary {min-height:44px}.it-mail-row>small {flex-basis:100%}}

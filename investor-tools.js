@@ -176,6 +176,83 @@
             return '<div class="it-rules">'+filters.map(condition).join('')+'</div>'+picker()+
                 '<div class="it-saved"></div>';
         }
+        // Local screen names, guest searches and portfolio stars never enter an email subscription.
+        let mail=null,mailBusy=false,mailError='',mailRequest=0;
+        const mailEnabled=()=>window.PORTFOLIO_ACCOUNTS?.email && window.WebsiteAccounts?.screenMail;
+        const sameRules=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+        function renderMail() {
+            const host=$('.it-mail');
+            if(!host || view!=='screen'||!mailEnabled())return;
+            const screen=saved.find(s=>s.id===filterId);
+            const message=html=>'<div class="it-mail-status" role="status">'+html+'</div>';
+            if(!owner){
+                host.innerHTML=btn('mail-login',t('Sign in for daily screener emails','登录后订阅每日选股邮件'),'it-link');
+                return;
+            }
+            if(mailBusy){host.innerHTML=message(l('pending'));return}
+            if(!mail){
+                host.innerHTML=message(mailError)+btn('mail-retry',t('Check email settings','重新查看邮件设置'),'it-link');
+                return;
+            }
+            const active=mail.screens.find(s=>s.id===filterId);
+            const remove=id=>btn('mail-remove',t('Turn off','关闭邮件'),'it-outline','data-id="'+esc(id)+'"');
+            let html='';
+            if(active){
+                html='<div class="it-mail-row"><strong>'+t('Daily emails on','已开启每日邮件')+'</strong>'+remove(active.id)+'</div>';
+            }else if(screen){
+                html='<div class="it-mail-row">'+btn('mail-on',t('Email me new matches','订阅新增匹配邮件'),'it-outline')+
+                    '<small>'+t('One daily email if new stocks qualify. Resend receives your verified address, criteria and new tickers.',
+                    '仅当有新增匹配时，每天汇总发送一封邮件。Resend 会收到你已验证的邮箱、筛选条件及新增股票代码。')+'</small></div>';
+            }else html='<small>'+t('Save or select a screen to get daily email alerts.','保存或选择筛选方案后即可订阅每日邮件。')+'</small>';
+            if(mail.screens.length){
+                const operators={gt:'>',lt:'<',ge:'≥',le:'≤'};
+                const items=mail.screens.map(s=>{
+                    const name=saved.find(v=>v.id===s.id)?.name;
+                    const summary=s.rules.map(([key,op,value])=>l(key)+' '+operators[op]+' '+value+
+                        (['base','cap'].includes(key)?'':key==='adr'?'×':'%')).join(' · ');
+                    return '<div class="it-mail-row"><span>'+(name?'<b>'+esc(name)+'</b><br>':'')+esc(summary)+'</span>'+remove(s.id)+'</div>';
+                }).join('');
+                html+='<details><summary>'+t('Manage screener emails','管理选股邮件')+' ('+mail.screens.length+') · '+
+                    (mail.locale==='zh-CN'?'简体中文':'English')+'</summary>'+items+
+                    btn('mail-off',t('Turn off all screener emails','关闭所有选股邮件'),'it-link')+'</details>';
+            }
+            host.innerHTML=html+message(esc(mailError));
+        }
+        async function changeMail(op,params={}) {
+            if(!mailEnabled()||!owner||view!=='screen'||owner!==site.owner())return;
+            const version=++mailRequest,uid=owner;
+            const current=()=>version===mailRequest && uid===site.owner() && view==='screen';
+            mailBusy=true;mailError='';renderMail();
+            try{
+                const state=await WebsiteAccounts.screenMail(uid,{op,...params});
+                if(!current())return;
+                mail=state;
+                if(op!=='state')mailError=op==='subscribe'?t('Subscribed. Only new matches will be emailed.','订阅成功。仅在新增匹配时发送邮件。'):
+                    t('Subscription cancelled.','已取消订阅。');
+            }catch(e){
+                if(!current())return;
+                mailError=e.status===403?t('Verify your account email first.','请先验证账户邮箱。'):
+                    e.status===422?t('You already receive alerts for these conditions.','这些条件已订阅。'):
+                    e.status===409?t('Refresh settings and check your subscriptions. Limit 10.','请刷新设置并检查订阅，最多 10 个。'):
+                    t('Could not confirm email settings. Please retry.','无法确认邮件设置，请重试。');
+                if(![403,422].includes(e.status))mail=null;
+            }finally{if(current()){mailBusy=false;renderMail()}}
+        }
+        function subscribe(){
+            const s=saved.find(item=>item.id===filterId);
+            const warn=(en,cn)=>{mailError=t(en,cn);renderMail()};
+            if(!s||!sameRules(s.rules,filters))return warn('Save your latest conditions first.','请先保存最新筛选条件。');
+            const list=stocks();
+            if(!list.some(row=>filters.every(([key])=>finite(row[key])) ) ||
+                (filters.some(([key])=>key==='adr') && chartStatus!=='ok') ||
+                (filters.some(([key])=>key==='week'||key==='month') && !feed?.scores) ||
+                (filters.some(([key])=>['cap','day','upside'].includes(key)) && !site.time().live))
+                return warn('Waiting for the latest readings. Please try again shortly.','正在等待最新数据，请稍后重试。');
+            if(!confirm(t('Turn on daily emails for “'+s.name+'”? Your combined screener digest will be in English. You can unsubscribe anytime.',
+                '确认订阅“'+s.name+'”的每日邮件？所有选股订阅将以简体中文汇总发送，可随时退订。')))return;
+            changeMail('subscribe',{id:s.id,consent:true,locale:zh()?'zh-CN':'en',rules:s.rules,
+                current:rules.advance(list,s.rules,null).current});
+        }
         function savedControls() {
             if(view!=='screen'||!$('.it-saved'))return;
             const current=saved.find(s=>s.id===filterId);
@@ -184,7 +261,8 @@
                 btn('save',current?t('Update','更新'):l('save'),'it-primary')+
                 (current?btn('delete',t('Delete','删除'),'it-link'):'')+'</div>'+
                 '<small class="it-note">'+t('Saved on this device. Reopen a saved screen to see new matches since your last check.','筛选方案保存在本设备上。再次打开已保存的方案，可查看上次检查后新增的股票。')+'</small>'+
-                '<div class="it-chips">'+names+'</div><div class="it-message" role="status"></div>';
+                '<div class="it-chips">'+names+'</div><div class="it-message" role="status"></div><div class="it-mail"></div>';
+            renderMail();
         }
         function loadSaved() {
             saved=[];owner=site.owner();loaded=true;
@@ -199,6 +277,13 @@
             if(!loaded)return say(t('Device storage unavailable.','无法访问本设备存储空间。'));
             const name=$('.it-name').value.trim();
             if(!remove&&(!name||!filters.length||!rules.validate(filters)))return say(t('Enter a name and valid conditions.','请填写名称和有效的筛选条件。'));
+            if(owner&&filterId&&mailEnabled()){
+                if(!mail||mailBusy)return say(t('Check your email settings first.','请先查看邮件设置。'));
+                const alert=mail.screens.find(s=>s.id===filterId);
+                if(alert&&(remove||!sameRules(filters,alert.rules)))
+                    return say(t('Turn off emails for this screen before changing its conditions or deleting it.',
+                        '修改此方案的筛选条件或删除方案前，请先关闭该方案的邮件。'));
+            }
             if(remove&&!confirm(t('Delete this screen?','删除该筛选吗？')))return;
             const id=filterId||crypto.randomUUID();
             const next=saved.filter(s=>s.id!==id);
@@ -341,7 +426,8 @@
             modal.innerHTML='<div class="it-title">'+svg(view)+'<h2 id="investor-title">'+l(view)+'</h2>'+btn('close','×','','aria-label="'+l('close')+'"')+'</div><section class="it-body">'+
                 (active()?'<div class="it-controls">'+controls()+'</div>':'')+'<div class="it-output"></div></section>';
             modal.showModal();modal.scrollTop=0;
-            if(view==='screen')loadSaved();
+            mail=null;mailBusy=false;mailError='';mailRequest++;
+            if(view==='screen'){loadSaved();changeMail('state')}
             if(view==='portfolio')rememberTargets();
             refresh();rememberRS();update();
         }
@@ -383,6 +469,11 @@
                 $('.it-calendar').open=false;
                 update();return;
             }
+            case 'mail-login':modal.close();document.getElementById('account-link')?.click();return;
+            case 'mail-retry':changeMail('state');return;
+            case 'mail-on':subscribe();return;
+            case 'mail-remove':changeMail('remove',{id:b.dataset.id});return;
+            case 'mail-off':if(confirm(t('Turn off all screener emails?','关闭所有选股邮件？')))changeMail('clear');return;
             case 'save':case 'delete':save(act==='delete');return;
             case 'company':site.company(k,b);return;
             case 'history':site.history(k,b);return;
@@ -408,7 +499,7 @@
             }
             default:return;
             }
-            matches.clear();selected.clear();page=40;redraw();
+            mailError="";matches.clear();selected.clear();page=40;redraw();
         });
         function openInfo(key) {
             if(!modal.open)return open('info',key);

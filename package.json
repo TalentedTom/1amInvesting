@@ -1,6 +1,7 @@
 {
   "private": true,
   "dependencies": {
-    "@netlify/blobs": "10.7.6"
+    "@netlify/blobs": "10.7.6",
+    "jose": "6.3.1"
   }
 }
